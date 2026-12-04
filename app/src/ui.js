@@ -1,0 +1,326 @@
+const UI = MV.UI = {};
+const t = MV.t;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+UI.$ = $; UI.$$ = $$;
+UI.h = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+UI.esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+UI.grad = g => `linear-gradient(135deg, ${g.col[0]}, ${g.col[1]})`;
+UI.money = (c, cls = '') => `<span class="money ${cls}">${MV.coinSvg()}<span class="num">${MV.fmt(c)}</span></span>`;
+UI.dur = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}:${String(x).padStart(2, '0')}`; };
+UI.avCol = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 65% 52%)`; };
+
+UI.medal = (i, cls = '') => {
+  const T = MV.TIERS[i], c = T.col, id = 'md' + i + Math.floor(MV.rnd() * 1e6);
+  const stars = Array.from({ length: Math.min(i, 7) }, (_, k) => { const a = (-90 + (k - (Math.min(i, 7) - 1) / 2) * 18) * Math.PI / 180; return `<circle cx="${50 + Math.cos(a) * 41}" cy="${50 + Math.sin(a) * 41}" r="2.6" fill="#fff"/>`; }).join('');
+  return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient></defs><path d="M50 4l38 22v48L50 96 12 74V26z" fill="url(#${id})" stroke="${c}" stroke-width="2"/><path d="M50 16l28 16v36L50 84 22 68V32z" fill="rgba(10,12,30,.35)"/><path d="M60.5 57A15 15 0 0 1 43 39.5a15 15 0 1 0 17.5 17.5z" fill="#fff"/>${stars}</svg>`;
+};
+
+UI.toast = (title, desc, kind = '', icon = 'trophy', ms = 4000) => {
+  const el = UI.h(`<div class="toast ${kind}"><div class="ti">${MV.icon(icon)}</div><div><div class="tt">${title}</div>${desc ? `<div class="td">${desc}</div>` : ''}</div></div>`);
+  el.style.setProperty('--d', ms + 'ms');
+  $('#toasts').prepend(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, ms);
+  while ($('#toasts').children.length > 4) $('#toasts').lastElementChild.remove();
+};
+
+UI.modal = (html, cls = '') => {
+  const m = $('#modal');
+  m.innerHTML = `<div class="mbox ${cls}">${html}</div>`;
+  m.classList.add('on');
+  m.onclick = e => { if (e.target === m || e.target.closest('[data-close]')) UI.closeModal(); };
+  return m.firstElementChild;
+};
+UI.closeModal = () => { const m = $('#modal'); m.classList.remove('on'); m.innerHTML = ''; clearInterval(UI.modalT); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { UI.closeModal(); document.body.classList.remove('drawer'); } });
+
+UI.fly = (text, cls, el) => {
+  const r = (el || $('.wallet .bal') || document.body).getBoundingClientRect();
+  const f = UI.h(`<div class="fly ${cls}">${text}</div>`);
+  f.style.left = r.left + r.width / 2 + 'px'; f.style.top = r.bottom + 4 + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1300);
+};
+
+UI.fx = (() => {
+  const cv = () => $('#fx'); let parts = [], running = false;
+  const cols = ['#ffcb52', '#2ef2a6', '#8c6bff', '#3ad8ff', '#ff6fcf', '#ffffff'];
+  const loop = () => {
+    const c = cv(), x = c.getContext('2d'), dpr = devicePixelRatio || 1;
+    if (c.width !== innerWidth * dpr) { c.width = innerWidth * dpr; c.height = innerHeight * dpr; }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.life > 0);
+    parts.forEach(p => {
+      p.vy += p.g; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+      x.save(); x.globalAlpha = Math.min(1, p.life / 30); x.translate(p.x, p.y); x.rotate(p.rot);
+      if (p.coin) { x.fillStyle = '#ffcb52'; x.beginPath(); x.ellipse(0, 0, p.s, p.s * Math.abs(Math.cos(p.rot * 2)) + 1, 0, 0, 7); x.fill(); x.strokeStyle = '#c47f12'; x.lineWidth = 1.5; x.stroke(); }
+      else { x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }
+      x.restore();
+    });
+    if (parts.length) requestAnimationFrame(loop); else { running = false; x.clearRect(0, 0, innerWidth, innerHeight); }
+  };
+  const start = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+  return {
+    burst(x, y, n = 60, power = 9) {
+      if (MV.save.opt.fast) n = Math.floor(n / 2);
+      for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = power * (0.4 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .5, g: 0.25, s: 6 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: MV.pick(cols), life: 70 + Math.random() * 50 }); }
+      start();
+    },
+    rain(n = 90, coin = true) {
+      for (let i = 0; i < n; i++) parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 4, g: 0.12, s: coin ? 8 + Math.random() * 5 : 8, rot: Math.random() * 6, vr: (Math.random() - .5) * .25, c: MV.pick(cols), coin: coin && Math.random() < .6, life: 160 + Math.random() * 60 });
+      start();
+    },
+    at(el, n, p) { const r = el.getBoundingClientRect(); this.burst(r.left + r.width / 2, r.top + r.height / 2, n, p); }
+  };
+})();
+
+UI.bigWin = (row) => {
+  const el = UI.h(`<div class="bigwin"><div class="bw"><small>${row.m >= 100 ? t('fx.mega') : t('fx.big')}</small><b>${MV.fmtX(row.m)}</b><span>+${MV.fmt(row.p)}</span></div></div>`);
+  document.body.appendChild(el); MV.audio.play('big'); UI.fx.rain(row.m >= 100 ? 160 : 90);
+  setTimeout(() => el.remove(), 2700);
+};
+
+UI.countTo = (el, from, to, ms = 450) => {
+  const t0 = performance.now(); cancelAnimationFrame(el._raf);
+  const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = MV.fmt(Math.round(from + (to - from) * e)); if (k < 1) el._raf = requestAnimationFrame(step); };
+  el._raf = requestAnimationFrame(step);
+};
+
+UI.ring = (pct, inner) => `<svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--panel3)" stroke-width="3.5"/><circle cx="20" cy="20" r="17" fill="none" stroke="url(#ringg)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(pct * 106.8).toFixed(1)} 107" transform="rotate(-90 20 20)"/><defs><linearGradient id="ringg"><stop offset="0" stop-color="#8c6bff"/><stop offset="1" stop-color="#3ad8ff"/></linearGradient></defs><foreignObject x="8" y="8" width="24" height="24">${inner}</foreignObject></svg>`;
+UI.vipProg = () => {
+  const s = MV.save, i = s.vip, cur = MV.TIERS[i], nx = MV.TIERS[i + 1];
+  if (!nx) return { i, pct: 1, cur, nx: null, left: 0 };
+  return { i, cur, nx, pct: MV.clamp((s.st.wager - cur.need) / (nx.need - cur.need), 0, 1), left: nx.need - s.st.wager };
+};
+
+UI.renderSide = () => {
+  const r = UI.route || '', s = MV.save;
+  const a = (href, icon, label, extra = '', on = false) => `<button class="nav-a ${on ? 'on' : ''}" data-go="${href}">${icon}<span>${label}</span>${extra}</button>`;
+  const games = MV.gameOrder.map(id => { const g = MV.games[id]; return a('g/' + id, `<span class="gdot" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>`, t('g.' + id), '', r === 'g/' + id); }).join('');
+  const pend = MV.rewards.pending();
+  const got = Object.keys(s.ach).length;
+  const rb = MV.rewards.rb();
+  $('#side').innerHTML = `
+    <div class="brand" data-go="">${MV.logoSvg()}<div class="brand-name">Moon<b>Vault</b></div></div>
+    <div class="nav-sec">${a('', MV.icon('home'), t('nav.lobby'), '', r === '')}</div>
+    <div class="nav-sec"><div class="nav-h">${t('nav.originals')}</div>${games}</div>
+    <div class="nav-sec"><div class="nav-h">${t('nav.club')}</div>
+      ${a('vip', MV.icon('medal'), t('nav.vip'), pend ? `<span class="badge">${pend}</span>` : '', r === 'vip')}
+      ${a('ach', MV.icon('trophy'), t('nav.ach'), `<span class="mut" style="margin-left:auto;font-size:12px">${got}/${MV.ACH.length}</span>`, r === 'ach')}
+      ${a('points', MV.mpIcon(), t('nav.points'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.fmtMp(s.mp)}</span>`, r === 'points')}
+      ${a('board', MV.icon('podium'), t('nav.board'), '', r === 'board')}
+      ${a('guide', MV.icon('book'), t('nav.guide'), '', r.startsWith('guide'))}
+      ${a('stats', MV.icon('chart'), t('nav.stats'), '', r === 'stats')}
+      ${a('settings', MV.icon('gear'), t('nav.settings'), '', r === 'settings')}
+      ${a('about', MV.icon('info'), t('nav.about'), '', r === 'about')}
+    </div>
+    <div class="side-promo" data-open="rewards"><div class="sp-t">${MV.icon('gift')}${t('side.rewards')}</div><div class="sp-d">${MV.rewards.dailyIn() === 0 ? t('side.daily') : rb >= 100 ? t('side.rb', { v: MV.fmt(rb) }) : t('side.keep')}</div></div>
+    <div class="side-foot">${t('foot.fake')}</div>`;
+};
+
+UI.renderTop = () => {
+  const s = MV.save, v = UI.vipProg();
+  $('#top').innerHTML = `
+    <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button></div>
+    <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(s.bal)}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button></div>
+    <div class="top-r"><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : t('vip.max')}</span></div></div></div>`;
+  UI.shownBal = s.bal;
+};
+
+UI.updateBal = () => {
+  const el = $('#balNum'); if (!el) return;
+  const s = MV.save, from = UI.shownBal ?? s.bal;
+  if (from !== s.bal) {
+    UI.countTo(el, from, s.bal);
+    const b = el.parentElement; b.classList.remove('up', 'down'); void b.offsetWidth; b.classList.add(s.bal > from ? 'up' : 'down');
+  }
+  UI.shownBal = s.bal;
+  const p = MV.rewards.pending(), pb = $('#pendB'); if (pb) { pb.textContent = p; pb.style.display = p ? '' : 'none'; }
+};
+
+UI.rewards = () => {
+  const box = UI.modal(`<div class="mhead">${MV.icon('gift')}<h3>${t('rw.title')}</h3><button class="ibtn" data-close aria-label="${t('close')}">${MV.icon('close')}</button></div><div class="mbody" id="rwb"></div>`);
+  const draw = () => {
+    const R = MV.rewards, s = MV.save, rb = R.rb(), din = R.dailyIn(), T = MV.TIERS[s.vip];
+    $('#rwb', box).innerHTML = `
+      <div class="rw" style="background:linear-gradient(135deg,rgba(140,107,255,.25),rgba(58,216,255,.08))"><div class="ri" style="background:var(--panel3)">${MV.coinSvg()}</div><div class="rt"><span>${t('rw.balance')}</span><b class="num" style="font-size:22px">${MV.fmt(s.bal)}</b></div></div>
+      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff);color:#fff">${MV.icon('refresh')}</div><div class="rt"><b>${t('rw.rb')}</b><span>${t('rw.rbD', { p: (R.rate() * 100).toFixed(3) })}</span><div class="num" style="font-weight:800;margin-top:4px">${MV.fmt(rb)}</div></div><button class="btn pri" data-claim="rb" ${rb < 1 ? 'disabled' : ''}>${t('rw.claim')}</button></div>
+      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#ffe08a,#f5b02e);color:#3a2300">${MV.icon('calendar')}</div><div class="rt"><b>${t('rw.daily')}</b><span>${t('rw.dailyD', { n: R.dailyStreakNext() })}</span><div class="num" style="font-weight:800;margin-top:4px">${MV.fmt(R.dailyAmt())}</div></div><button class="btn ${din ? '' : 'gold'}" data-claim="daily" ${din ? 'disabled' : ''}>${din ? UI.dur(din) : t('rw.claim')}</button></div>
+      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#2ef2a6,#12b8c9);color:#032a20">${MV.icon('heart')}</div><div class="rt"><b>${t('rw.refill')}</b><span>${t('rw.refillD')}</span></div><button class="btn" data-claim="refill" ${R.canRefill() ? '' : 'disabled'}>${R.refillIn() && s.bal < 1000 ? UI.dur(R.refillIn()) : t('rw.claim')}</button></div>
+      <div class="row2" style="margin-top:6px"><button class="btn vio big" data-go="vip" data-close>${MV.icon('medal')}${t('rw.vip')}</button><button class="btn big" data-go="points" data-close>${MV.mpIcon()}${t('nav.points')}</button></div>`;
+  };
+  draw(); UI.modalT = setInterval(draw, 1000);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-claim]'); if (!b) return;
+    const k = b.dataset.claim, R = MV.rewards;
+    const v = k === 'rb' ? R.claimRb() : k === 'daily' ? R.claimDaily() : R.refill();
+    if (v) { MV.audio.play('coin'); UI.fx.at(b, 50, 8); UI.fly('+' + MV.fmt(v), 'pos'); UI.toast(t('rw.got'), '+' + MV.fmt(v), 'ok', 'coin', 2500); }
+    draw(); UI.renderSide();
+  });
+};
+
+UI.feed = [];
+UI.pushBot = () => { const b = MV.botBet(); UI.feed.unshift(b); if (UI.feed.length > 50) UI.feed.length = 50; MV.emit('feed', b); };
+
+UI.liveBets = (host, onlyGame) => {
+  let tab = 'all';
+  host.innerHTML = `<div class="sec-h"><h2>${MV.icon('flame')}${t('lb.title')}</h2></div><div class="tabs-line">${['my', 'all', 'high', 'lucky'].map(k => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t('lb.' + k)}</button>`).join('')}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('lb.game')}</th><th>${t('lb.player')}</th><th class="r hide-s">${t('lb.bet')}</th><th class="r">${t('lb.mult')}</th><th class="r">${t('lb.payout')}</th></tr></thead><tbody></tbody></table></div>`;
+  const tb = $('tbody', host);
+  const rowHtml = (r, isNew) => {
+    const g = MV.games[r.g]; if (!g) return '';
+    const name = r.bot ? r.bot : `<span class="me">${t('you')}</span>`;
+    const av = r.bot ? `<span class="av" style="background:${UI.avCol(r.bot)}">${r.bot[0].toUpperCase()}</span>` : `<span class="av" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff)">${MV.icon('user')}</span>`;
+    return `<tr class="${isNew ? 'new' : ''}"><td><div class="gcell"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + r.g)}</div></td><td><div class="who">${av}${name}</div></td><td class="r num hide-s">${UI.money(r.a)}</td><td class="r num ${r.m > 0 && r.p > 0 ? 'pos' : 'mut'}">${MV.fmtX(r.m)}</td><td class="r num ${r.p > 0 ? 'pos' : r.p < 0 ? 'neg' : ''}">${r.p > 0 ? '+' : ''}${MV.fmt(r.p)}</td></tr>`;
+  };
+  const list = () => {
+    let L;
+    if (tab === 'my') L = MV.save.hist;
+    else {
+      const mine = MV.save.hist.slice(0, 10);
+      L = [...UI.feed, ...mine].sort((a, b) => b.t - a.t);
+      if (tab === 'high') L = L.filter(r => r.a >= 50000);
+      if (tab === 'lucky') L = L.filter(r => r.m >= 5 && r.p > 0);
+    }
+    if (onlyGame && tab === 'my') L = L.filter(r => r.g === onlyGame);
+    return L.slice(0, 12);
+  };
+  let last = null;
+  const draw = (fresh) => {
+    const L = list();
+    if (!L.length) { tb.innerHTML = `<tr><td colspan="5" style="border-radius:12px"><div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb.empty')}</div></td></tr>`; return; }
+    tb.innerHTML = L.map(r => rowHtml(r, fresh && r === L[0] && r !== last)).join('');
+    last = L[0];
+  };
+  host.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; $$('[data-t]', host).forEach(x => x.classList.toggle('on', x === b)); draw(false); });
+  draw(false);
+  const off1 = MV.on('feed', () => { if (tab !== 'my') draw(true); });
+  const off2 = MV.on('settle', () => draw(true));
+  return () => { off1(); off2(); };
+};
+
+UI.parseAmt = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? Math.round(n * 100) : 0; };
+
+UI.betPanel = (panel, o) => {
+  const s = MV.save;
+  const last = (s.lastBet && s.lastBet[o.game]) || 100;
+  panel.innerHTML = `
+    ${o.auto ? `<div class="seg mode"><button class="on" data-m="man">${t('bp.manual')}</button><button data-m="auto">${t('bp.auto')}</button></div>` : ''}
+    <div class="fld"><label><span>${t('bp.amount')}</span><span class="mut num amtHint"></span></label>
+      <div class="amt"><span class="pre">${MV.coinSvg()}</span><input class="num amtIn" inputmode="decimal" value="${(last / 100).toFixed(2)}" aria-label="${t('bp.amount')}"><button data-k="half">½</button><button data-k="dbl">2×</button><button data-k="max">${t('bp.max')}</button></div>
+    </div>
+    <div class="extra"></div>
+    <div class="autof" hidden>
+      <div class="fld"><label><span>${t('bp.count')}</span><span class="mut">${t('bp.countH')}</span></label><div class="amt"><input class="num autoN" inputmode="numeric" value="0"><button class="inf" tabindex="-1">∞</button></div></div>
+      <div class="row2">
+        <div class="fld"><label>${t('bp.onWin')}</label><div class="pct"><div class="seg sm"><button class="on" data-w="r">${t('bp.reset')}</button><button data-w="i">${t('bp.inc')}</button></div><input class="num winP" value="0" disabled><i>%</i></div></div>
+        <div class="fld"><label>${t('bp.onLoss')}</label><div class="pct"><div class="seg sm"><button class="on" data-l="r">${t('bp.reset')}</button><button data-l="i">${t('bp.inc')}</button></div><input class="num lossP" value="0" disabled><i>%</i></div></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>${t('bp.stopP')}</label><div class="amt"><span class="pre">${MV.coinSvg()}</span><input class="num stopP" inputmode="decimal" value="0.00"></div></div>
+        <div class="fld"><label>${t('bp.stopL')}</label><div class="amt"><span class="pre">${MV.coinSvg()}</span><input class="num stopL" inputmode="decimal" value="0.00"></div></div>
+      </div>
+      <div class="autoStat mut"></div>
+    </div>
+    <button class="btn pri big play">${o.label || t('bp.bet')}</button>
+    <div class="pan-after"></div>`;
+  const inp = $('.amtIn', panel), btn = $('.play', panel);
+  let mode = 'man', busy = false, autoOn = false, stopReq = false, winMode = 'r', lossMode = 'r';
+  const api = {
+    panel, btn, extra: $('.extra', panel), after: $('.pan-after', panel),
+    amt: () => UI.parseAmt(inp.value),
+    setAmt: c => { inp.value = (Math.max(0, c) / 100).toFixed(2); api.changed(); },
+    changed: () => { s.lastBet = s.lastBet || {}; s.lastBet[o.game] = api.amt(); MV.persist(); o.onAmt && o.onAmt(api.amt()); },
+    lock: (b) => { $$('input, .amt button, .seg button, .extra button, .extra select', panel).forEach(e => { if (!e.closest('.keep')) e.disabled = b; }); if (!b) { $('.winP', panel).disabled = winMode === 'r'; $('.lossP', panel).disabled = lossMode === 'r'; } },
+    setLabel: (txt, cls = 'pri') => { btn.innerHTML = txt; btn.className = `btn big play ${cls}`; },
+    auto: () => autoOn,
+    mode: () => mode
+  };
+  inp.addEventListener('change', () => { api.setAmt(api.amt()); });
+  inp.addEventListener('focus', () => inp.select());
+  panel.addEventListener('click', e => {
+    const k = e.target.closest('[data-k]'); if (k) {
+      MV.audio.play('click');
+      const a = api.amt();
+      if (k.dataset.k === 'half') api.setAmt(Math.max(1, Math.floor(a / 2)));
+      if (k.dataset.k === 'dbl') api.setAmt(Math.min(MV.save.bal, Math.max(1, a * 2)));
+      if (k.dataset.k === 'max') api.setAmt(MV.save.bal);
+    }
+    const m = e.target.closest('[data-m]'); if (m && !autoOn) {
+      mode = m.dataset.m; $$('[data-m]', panel).forEach(x => x.classList.toggle('on', x === m));
+      $('.autof', panel).hidden = mode !== 'auto'; api.setLabel(mode === 'auto' ? t('bp.startAuto') : (o.label || t('bp.bet')));
+    }
+    const w = e.target.closest('[data-w]'); if (w) { winMode = w.dataset.w; $$('[data-w]', panel).forEach(x => x.classList.toggle('on', x === w)); $('.winP', panel).disabled = winMode === 'r'; }
+    const l = e.target.closest('[data-l]'); if (l) { lossMode = l.dataset.l; $$('[data-l]', panel).forEach(x => x.classList.toggle('on', x === l)); $('.lossP', panel).disabled = lossMode === 'r'; }
+    if (e.target.closest('.inf')) $('.autoN', panel).value = 0;
+  });
+  const runAuto = async () => {
+    autoOn = true; stopReq = false; api.lock(true); api.setLabel(t('bp.stopAuto'), 'red'); btn.disabled = false;
+    const base = api.amt(); let n = parseInt($('.autoN', panel).value) || 0, done = 0, net = 0;
+    const stopP = UI.parseAmt($('.stopP', panel).value), stopL = UI.parseAmt($('.stopL', panel).value);
+    const wp = parseFloat($('.winP', panel).value) || 0, lp = parseFloat($('.lossP', panel).value) || 0;
+    const st = $('.autoStat', panel);
+    while (!stopReq && (n === 0 || done < n)) {
+      if (api.amt() > MV.save.bal || api.amt() < 1) { MV.emit('nofunds'); break; }
+      const r = await o.onBet(api.amt());
+      if (!r) break;
+      done++; net += r.profit;
+      st.innerHTML = `${t('bp.done', { n: done })} · <span class="${net >= 0 ? 'pos' : 'neg'} num">${net >= 0 ? '+' : ''}${MV.fmt(net)}</span>`;
+      if (r.win) api.setAmt(winMode === 'r' ? base : Math.round(api.amt() * (1 + wp / 100)));
+      else api.setAmt(lossMode === 'r' ? base : Math.round(api.amt() * (1 + lp / 100)));
+      if (stopP && net >= stopP) break;
+      if (stopL && -net >= stopL) break;
+      await MV.sleep(MV.save.opt.fast ? 60 : 260);
+    }
+    autoOn = false; api.lock(false); api.setLabel(t('bp.startAuto'));
+  };
+  btn.addEventListener('click', async () => {
+    if (o.custom) return o.custom();
+    if (mode === 'auto') { if (autoOn) { stopReq = true; api.setLabel(t('bp.stopping'), 'red'); btn.disabled = true; } else runAuto(); return; }
+    if (busy && !o.multi) return;
+    busy = true; if (!o.multi) { api.lock(true); btn.disabled = true; }
+    try { await o.onBet(api.amt()); } finally { busy = false; if (!o.multi) { api.lock(false); btn.disabled = false; } }
+  });
+  api.stop = () => { stopReq = true; };
+  document.addEventListener('keydown', api.key = e => { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('#modal.on') && document.body.contains(btn)) { e.preventDefault(); if (!btn.disabled) btn.click(); } });
+  api.destroy = () => { stopReq = true; document.removeEventListener('keydown', api.key); };
+  return api;
+};
+
+UI.field = (label, inner, hint = '') => `<div class="fld"><label><span>${label}</span>${hint ? `<span class="mut">${hint}</span>` : ''}</label>${inner}</div>`;
+
+UI.celebrate = (r, stageEl) => {
+  if (r.p > 0) {
+    UI.fly('+' + MV.fmt(r.p), 'pos');
+    if (r.m >= 20) UI.bigWin(r); else if (r.m >= 4 && stageEl) UI.fx.at(stageEl, 40, 7);
+  }
+};
+
+UI.go = (h) => { location.hash = '#/' + h; };
+UI.route = null;
+UI.cur = null;
+UI.render = () => {
+  const r = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  if (UI.cur && UI.cur.destroy) { try { UI.cur.destroy(); } catch (e) { MV.log('error', e.stack); } }
+  UI.cur = null; UI.route = r;
+  document.body.classList.remove('drawer');
+  const v = $('#view'); v.innerHTML = ''; v.className = 'view-in'; void v.offsetWidth; v.className = '';
+  const box = document.createElement('div'); box.className = 'view-in'; v.appendChild(box);
+  const [p, arg] = r.split('/');
+  try {
+    if (p === 'g' && MV.games[arg]) UI.cur = MV.Pages.game(box, arg);
+    else if (MV.Pages[p]) UI.cur = MV.Pages[p](box, arg);
+    else UI.cur = MV.Pages.lobby(box);
+  } catch (e) { MV.log('error', e.stack); box.innerHTML = `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('err')}</div>`; }
+  UI.renderSide();
+  $('#main').scrollTop = 0;
+};
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { MV.audio.play('click'); if (g.hasAttribute('data-close')) UI.closeModal(); UI.go(g.dataset.go); return; }
+  const o = e.target.closest('[data-open]');
+  if (o && o.dataset.open === 'rewards') { MV.audio.play('click'); UI.rewards(); return; }
+  if (e.target.closest('#menuBtn')) { document.body.classList.toggle('drawer'); return; }
+  if (e.target.closest('#scrim')) { document.body.classList.remove('drawer'); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && a.dataset.act === 'sound') { MV.save.opt.sound = !MV.save.opt.sound; MV.persist(); UI.renderTop(); MV.audio.play('click'); }
+});
