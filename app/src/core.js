@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '2.1.0', games: {}, gameOrder: [], NEW_GAMES: ['cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race'] };
+const MV = window.MV = { VERSION: '2.2.0', games: {}, gameOrder: [], NEW_GAMES: ['upgrader', 'orbit', 'minesduel', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;

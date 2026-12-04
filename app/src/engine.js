@@ -3,9 +3,9 @@
   const E = { API: 2 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'wheel', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race'];
-  E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake'];
-  E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'wheel', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel'];
+  E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel'];
+  E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit'];
 
   E.TIERS = [
     { id: 'stardust', need: 0, rb: 0.0010, bonus: 0, daily: 25000, col: '#9aa3d6' },
@@ -153,6 +153,9 @@
     { id: 'snake20', ic: 'snake', r: 40000, go: s => [s.c.snakeBest || 0, 20] },
     { id: 'jackpot', ic: 'pot', r: 60000, go: s => [s.c.jackpotWin || 0, 1] },
     { id: 'race8', ic: 'flag', r: 40000, go: s => [s.c.raceLong || 0, 1] },
+    { id: 'upg10', ic: 'upgrader', r: 40000, go: s => [s.c.upg10 || 0, 1] },
+    { id: 'orbitMoon', ic: 'orbit', r: 60000, go: s => [s.c.orbitMoon || 0, 1] },
+    { id: 'mdLong', ic: 'bomb', r: 40000, go: s => [s.c.mdLong || 0, 1] },
     { id: 'comeback', ic: 'heart', r: 50000, go: s => [s.c.comeback || 0, 1] },
     { id: 'rich', ic: 'vault', r: 500000, go: s => [s.st.peak, 100000000] },
     { id: 'night', ic: 'moon', r: 20000, go: s => [s.c.night || 0, 1] }
@@ -268,6 +271,12 @@
       for (let i = 0; i < n; i++) { const k = M.caseRoll(c, x.rnd); items.push(k); sum += T.m[k]; }
       const row = E.settle(x, tok, price * sum, sum / n, items.some(k => k >= 7) ? { caseStar: 1 } : null);
       return { out: { c, items, price }, row };
+    },
+    upgrader(x, amt, p) {
+      const m = Math.round(num(p.m, 1.1, 1000, 2) * 100) / 100;
+      const tok = E.place(x, 'upgrader', amt), r = Math.floor(x.rnd() * 1e6) / 1e6, win = r < 0.99 / m;
+      const row = E.settle(x, tok, win ? Math.floor(tok.amt * m) : 0, win ? m : 0, win && m >= 10 ? { upg10: 1 } : null);
+      return { out: { r, win, m }, row };
     },
     slots(x, amt) {
       const tok = E.place(x, 'slots', amt), S = M.SLOT, spins = [];

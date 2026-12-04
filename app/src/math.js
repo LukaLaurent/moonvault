@@ -143,6 +143,9 @@
     return st.score;
   };
 
+  M.ORB_MULT = [2, 3, 6, 36];
+  M.ORB_COL = i => i === 0 ? 3 : [0, 1, 0, 1, 0, 2][(i - 1) % 6];
+
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })();

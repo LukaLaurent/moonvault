@@ -17,11 +17,12 @@ MV.Duel = (() => {
     if (d.game === 'rps' && d.win === i && (i ? +d.pub.sa : +d.pub.sb) === 0) f.rpsClean = 1;
     if (d.game === 'snake') f.snakeBest = +(i ? d.pub.bs : d.pub.as) || 0;
     if (d.game === 'battle' && (d.pub[i ? 'ib' : 'ia'] || []).some(k => k >= 7)) f.caseStar = 1;
+    if (d.game === 'minesduel' && d.win === i && (d.pub.o || []).length >= 13) f.mdLong = 1;
     return f;
   };
   D.snakeBot = r => 6 + Math.floor((r() + r() + r()) / 3 * 22);
   const botAmt = () => Math.round(Math.pow(10, 1 + MV.rnd() * 3)) * 10;
-  const botName = not => { let n; do { n = MV.pick(MV.BOTS); } while (not && not.includes(n)); return n; };
+  const botName = not => { const L = MV.BOTS.filter(n => !(not || []).includes(n)); return MV.pick(L.length ? L : MV.BOTS); };
 
   const Local = (() => {
     const L = { duels: [], subs: new Set(), id: 1, iv: 0 };
@@ -66,13 +67,31 @@ MV.Duel = (() => {
       if (d.pub.sa >= 2 || d.pub.sb >= 2 || d.pub.r.length >= 9) finish(d, d.pub.sa > d.pub.sb ? 0 : d.pub.sb > d.pub.sa ? 1 : -1);
       else { d.pub.ph = 'pick'; d.until = now() + 10000; emit(d); }
     };
+    const mdWait = bot => bot ? 700 + MV.rnd() * 1300 : 8000;
+    const mdStep = (d, side, v) => {
+      if (d.st !== 'live' || d.game !== 'minesduel') return;
+      const o = d.pub.o;
+      if (v == null) { const free = Array.from({ length: 25 }, (_, i) => i).filter(i => !o.some(x => x[0] === i)); v = MV.pick(free); }
+      o.push([v, side]);
+      if (d.sec.mines.includes(v)) { finish(d, 1 - side, { boom: v, mines: d.sec.mines.slice() }); return; }
+      d.pub.tn = 1 - side; d.until = now() + mdWait(d.pub.tn ? !!(d.b && d.b.bot) : !!d.a.bot); emit(d);
+    };
+    const mdStart = d => {
+      const all = Array.from({ length: 25 }, (_, i) => i);
+      for (let i = 24; i > 0; i--) { const j = Math.floor(MV.rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+      d.sec = { mines: all.slice(0, 3) }; d.st = 'live'; d.pub = { o: [], n: 3, tn: MV.rnd() < 0.5 ? 0 : 1 };
+      d.until = now() + mdWait(d.pub.tn ? !!(d.b && d.b.bot) : !!d.a.bot);
+      if (d.a.bot && d.b && d.b.bot) { while (d.st === 'live') mdStep(d, d.pub.tn, null); return; }
+      emit(d);
+    };
     const botJoin = d => {
       d.b = { n: botName([d.a.n]), bot: true };
       if (d.game === 'rps') {
         d.st = 'live'; d.pub.ph = 'pick';
         if (d.a.bot) { while (d.st === 'live') { d.pub.ph = 'pick'; rpsRound(d); rpsNext(d); } return; }
         d.until = now() + 10000; emit(d);
-      } else if (d.game === 'snake') { d.pub.bs = D.snakeBot(MV.rnd); resolve(d); }
+      } else if (d.game === 'minesduel') mdStart(d);
+      else if (d.game === 'snake') { d.pub.bs = D.snakeBot(MV.rnd); resolve(d); }
       else resolve(d);
     };
     const newBot = g => {
@@ -80,19 +99,20 @@ MV.Duel = (() => {
       if (g === 'coinflip') d.p.side = MV.rnd() < 0.5 ? 0 : 1;
       if (g === 'battle') { const n = 1 + Math.floor(MV.rnd() * 3); d.p = { c: MV.pick(M.CASE_IDS), n }; d.amt = pr * n; }
       if (g === 'rps') d.pub = { r: [], sa: 0, sb: 0, ph: 'wait' };
+      if (g === 'minesduel') d.pub = { o: [], n: 3 };
       if (g === 'snake') d.pub = { as: D.snakeBot(MV.rnd) };
       L.duels.push(d); emit(d);
     };
     const tick = () => {
       const n = now();
       MV.E.DUELS.forEach(g => {
-        const c = L.duels.filter(d => d.game === g && d.st === 'open' && d.a.bot).length, want = g === 'rps' || g === 'snake' ? 2 : 3;
+        const c = L.duels.filter(d => d.game === g && d.st === 'open' && d.a.bot).length, want = g === 'rps' || g === 'snake' || g === 'minesduel' ? 2 : 3;
         if (c < want && (c === 0 || MV.rnd() < 0.04)) newBot(g);
       });
       L.duels.forEach(d => {
         if (d.until == null || d.until > n) return;
         if (d.st === 'open') botJoin(d);
-        else if (d.st === 'live') { if (d.pub.ph === 'pick') rpsRound(d); else rpsNext(d); }
+        else if (d.st === 'live') { if (d.game === 'minesduel') mdStep(d, d.pub.tn, null); else if (d.pub.ph === 'pick') rpsRound(d); else rpsNext(d); }
         else if (d.st === 'play_a') { d.pub.as = 0; d.st = 'open'; d.until = n + 2500 + MV.rnd() * 2500; emit(d); }
         else if (d.st === 'play_b') { d.pub.bs = 0; resolve(d); }
       });
@@ -114,6 +134,7 @@ MV.Duel = (() => {
         if (g === 'coinflip') d.p.side = p.side === 1 ? 1 : 0;
         if (g === 'battle') d.p = { c: p.c, n: p.n };
         if (g === 'rps') d.pub = { r: [], sa: 0, sb: 0, ph: 'wait' };
+        if (g === 'minesduel') d.pub = { o: [], n: 3 };
         let seed = null;
         if (g === 'snake') { seed = Math.floor(MV.rnd() * 2147483647); d.sec.seed = seed; d.st = 'play_a'; d.until = now() + 150000; }
         L.duels.push(d); keep(); emit(d);
@@ -127,6 +148,7 @@ MV.Duel = (() => {
         d.tok = tok; d.b = { n: '', me: true };
         let seed = null;
         if (d.game === 'rps') { d.st = 'live'; d.pub.ph = 'pick'; d.until = now() + 10000; emit(d); }
+        else if (d.game === 'minesduel') mdStart(d);
         else if (d.game === 'snake') { seed = Math.floor(MV.rnd() * 2147483647); d.sec.seed = seed; d.st = 'play_b'; d.until = now() + 150000; emit(d); }
         else resolve(d);
         keep();
@@ -141,6 +163,15 @@ MV.Duel = (() => {
       },
       pick: async (id, v) => {
         const d = L.duels.find(x => x.id === id);
+        if (d && d.game === 'minesduel') {
+          if (d.st !== 'live') return { error: 'wait' };
+          const sd = d.a.me ? 0 : d.b && d.b.me ? 1 : -1;
+          if (sd < 0) return { error: 'seat' };
+          if (d.pub.tn !== sd) return { error: 'wait' };
+          if (!(v >= 0 && v <= 24) || d.pub.o.some(x => x[0] === v)) return { error: 'twice' };
+          mdStep(d, sd, v);
+          return { ok: true, d: pub(d) };
+        }
         if (!d || d.st !== 'live' || d.pub.ph !== 'pick') return { error: 'wait' };
         const side = d.a.me ? 'pa' : 'pb';
         if (d.sec[side] != null) return { error: 'twice' };

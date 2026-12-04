@@ -162,7 +162,7 @@ a { color: var(--violet2); }
 .gcard:hover .gart { transform: scale(1.08) rotate(-2deg); }
 .gcard .gart svg { width: 74%; height: 74%; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35)); }
 .gcard .gname { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px 16px; color: #fff; background: linear-gradient(0deg, rgba(0, 0, 0, .45), transparent); }
-.gcard .gname b { display: block; font-size: 20px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase; }
+.gcard .gname b { display: block; font-size: 20px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase; line-height: 1.15; overflow-wrap: anywhere; }
 .gcard .gname span { font-size: 12px; opacity: .85; font-weight: 600; }
 .gcard .gtag { position: absolute; top: 12px; left: 12px; padding: 4px 9px; border-radius: 20px; font-size: 10px; font-weight: 900; letter-spacing: 1px; background: rgba(0, 0, 0, .35); color: #fff; backdrop-filter: blur(6px); }
 .gcard .gtag.hot { background: linear-gradient(90deg, #ff6d3a, #ff3d7a); }
@@ -172,7 +172,7 @@ a { color: var(--violet2); }
 .gcard .gplay svg { width: 16px; height: 16px; margin-left: 2px; }
 .gcard::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent); transform: skewX(-18deg); transition: left .6s; z-index: 3; pointer-events: none; }
 .gcard:hover::after { left: 130%; }
-.gcard .gplayers { position: absolute; left: 16px; bottom: 62px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: #fff; font-weight: 700; opacity: .9; }
+.gcard .gplayers { margin-bottom: 4px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: #fff; font-weight: 700; opacity: .9; }
 .gcard .gplayers i { width: 7px; height: 7px; border-radius: 50%; background: #2ef2a6; box-shadow: 0 0 8px #2ef2a6; }
 
 .ticker { overflow: hidden; border-radius: var(--r2); background: var(--panel); border: 1px solid var(--line); margin-top: 22px; position: relative; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }

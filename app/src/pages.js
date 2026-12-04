@@ -10,7 +10,7 @@ MV.Pages = {};
     MV.NEW_GAMES.forEach(id => tags[id] = 'new');
     const card = id => {
       const g = MV.games[id], tg = tags[id];
-      return `<div class="gcard" data-go="g/${id}" tabindex="0"><div class="gbg" style="background:${g.bg || UI.grad(g)}"></div><div class="gart">${g.art()}</div>${tg ? `<span class="gtag ${tg}">${t('tag.' + tg)}</span>` : ''}<span class="gplay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><div class="gplayers"><i></i><span class="num">${players(id).toLocaleString()}</span>&nbsp;${t('lobby.playing')}</div><div class="gname"><b>${t('g.' + id)}</b><span>${t('gd.' + id)}</span></div></div>`;
+      return `<div class="gcard" data-go="g/${id}" tabindex="0"><div class="gbg" style="background:${g.bg || UI.grad(g)}"></div><div class="gart">${g.art()}</div>${tg ? `<span class="gtag ${tg}">${t('tag.' + tg)}</span>` : ''}<span class="gplay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><div class="gname"><div class="gplayers"><i></i><span class="num">${players(id).toLocaleString()}</span>&nbsp;${t('lobby.playing')}</div><b>${t('g.' + id)}</b><span>${t('gd.' + id)}</span></div></div>`;
     };
     const cards = MV.gameOrder.filter(id => !MV.games[id].cat).map(card).join(''), dcards = MV.gameOrder.filter(id => MV.games[id].cat).sort((a, b) => (MV.games[a].cat === 'room' ? 0 : 1) - (MV.games[b].cat === 'room' ? 0 : 1)).map(card).join('');
     const tick = () => {
@@ -21,7 +21,7 @@ MV.Pages = {};
     const din = R.dailyIn(), rb = R.rb();
     box.innerHTML = `
       <section class="hero">
-        <div class="hero-t"><span class="hero-k">${MV.icon('moon')}${t('hero.k')}</span><h1>${t('hero.t1', { n: MV.gameOrder.length })} <span>${t('hero.t2')}</span></h1><p>${t('hero.p')}</p>
+        <div class="hero-t"><span class="hero-k">${MV.icon('moon')}${t('hero.k')}</span><h1>${t('hero.t1', { n: MV.gameOrder.filter(id => !MV.games[id].cat).length })} <span>${t('hero.t2')}</span></h1><p>${t('hero.p')}</p>
           <div class="hbtns"><button class="btn gold" data-go="g/${MV.pick(['crash', 'plinko', 'mines', 'slots'])}">${MV.icon('rocket')}${t('hero.play')}</button><button class="btn" data-open="rewards">${MV.icon('gift')}${t('hero.rewards')}</button></div></div>
         <div class="hero-art"><div class="moon"></div><div class="fc" style="width:64px;height:64px;left:150px;top:150px;animation-delay:-1s">${MV.coinSvg()}</div><div class="fc" style="width:44px;height:44px;right:10px;bottom:10px;animation-delay:-2s">${MV.coinSvg()}</div><div class="fc" style="width:36px;height:36px;left:110px;top:20px;animation-delay:-3s">${MV.coinSvg()}</div><div class="dice3d"><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i></div></div>
       </section>

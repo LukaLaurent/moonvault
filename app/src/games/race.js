@@ -3,7 +3,8 @@
   const NAMES = ['Vega', 'Sirius', 'Rigel', 'Altair', 'Lyra', 'Orion'];
   const COLS = ['#ff4d6d', '#ffcb52', '#2ef2a6', '#3ad8ff', '#8c6bff', '#ff6fcf'];
   const RUN = 8000, FIN = 0.86;
-  const ship = (c, cls = '') => `<svg class="rc-ship ${cls}" viewBox="0 0 64 32" aria-hidden="true"><path class="rc-fl" d="M14 16c-6-5-12-6-14-4 3 1 5 3 5 4s-2 3-5 4c2 2 8 1 14-4z" fill="#ffb648"/><path d="M14 8h26c10 0 18 4 22 8-4 4-12 8-22 8H14l-4-8z" fill="${c}"/><path d="M40 8c10 0 18 4 22 8H40z" fill="#fff" opacity=".35"/><circle cx="40" cy="16" r="4.5" fill="#0a0c1a"/><circle cx="40" cy="16" r="2.6" fill="#bfefff"/><path d="M18 8l-6-7h10l6 7zM18 24l-6 7h10l6-7z" fill="${c}" opacity=".8"/></svg>`;
+  const shipG = c => `<path class="rc-fl" d="M14 16c-6-5-12-6-14-4 3 1 5 3 5 4s-2 3-5 4c2 2 8 1 14-4z" fill="#ffb648"/><path d="M14 8h26c10 0 18 4 22 8-4 4-12 8-22 8H14l-4-8z" fill="${c}"/><path d="M40 8c10 0 18 4 22 8H40z" fill="#fff" opacity=".35"/><circle cx="40" cy="16" r="4.5" fill="#0a0c1a"/><circle cx="40" cy="16" r="2.6" fill="#bfefff"/><path d="M18 8l-6-7h10l6 7zM18 24l-6 7h10l6-7z" fill="${c}" opacity=".8"/>`;
+  const ship = (c, cls = '') => `<svg class="rc-ship ${cls}" viewBox="0 0 64 32" aria-hidden="true">${shipG(c)}</svg>`;
 
   const curves = (seed, win) => {
     const r = MM.prng(seed), L = [];
@@ -19,7 +20,7 @@
   MV.register({
     id: 'race', cat: 'room', icon: 'flag', col: ['#3ad8ff', '#ff4d6d'], edge: '4%', max: '38×',
     bg: 'radial-gradient(circle at 80% 20%, #9be9ff, transparent 50%), linear-gradient(160deg, #1f6fe0, #c2185b)',
-    art: () => `<svg viewBox="0 0 120 120"><path d="M100 14v92" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><rect x="100" y="14" width="12" height="10" fill="#fff"/><rect x="100" y="24" width="12" height="10" fill="#0a0c1a" opacity=".5"/><g transform="translate(30 22) scale(1.05)">${ship('#ffcb52')}</g><g transform="translate(8 52) scale(1.05)">${ship('#2ef2a6')}</g><g transform="translate(20 82) scale(1.05)">${ship('#ff4d6d')}</g></svg>`,
+    art: () => `<svg viewBox="0 0 120 120"><path d="M100 14v92" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><rect x="100" y="14" width="12" height="10" fill="#fff"/><rect x="100" y="24" width="12" height="10" fill="#0a0c1a" opacity=".5"/><g transform="translate(30 22) scale(1.05)">${shipG('#ffcb52')}</g><g transform="translate(8 52) scale(1.05)">${shipG('#2ef2a6')}</g><g transform="translate(20 82) scale(1.05)">${shipG('#ff4d6d')}</g></svg>`,
     mount({ panel, stage }) {
       const api = RM.api('race'), multi = MV.mode === 'multi', s = MV.save, st = s.race = Object.assign({ k: 0 }, s.race || {});
       let S = null, alive = true, busy = false, raf = 0, cv = null, shown = 0, beep = -1;
