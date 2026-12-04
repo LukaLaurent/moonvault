@@ -42,7 +42,7 @@
 .gb-f i { font-style: normal; color: var(--dim); font-weight: 800; }
 .gb-f .gb-tot { background: linear-gradient(135deg, #ffe08a, #f5b02e); color: #3a2300; border: 0; }
 .gb-f .gb-tot small { color: #6b4a00; }
-.up-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.up-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .upc { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r3); background: var(--panel); border: 1px solid var(--line); transition: transform .2s, border-color .2s; }
 .upc:hover { transform: translateY(-2px); border-color: var(--violet); }
 .upc.max { border-color: var(--gold); }
