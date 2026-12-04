@@ -145,6 +145,8 @@
 
   M.ORB_MULT = [2, 3, 6, 36];
   M.ORB_COL = i => i === 0 ? 3 : [0, 1, 0, 1, 0, 2][(i - 1) % 6];
+  M.SEV_MULT = [2.33, 5.8, 2.33, 5.8];
+  M.sevWin = (k, a, b) => k === 0 ? a + b < 7 : k === 1 ? a + b === 7 : k === 2 ? a + b > 7 : a === b;
 
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;

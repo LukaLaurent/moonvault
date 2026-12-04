@@ -5,7 +5,7 @@ MV.Rooms = (() => {
   R.isMe = b => !!b && (multi() ? !!b.u && b.u === (MV.Net.user() || {}).id : b.u === 'me');
   R.now = () => multi() ? MV.Net.now() : Date.now();
 
-  const keepToks = () => { MV.save.rm = [...JP.toks(), ...RC.toks(), ...OB.toks()]; MV.persist(); };
+  const keepToks = () => { MV.save.rm = [...JP.toks(), ...RC.toks(), ...OB.toks(), ...SV.toks()]; MV.persist(); };
   R.boot = () => { if (multi()) return; (MV.save.rm || []).forEach(tok => MV.settle(tok, tok.amt, 1)); MV.save.rm = []; MV.persist(); };
 
   const sim = (spec) => {
@@ -139,6 +139,40 @@ MV.Rooms = (() => {
     }
   });
 
+  const SV = sim({
+    init(L, n) { if (!L.r) L.r = this.fresh(n, 1); },
+    fresh: (n, id) => ({ id, st: 'bet', betEnd: n + 15000, runEnd: n + 19000, d: null, bets: [] }),
+    pub: L => ({ now: Date.now(), round: { id: L.r.id, st: L.r.st, betEnd: L.r.betEnd, runEnd: L.r.runEnd, d: L.r.st !== 'bet' ? L.r.d.slice() : null }, bets: L.r.bets.map(b => ({ ...b })), hist: (L.hist || []).map(x => x.slice()) }),
+    tick(L, n) {
+      const r = L.r;
+      if (r.st === 'bet') {
+        let ch = false;
+        if (n < r.betEnd - 1000 && MV.rnd() < 0.03) { const x = MV.rnd(); r.bets.push({ n: MV.pick(MV.BOTS), bot: true, k: x < 0.38 ? 0 : x < 0.58 ? 1 : x < 0.9 ? 2 : 3, amt: botAmt(2, 2.4) }); ch = true; }
+        if (n >= r.betEnd) { r.d = [1 + Math.floor(MV.rnd() * 6), 1 + Math.floor(MV.rnd() * 6)]; r.st = 'run'; ch = true; }
+        return ch;
+      }
+      if (r.st === 'run' && n >= r.runEnd) {
+        const [a, b] = r.d;
+        L.toks.forEach(x => { const won = MM.sevWin(x.k, a, b), m = MM.SEV_MULT[x.k]; MV.settle(x.tok, won ? Math.floor(x.tok.amt * m) : 0, won ? m : 0, won && x.k === 3 && a === 6 ? { sev66: 1 } : null); });
+        L.toks = []; keepToks();
+        L.hist = [r.d.slice(), ...(L.hist || [])].slice(0, 20);
+        r.st = 'done'; return true;
+      }
+      if (r.st === 'done' && n >= r.runEnd + 3000) { L.r = this.fresh(n, r.id + 1); return true; }
+      return false;
+    },
+    bet(L, n, k, amt) {
+      const r = L.r;
+      if (r.st !== 'bet' || n > r.betEnd - 300) return { error: 'closed' };
+      if (!(k >= 0 && k <= 3)) return { error: 'bad' };
+      const tok = MV.place('seven', amt); if (!tok) return { error: 'quiet' };
+      L.toks.push({ tok, k });
+      const b = r.bets.find(x => x.u === 'me' && x.k === k);
+      if (b) b.amt += amt; else r.bets.push({ n: '', u: 'me', bot: false, k, amt });
+      return { ok: true };
+    }
+  });
+
   const online = (topic, getFn, betFn) => {
     const N = MV.Net, B = MV.B;
     const subs = new Set(); let off = null;
@@ -156,7 +190,7 @@ MV.Rooms = (() => {
       on: f => { ensure(); subs.add(f); return () => { subs.delete(f); if (!subs.size && off) { off(); off = null; } }; }
     };
   };
-  const ON = { jackpot: online('jackpot', 'mv_jp_get', 'mv_jp_bet'), race: online('race', 'mv_race_get', 'mv_race_bet'), orbit: online('orbit', 'mv_orb_get', 'mv_orb_bet') };
-  R.api = g => multi() ? ON[g] : { jackpot: JP, race: RC, orbit: OB }[g];
+  const ON = { jackpot: online('jackpot', 'mv_jp_get', 'mv_jp_bet'), race: online('race', 'mv_race_get', 'mv_race_bet'), orbit: online('orbit', 'mv_orb_get', 'mv_orb_bet'), seven: online('seven', 'mv_sev_get', 'mv_sev_bet') };
+  R.api = g => multi() ? ON[g] : { jackpot: JP, race: RC, orbit: OB, seven: SV }[g];
   return R;
 })();

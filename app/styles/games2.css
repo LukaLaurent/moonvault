@@ -105,7 +105,8 @@
   .ob-t .ob-g { width: 24px; height: 24px; }
   .ob-strip { top: 10px; gap: 6px; }
   .ob-col { padding: 8px; }
-  .ob-ch { padding: 7px 8px; gap: 6px; }
+  .ob-ch { padding: 7px 8px; gap: 4px 6px; flex-wrap: wrap; }
+  .ob-ch b { white-space: nowrap; flex: 1 0 auto; }
 }
 
 .md { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; --sc: #8c6bff; }
@@ -122,4 +123,48 @@
 @media (max-width: 560px) {
   .md-grid.m-grid { gap: 6px; }
   .md-grid .tile.who::after { top: 4px; right: 4px; width: 6px; height: 6px; }
+}
+
+.b21 { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; --sc: #8c6bff; }
+.b21 .md-say { color: var(--sc); }
+.b21-h { width: min(100%, 440px); padding: 12px 14px 14px; border-radius: 16px; background: var(--panel2); border: 2px solid transparent; transition: border-color .2s, box-shadow .2s, opacity .3s; }
+.b21-h.act { border-color: var(--sc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sc) 18%, transparent); }
+.b21-h.act .bj-tot { background: var(--sc); color: #fff; }
+.b21-h.win { border-color: var(--mint); }
+.b21-n { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-width: 0; }
+.b21-who { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.b21-st { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--sc); white-space: nowrap; }
+.b21-n .bj-tot { margin-left: auto; }
+.b21-h .bj-cards { min-height: 118px; padding-right: 0; }
+.b21-h .bj-cards .pcard + .pcard { margin-left: -38px; }
+.b21-act { display: flex; gap: 10px; width: min(100%, 440px); }
+.b21-act .btn { flex: 1; justify-content: center; }
+.b21-act.off { visibility: hidden; }
+@media (max-width: 560px) {
+  .b21-h { padding: 10px 12px 12px; }
+  .b21-h .bj-cards { min-height: 92px; }
+  .b21-h .bj-cards .pcard + .pcard { margin-left: -30px; }
+}
+
+.sv-hd { min-width: 28px; height: 26px; padding: 0 6px; border-radius: 8px; display: grid; place-items: center; font-family: var(--num); font-weight: 800; font-size: 13px; background: color-mix(in srgb, var(--oc) 22%, var(--panel)); color: var(--oc); border: 1px solid color-mix(in srgb, var(--oc) 40%, transparent); }
+.sv-hd.dbl { box-shadow: inset 0 0 0 2px #2ef2a6; }
+.sv-hd:first-child { outline: 2px solid color-mix(in srgb, var(--oc) 60%, transparent); outline-offset: 1px; }
+.sv-table { --oc: var(--violet); display: flex; align-items: center; justify-content: center; gap: 26px; padding: 30px 16px; border-radius: var(--r3); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--oc) 22%, var(--panel2)), var(--panel)); border: 1px solid var(--line); transition: background .4s; }
+.sv-die { width: 96px; height: 96px; padding: 14px; border-radius: 20px; background: #fff; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center; box-shadow: 0 10px 24px rgba(0, 0, 0, .35), inset 0 -5px 0 rgba(0, 0, 0, .08); }
+.sv-die.b { background: #ffcb52; }
+.sv-die i { width: 15px; height: 15px; border-radius: 50%; }
+.sv-die i.on { background: #1a1540; box-shadow: inset 0 2px 2px rgba(0, 0, 0, .35); }
+.sv-sum { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; background: var(--panel3); color: var(--text); transition: background .3s, color .3s, transform .3s; }
+.sv-table.done .sv-sum { background: var(--oc); color: #14112e; transform: scale(1.12); }
+.sv-table.roll .sv-die.a { animation: svShake .32s linear infinite; }
+.sv-table.roll .sv-die.b { animation: svShake .32s linear infinite reverse; }
+.sv-table.done .sv-die { animation: svLand .5s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes svShake { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-6px, -10px) rotate(-14deg); } 50% { transform: translate(4px, 2px) rotate(10deg); } 75% { transform: translate(6px, -8px) rotate(18deg); } 100% { transform: translate(0, 0) rotate(0); } }
+@keyframes svLand { 0% { transform: scale(1.18) rotate(-8deg); } 100% { transform: scale(1) rotate(0); } }
+.sv-ws { font-size: 13px; font-weight: 700; }
+@media (max-width: 560px) {
+  .sv-table { gap: 14px; padding: 22px 10px; }
+  .sv-die { width: 72px; height: 72px; padding: 10px; border-radius: 16px; }
+  .sv-die i { width: 11px; height: 11px; }
+  .sv-sum { width: 46px; height: 46px; font-size: 21px; }
 }

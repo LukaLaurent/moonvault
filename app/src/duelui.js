@@ -140,6 +140,7 @@
         shown.add(d.id); revealing.add(d.id);
         if (view && view.destroy && !(view.keep && prevId == d.id)) { view.destroy(); view = null; }
         const sh = view && view.keep && prevId == d.id ? $('.dl-show', arena) : frame(d);
+        if (view && view.keep && prevId == d.id) refreshSides(d);
         Promise.resolve(G.reveal(sh, d, { side, fast: s.opt.fast, view })).catch(e => MV.log('error', e.stack)).then(() => {
           revealing.delete(d.id); if (view && view.destroy) view.destroy(); view = null; lists();
           if (!alive || cur !== d && cur && cur.id !== d.id) return;
