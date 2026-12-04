@@ -19,6 +19,7 @@ MV.Duel = (() => {
     if (d.game === 'battle' && (d.pub[i ? 'ib' : 'ia'] || []).some(k => k >= 7)) f.caseStar = 1;
     if (d.game === 'minesduel' && d.win === i && (d.pub.o || []).length >= 13) f.mdLong = 1;
     if (d.game === 'four' && d.win === i && d.pub.ln && [6, 8].includes(d.pub.ln[1] - d.pub.ln[0])) f.fourDiag = 1;
+    if (d.game === 'comet' && d.win === i && d.pub.g && d.pub.g[1 - i].filter(v => v === 0).length <= 3) f.cometAce = 1;
     if (d.game === 'duel21' && d.win === i && ((d.pub.h || [])[i] || []).length >= 5) f.d21Five = 1;
     return f;
   };
@@ -131,6 +132,24 @@ MV.Duel = (() => {
       if (d.a.bot && d.b && d.b.bot) { while (d.st === 'live') fwStep(d, d.pub.tn, null); return; }
       emit(d);
     };
+    const cmWait = bot => bot ? 700 + MV.rnd() * 900 : 10000;
+    const cmStep = (d, side, v) => {
+      if (d.st !== 'live' || d.game !== 'comet') return;
+      const o = 1 - side, g = d.pub.g[o];
+      if (v == null || !(v >= 0 && v < 25) || g[v] >= 0) v = M.cometBot(g, MV.rnd);
+      if (v < 0) return;
+      const r = M.cometShot(g, d.sec.f[o], v);
+      d.pub.last = [o, v]; d.pub.n = (d.pub.n || 0) + 1;
+      if (r.all) { finish(d, side, { f: d.sec.f }); return; }
+      d.pub.tn = r.hit ? side : o; d.until = now() + cmWait(bjBot(d, d.pub.tn)); emit(d);
+    };
+    const cmStart = d => {
+      d.sec = { f: [M.cometFleet(MV.rnd), M.cometFleet(MV.rnd)] }; d.st = 'live';
+      d.pub = { g: [Array(25).fill(-1), Array(25).fill(-1)], tn: MV.rnd() < 0.5 ? 0 : 1, n: 0 };
+      d.until = now() + cmWait(bjBot(d, d.pub.tn));
+      if (d.a.bot && d.b && d.b.bot) { while (d.st === 'live') cmStep(d, d.pub.tn, null); return; }
+      emit(d);
+    };
     const botJoin = d => {
       d.b = { n: botName([d.a.n]), bot: true };
       if (d.game === 'rps') {
@@ -140,6 +159,7 @@ MV.Duel = (() => {
       } else if (d.game === 'minesduel') mdStart(d);
       else if (d.game === 'duel21') bjStart(d);
       else if (d.game === 'four') fwStart(d);
+      else if (d.game === 'comet') cmStart(d);
       else if (d.game === 'snake') { d.pub.bs = D.snakeBot(MV.rnd); resolve(d); }
       else resolve(d);
     };
@@ -155,13 +175,13 @@ MV.Duel = (() => {
     const tick = () => {
       const n = now();
       MV.E.DUELS.forEach(g => {
-        const c = L.duels.filter(d => d.game === g && d.st === 'open' && d.a.bot).length, want = g === 'rps' || g === 'snake' || g === 'minesduel' || g === 'duel21' || g === 'four' ? 2 : 3;
+        const c = L.duels.filter(d => d.game === g && d.st === 'open' && d.a.bot).length, want = g === 'rps' || g === 'snake' || g === 'minesduel' || g === 'duel21' || g === 'four' || g === 'comet' ? 2 : 3;
         if (c < want && (c === 0 || MV.rnd() < 0.04)) newBot(g);
       });
       L.duels.forEach(d => {
         if (d.until == null || d.until > n) return;
         if (d.st === 'open') botJoin(d);
-        else if (d.st === 'live') { if (d.game === 'minesduel') mdStep(d, d.pub.tn, null); else if (d.game === 'duel21') bjStep(d, d.pub.tn, null); else if (d.game === 'four') fwStep(d, d.pub.tn, null); else if (d.pub.ph === 'pick') rpsRound(d); else rpsNext(d); }
+        else if (d.st === 'live') { if (d.game === 'minesduel') mdStep(d, d.pub.tn, null); else if (d.game === 'duel21') bjStep(d, d.pub.tn, null); else if (d.game === 'four') fwStep(d, d.pub.tn, null); else if (d.game === 'comet') cmStep(d, d.pub.tn, null); else if (d.pub.ph === 'pick') rpsRound(d); else rpsNext(d); }
         else if (d.st === 'play_a') { d.pub.as = 0; d.st = 'open'; d.until = n + 2500 + MV.rnd() * 2500; emit(d); }
         else if (d.st === 'play_b') { d.pub.bs = 0; resolve(d); }
       });
@@ -200,6 +220,7 @@ MV.Duel = (() => {
         else if (d.game === 'minesduel') mdStart(d);
         else if (d.game === 'duel21') bjStart(d);
         else if (d.game === 'four') fwStart(d);
+        else if (d.game === 'comet') cmStart(d);
         else if (d.game === 'snake') { seed = Math.floor(MV.rnd() * 2147483647); d.sec.seed = seed; d.st = 'play_b'; d.until = now() + 150000; emit(d); }
         else resolve(d);
         keep();
@@ -214,6 +235,15 @@ MV.Duel = (() => {
       },
       pick: async (id, v) => {
         const d = L.duels.find(x => x.id === id);
+        if (d && d.game === 'comet') {
+          if (d.st !== 'live') return { error: 'wait' };
+          const sd = d.a.me ? 0 : d.b && d.b.me ? 1 : -1;
+          if (sd < 0) return { error: 'seat' };
+          if (d.pub.tn !== sd) return { error: 'wait' };
+          if (!(v >= 0 && v < 25) || d.pub.g[1 - sd][v] >= 0) return { error: 'twice' };
+          cmStep(d, sd, v);
+          return { ok: true, d: pub(d) };
+        }
         if (d && d.game === 'four') {
           if (d.st !== 'live') return { error: 'wait' };
           const sd = d.a.me ? 0 : d.b && d.b.me ? 1 : -1;

@@ -1,5 +1,5 @@
 Object.assign(MV.L.en, {
-  "about.p1": "MoonVault is a play money casino with fourteen original games, live online tables for Crash, Roulette and Blackjack, eight head to head duels, shared Jackpot, Rocket Race, Orbit and Lucky Seven rooms, a daily gift, MoonPoints, an online leaderboard, a VIP ladder, rakeback and achievements.",
+  "about.p1": "MoonVault is a play money casino with fourteen original games, live online tables for Crash, Roulette and Blackjack, nine head to head duels, shared Jackpot, Rocket Race, Orbit and Lucky Seven rooms, a daily gift, MoonPoints, an online leaderboard, a VIP ladder, rakeback and achievements.",
   "gate.on1": "Live tables, duels and shared rooms with real players",
   "gate.so1": "Every game, with bots as your opponents",
   "nav.duels": "Multiplayer", "lob.duels": "Multiplayer", "lob.duelsD": "Duels and shared rooms against real players",
@@ -99,7 +99,7 @@ Object.assign(MV.L.en, {
   "ach.race8": "Long Shot", "achd.race8": "Win a Rocket Race on a rocket paying 8× or more."
 });
 Object.assign(MV.L.fr, {
-  "about.p1": "MoonVault est un casino en argent fictif avec quatorze jeux originaux, des tables en ligne pour le Crash, la Roulette et le Blackjack, huit duels en face à face, des salles partagées de Jackpot, de Course de fusées, d'Orbite et de Lucky Seven, un cadeau du jour, des MoonPoints, un classement en ligne, des rangs VIP, du rakeback et des succès.",
+  "about.p1": "MoonVault est un casino en argent fictif avec quatorze jeux originaux, des tables en ligne pour le Crash, la Roulette et le Blackjack, neuf duels en face à face, des salles partagées de Jackpot, de Course de fusées, d'Orbite et de Lucky Seven, un cadeau du jour, des MoonPoints, un classement en ligne, des rangs VIP, du rakeback et des succès.",
   "gate.on1": "Tables en direct, duels et salles partagées avec de vrais joueurs",
   "gate.so1": "Tous les jeux, avec des bots comme adversaires",
   "nav.duels": "Multijoueur", "lob.duels": "Multijoueur", "lob.duelsD": "Duels et salles partagées contre de vrais joueurs",

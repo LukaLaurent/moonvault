@@ -102,12 +102,15 @@
     plinko: () => tbl([t('plinko.risk'), t('gd.center'), t('gd.edge')], [0, 1, 2].map(r => { const T = MM.PLINKO[16][r]; return [t('plinko.r' + r), MV.fmtX(T[8]), MV.fmtX(T[0])]; })),
     slots: () => tbl([t('gd.sym'), '3', '4', '5'], ['W', '7', 'D', 'B', 'C', 'H'].map(k => [`<span class="gd-sym">${MV.games.slots.sym[k]}</span>`, ...MM.SLOT.pay[k].map(v => MV.fmtX(v / 10))])),
     blackjack: () => tbl([t('gd.result'), t('lb.payout')], [[t('bj.bj'), '2.50×'], [t('bj.win'), '2.00×'], [t('bj.push'), '1.00×']]),
-    roulette: () => tbl([t('gd.bet'), t('lb.payout')], [[t('gd.straight'), '36×'], [t('gd.dozen'), '3×'], [t('gd.even'), '2×']])
+    roulette: () => tbl([t('gd.bet'), t('lb.payout')], [[t('gd.straight'), '36×'], [t('gd.dozen'), '3×'], [t('gd.even'), '2×']]),
+    upgrader: () => tbl([t('dice.mult'), t('dice.chance')], [1.5, 2, 5, 10, 100].map(x => [MV.fmtX(x), (99 / x).toFixed(x >= 100 ? 2 : 1) + '%']))
   };
+  const NOTIE = ['coinflip', 'minesduel', 'comet'];
+  const duelPay = id => tbl([t('gd.result'), t('lb.payout')], [[t('gd.dWin'), '1.96×'], ...(NOTIE.includes(id) ? [] : [[t('gd.dTie'), '1.00×']]), [t('gd.dLose'), '0×']]);
 
   UI.guideHtml = id => {
     const g = MV.games[id], steps = [1, 2, 3].map(i => t(`gs.${id}.${i}`).split('|')), tips = [1, 2].map(i => t(`gt.${id}.${i}`));
-    const pay = g.payouts ? g.payouts() : PAY[id] ? PAY[id]() : '';
+    const pay = g.payouts ? g.payouts() : PAY[id] ? PAY[id]() : g.cat === 'duel' ? duelPay(id) : '';
     return `<div class="gd" style="--ga:${g.col[0]};--gb:${g.col[1]}">
       <div class="gd-hero" style="background:${g.bg || UI.grad(g)}"><div class="gd-art">${g.art()}</div><div class="gd-ht"><span class="gd-k">${MV.icon('book')}${t('gd.k')}</span><h2>${t('g.' + id)}</h2><p>${t('gi.' + id)}</p><div class="gd-chips"><span>${t('gb.edge')} <b>${g.edge}</b></span><span>${t('gb.max')} <b>${g.max}</b></span></div></div></div>
       <div class="gd-steps">${steps.map((s2, i) => `<div class="gd-step"><i class="num">${i + 1}</i><b>${s2[0]}</b><span>${s2[1] || ''}</span></div>`).join('')}</div>

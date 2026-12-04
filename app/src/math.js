@@ -172,6 +172,59 @@
     return L[0];
   };
 
+  M.CG = 5;
+  M.cometFleet = rnd => {
+    for (;;) {
+      const used = new Set(), f = [];
+      for (const n of [3, 2]) {
+        for (let k = 0; k < 100; k++) {
+          const h = rnd() < 0.5, r = Math.floor(rnd() * (h ? 5 : 6 - n)), c = Math.floor(rnd() * (h ? 6 - n : 5));
+          const cells = [...Array(n).keys()].map(j => h ? r * 5 + c + j : (r + j) * 5 + c);
+          if (cells.every(x => !used.has(x))) { cells.forEach(x => used.add(x)); f.push(cells); break; }
+        }
+      }
+      if (f.length === 2) return f;
+    }
+  };
+  M.cometBot = (g, rnd) => {
+    const unk = [], par = [];
+    for (let i = 0; i < 25; i++) if (g[i] < 0) { unk.push(i); if ((Math.floor(i / 5) + i % 5) % 2 === 0) par.push(i); }
+    if (!unk.length) return -1;
+    if (rnd() >= 0.12) {
+      const line = [], adj = [];
+      for (let i = 0; i < 25; i++) {
+        if (g[i] !== 1) continue;
+        const r = Math.floor(i / 5), c = i % 5;
+        if (c < 4 && g[i + 1] === 1) {
+          let a = i; while (a % 5 > 0 && g[a - 1] === 1) a--;
+          let b = i; while (b % 5 < 4 && g[b + 1] === 1) b++;
+          if (a % 5 > 0 && g[a - 1] < 0) line.push(a - 1);
+          if (b % 5 < 4 && g[b + 1] < 0) line.push(b + 1);
+        }
+        if (r < 4 && g[i + 5] === 1) {
+          let a = i; while (a >= 5 && g[a - 5] === 1) a -= 5;
+          let b = i; while (b < 20 && g[b + 5] === 1) b += 5;
+          if (a >= 5 && g[a - 5] < 0) line.push(a - 5);
+          if (b < 20 && g[b + 5] < 0) line.push(b + 5);
+        }
+        if (r > 0 && g[i - 5] < 0) adj.push(i - 5);
+        if (r < 4 && g[i + 5] < 0) adj.push(i + 5);
+        if (c > 0 && g[i - 1] < 0) adj.push(i - 1);
+        if (c < 4 && g[i + 1] < 0) adj.push(i + 1);
+      }
+      if (line.length) return line[Math.floor(rnd() * line.length)];
+      if (adj.length) return adj[Math.floor(rnd() * adj.length)];
+    }
+    const L = par.length && rnd() < 0.75 ? par : unk;
+    return L[Math.floor(rnd() * L.length)];
+  };
+  M.cometShot = (g, f, v) => {
+    const k = f.findIndex(c => c.includes(v));
+    g[v] = k < 0 ? 0 : 1;
+    if (k >= 0 && f[k].every(x => g[x] >= 1)) f[k].forEach(x => { g[x] = 2; });
+    return { hit: k >= 0, all: f.every(c => c.every(x => g[x] === 2)) };
+  };
+
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })();

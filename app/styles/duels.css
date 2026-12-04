@@ -452,3 +452,4 @@
   .jp-pay { grid-template-columns: 1fr; }
   .rc-pay { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.dl-side > b .botn, .dl-side > b .pn { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.2; }
