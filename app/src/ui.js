@@ -122,7 +122,7 @@ UI.renderSide = () => {
   const got = Object.keys(s.ach).length;
   const rb = MV.rewards.rb();
   $('#side').innerHTML = `
-    <div class="brand" data-go="">${MV.logoSvg()}<div class="brand-name">Moon<b>Vault</b></div></div>
+    <div class="brand" data-go="">${MV.logoSvg()}<div class="brand-name">Moon<b>Vault</b></div><span class="mode-pill ${MV.mode === 'multi' ? 'on' : ''}" title="${t(MV.mode === 'multi' ? 'mode.on' : 'mode.solo')}" aria-label="${t(MV.mode === 'multi' ? 'mode.on' : 'mode.solo')}">${MV.icon(MV.mode === 'multi' ? 'globe' : 'device')}</span></div>
     <div class="nav-sec">${a('', MV.icon('home'), t('nav.lobby'), '', r === '')}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.originals')}</div>${games}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.club')}</div>
@@ -143,19 +143,19 @@ UI.renderTop = () => {
   const s = MV.save, v = UI.vipProg();
   $('#top').innerHTML = `
     <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button></div>
-    <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(s.bal)}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button></div>
-    <div class="top-r"><span class="accw">${MV.Auth.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : t('vip.max')}</span></div></div></div>`;
-  UI.shownBal = s.bal;
+    <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(MV.bal())}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button></div>
+    <div class="top-r"><span class="accw">${MV.Gate.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : t('vip.max')}</span></div></div></div>`;
+  UI.shownBal = MV.bal();
 };
 
 UI.updateBal = () => {
   const el = $('#balNum'); if (!el) return;
-  const s = MV.save, from = UI.shownBal ?? s.bal;
-  if (from !== s.bal) {
-    UI.countTo(el, from, s.bal);
-    const b = el.parentElement; b.classList.remove('up', 'down'); void b.offsetWidth; b.classList.add(s.bal > from ? 'up' : 'down');
+  const bal = MV.bal(), from = UI.shownBal ?? bal;
+  if (from !== bal) {
+    UI.countTo(el, from, bal);
+    const b = el.parentElement; b.classList.remove('up', 'down'); void b.offsetWidth; b.classList.add(bal > from ? 'up' : 'down');
   }
-  UI.shownBal = s.bal;
+  UI.shownBal = bal;
   const p = MV.rewards.pending(), pb = $('#pendB'); if (pb) { pb.textContent = p; pb.style.display = p ? '' : 'none'; }
 };
 
@@ -164,19 +164,21 @@ UI.rewards = () => {
   const draw = () => {
     const R = MV.rewards, s = MV.save, rb = R.rb(), din = R.dailyIn(), T = MV.TIERS[s.vip];
     $('#rwb', box).innerHTML = `
-      <div class="rw" style="background:linear-gradient(135deg,rgba(140,107,255,.25),rgba(58,216,255,.08))"><div class="ri" style="background:var(--panel3)">${MV.coinSvg()}</div><div class="rt"><span>${t('rw.balance')}</span><b class="num" style="font-size:22px">${MV.fmt(s.bal)}</b></div></div>
-      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff);color:#fff">${MV.icon('refresh')}</div><div class="rt"><b>${t('rw.rb')}</b><span>${t('rw.rbD', { p: (R.rate() * 100).toFixed(3) })}</span><div class="num" style="font-weight:800;margin-top:4px">${MV.fmt(rb)}</div></div><button class="btn pri" data-claim="rb" ${rb < 1 ? 'disabled' : ''}>${t('rw.claim')}</button></div>
-      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#ffe08a,#f5b02e);color:#3a2300">${MV.icon('calendar')}</div><div class="rt"><b>${t('rw.daily')}</b><span>${t('rw.dailyD', { n: R.dailyStreakNext() })}</span><div class="num" style="font-weight:800;margin-top:4px">${MV.fmt(R.dailyAmt())}</div></div><button class="btn ${din ? '' : 'gold'}" data-claim="daily" ${din ? 'disabled' : ''}>${din ? UI.dur(din) : t('rw.claim')}</button></div>
-      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#2ef2a6,#12b8c9);color:#032a20">${MV.icon('heart')}</div><div class="rt"><b>${t('rw.refill')}</b><span>${t('rw.refillD')}</span></div><button class="btn" data-claim="refill" ${R.canRefill() ? '' : 'disabled'}>${R.refillIn() && s.bal < 1000 ? UI.dur(R.refillIn()) : t('rw.claim')}</button></div>
+      <div class="rw" style="background:linear-gradient(135deg,rgba(140,107,255,.25),rgba(58,216,255,.08))"><div class="ri" style="background:var(--panel3)">${MV.coinSvg()}</div><div class="rt"><span>${t('rw.balance')}</span><b class="num" style="font-size:22px">${MV.fmt(MV.bal())}</b></div></div>
+      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff);color:#fff">${MV.icon('refresh')}</div><div class="rt"><b>${t('rw.rb')}</b><span>${t('rw.rbD', { p: (R.rate() * 100).toFixed(3) })}</span><div class="num" style="font-weight:800;margin-top:4px">${MV.fmt(rb)}</div></div><button class="btn pri" data-claim="rb" ${rb < 1 || busy ? 'disabled' : ''}>${t('rw.claim')}</button></div>
+      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#ffe08a,#f5b02e);color:#3a2300">${MV.icon('calendar')}</div><div class="rt"><b>${t('rw.daily')}</b><span>${t('rw.dailyD', { n: R.dailyStreakNext() })}</span><div class="num" style="font-weight:800;margin-top:4px">${MV.fmt(R.dailyAmt())}</div></div><button class="btn ${din ? '' : 'gold'}" data-claim="daily" ${din || busy ? 'disabled' : ''}>${din ? UI.dur(din) : t('rw.claim')}</button></div>
+      <div class="rw"><div class="ri" style="background:linear-gradient(135deg,#2ef2a6,#12b8c9);color:#032a20">${MV.icon('heart')}</div><div class="rt"><b>${t('rw.refill')}</b><span>${t('rw.refillD2', { v: MV.fmtShort(R.refillAmt()), u: MV.fmtShort(R.cfg().under), m: Math.round(R.cfg().cd / 60000) })}</span></div><button class="btn" data-claim="refill" ${R.canRefill() && !busy ? '' : 'disabled'}>${R.refillIn() && s.bal < R.cfg().under ? UI.dur(R.refillIn()) : t('rw.claim')}</button></div>
       <div class="row2" style="margin-top:6px"><button class="btn vio big" data-go="vip" data-close>${MV.icon('medal')}${t('rw.vip')}</button><button class="btn big" data-go="points" data-close>${MV.mpIcon()}${t('nav.points')}</button></div>`;
   };
+  let busy = false;
   draw(); UI.modalT = setInterval(draw, 1000);
-  box.addEventListener('click', e => {
-    const b = e.target.closest('[data-claim]'); if (!b) return;
-    const k = b.dataset.claim, R = MV.rewards;
-    const v = k === 'rb' ? R.claimRb() : k === 'daily' ? R.claimDaily() : R.refill();
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-claim]'); if (!b || b.disabled || busy) return;
+    busy = true; draw();
+    const v = await MV.B.claim(b.dataset.claim);
+    busy = false;
     if (v) { MV.audio.play('coin'); UI.fx.at(b, 50, 8); UI.fly('+' + MV.fmt(v), 'pos'); UI.toast(t('rw.got'), '+' + MV.fmt(v), 'ok', 'coin', 2500); }
-    draw(); UI.renderSide();
+    if (box.isConnected) draw(); UI.renderSide();
   });
 };
 
@@ -189,15 +191,17 @@ UI.liveBets = (host, onlyGame) => {
   const tb = $('tbody', host);
   const rowHtml = (r, isNew) => {
     const g = MV.games[r.g]; if (!g) return '';
-    const name = r.bot ? r.bot : `<span class="me">${t('you')}</span>`;
-    const av = r.bot ? `<span class="av" style="background:${UI.avCol(r.bot)}">${r.bot[0].toUpperCase()}</span>` : `<span class="av" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff)">${MV.icon('user')}</span>`;
+    const nm = r.bot || r.name;
+    const name = r.bot ? `<span class="botn">${UI.esc(MV.botName(r.bot))}</span>` : r.name ? UI.esc(r.name) : `<span class="me">${t('you')}</span>`;
+    const av = r.bot ? `<span class="av bot">${MV.icon('bot')}</span>` : nm ? `<span class="av" style="background:${UI.avCol(nm)}">${UI.esc(nm[0].toUpperCase())}</span>` : `<span class="av" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff)">${MV.icon('user')}</span>`;
     return `<tr class="${isNew ? 'new' : ''}"><td><div class="gcell"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + r.g)}</div></td><td><div class="who">${av}${name}</div></td><td class="r num hide-s">${UI.money(r.a)}</td><td class="r num ${r.m > 0 && r.p > 0 ? 'pos' : 'mut'}">${MV.fmtX(r.m)}</td><td class="r num ${r.p > 0 ? 'pos' : r.p < 0 ? 'neg' : ''}">${r.p > 0 ? '+' : ''}${MV.fmt(r.p)}</td></tr>`;
   };
   const list = () => {
     let L;
-    if (tab === 'my') L = MV.save.hist;
+    const hist = MV.save.hist.filter(r => !MV.B.open.has(r.id));
+    if (tab === 'my') L = hist;
     else {
-      const mine = MV.save.hist.slice(0, 10);
+      const mine = hist.slice(0, 10);
       L = [...UI.feed, ...mine].sort((a, b) => b.t - a.t);
       if (tab === 'high') L = L.filter(r => r.a >= 50000);
       if (tab === 'lucky') L = L.filter(r => r.m >= 5 && r.p > 0);
@@ -263,8 +267,8 @@ UI.betPanel = (panel, o) => {
       MV.audio.play('click');
       const a = api.amt();
       if (k.dataset.k === 'half') api.setAmt(Math.max(1, Math.floor(a / 2)));
-      if (k.dataset.k === 'dbl') api.setAmt(Math.min(MV.save.bal, Math.max(1, a * 2)));
-      if (k.dataset.k === 'max') api.setAmt(MV.save.bal);
+      if (k.dataset.k === 'dbl') api.setAmt(Math.min(MV.bal(), Math.max(1, a * 2)));
+      if (k.dataset.k === 'max') api.setAmt(MV.bal());
     }
     const m = e.target.closest('[data-m]'); if (m && !autoOn) {
       mode = m.dataset.m; $$('[data-m]', panel).forEach(x => x.classList.toggle('on', x === m));
@@ -281,7 +285,7 @@ UI.betPanel = (panel, o) => {
     const wp = parseFloat($('.winP', panel).value) || 0, lp = parseFloat($('.lossP', panel).value) || 0;
     const st = $('.autoStat', panel);
     while (!stopReq && (n === 0 || done < n)) {
-      if (api.amt() > MV.save.bal || api.amt() < 1) { MV.emit('nofunds'); break; }
+      if (api.amt() > MV.bal() || api.amt() < 1) { MV.emit('nofunds'); break; }
       const r = await o.onBet(api.amt());
       if (!r) break;
       done++; net += r.profit;
@@ -344,7 +348,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#menuBtn')) { document.body.classList.toggle('drawer'); return; }
   if (e.target.closest('#scrim')) { document.body.classList.remove('drawer'); return; }
   const a = e.target.closest('[data-act]');
-  if (a && a.dataset.act === 'gsign') { MV.audio.play('click'); MV.UI.closeModal(); MV.Auth.signIn(); return; }
-  if (a && a.dataset.act === 'acc') { MV.audio.play('click'); MV.Auth.panel(); return; }
+  if (a && a.dataset.act === 'gsign') { MV.audio.play('click'); MV.UI.closeModal(); MV.Gate.show(true); return; }
+  if (a && a.dataset.act === 'acc') { MV.audio.play('click'); MV.Gate.panel(); return; }
   if (a && a.dataset.act === 'sound') { MV.save.opt.sound = !MV.save.opt.sound; MV.persist(); UI.renderTop(); MV.audio.play('click'); }
 });

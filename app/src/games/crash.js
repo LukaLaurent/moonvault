@@ -45,7 +45,8 @@
     id: 'crash', icon: 'crash', col: ['#2ef2a6', '#1f8bff'], edge: '1%', max: '1,000,000×',
     bg: 'radial-gradient(circle at 70% 20%, #7af7cf, transparent 55%), linear-gradient(160deg, #12c987, #1f5bd6)',
     art: () => `<svg viewBox="0 0 120 120"><path d="M10 104 C 50 100, 80 80, 100 22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity=".9"/><path d="M10 104 C 50 100, 80 80, 100 22 L100 104 Z" fill="#fff" fill-opacity=".18"/><g transform="translate(100 22) rotate(30)"><path d="M0 -16c6 4 9 11 9 19l-4 8h-10l-4-8c0-8 3-15 9-19z" fill="#fff"/><circle cy="-2" r="3.4" fill="#1f5bd6"/><path d="M-5 11l5 10 5-10z" fill="#ffcb52"/></g><text x="16" y="34" font-family="Bahnschrift,sans-serif" font-weight="800" font-size="22" fill="#fff">12.4×</text></svg>`,
-    mount({ panel, stage }) {
+    mount(o) { return MV.mode === 'multi' && this.multi ? this.multi(o) : this.solo(o); },
+    solo({ panel, stage }) {
       const t = MV.t, UI = MV.UI, $ = UI.$, s = MV.save;
       const st = s.crash = s.crash || { auto: 2 };
       stage.innerHTML = `<div class="hist-row"></div><div class="c-body"><div class="c-canvas"><canvas></canvas><div class="c-big num"></div><div class="c-wait"><span></span><div class="c-bar"><i></i></div></div></div><div class="c-players"><div class="cp-h"><span>${t('crash.players')}</span><span class="num cp-n"></span></div><div class="cp-list"></div></div></div>`;

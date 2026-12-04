@@ -27,15 +27,15 @@ MV.register({
     bp = UI.betPanel(panel, {
       game: 'limbo', auto: true, onAmt: () => sync(),
       onBet: async amt => {
-        const tok = MV.place('limbo', amt); if (!tok) return null;
         MV.audio.play('bet');
-        const r = MM.crashPoint(MV.rnd()), tg = st.tgt, win = r >= tg;
+        const R = await MV.B.play('limbo', amt, { tgt: st.tgt }); if (!R) return null;
+        const r = R.out.r, win = R.out.win;
         core.classList.remove('win', 'lose'); core.classList.add('go');
         const dur = s.opt.fast ? 140 : 520, t0 = performance.now();
         await new Promise(res => { const step = n => { const k = Math.min(1, (n - t0) / dur), e = 1 - Math.pow(1 - k, 4); num.textContent = (1 + (r - 1) * e).toFixed(2) + '×'; k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
         num.textContent = MV.fmtX(r);
         core.classList.remove('go'); void core.offsetWidth; core.classList.add(win ? 'win' : 'lose');
-        const row = MV.settle(tok, win ? Math.floor(amt * tg) : 0, win ? tg : 0, win && tg >= 100 ? { limbo100: 1 } : null);
+        const row = R.row; R.done();
         MV.audio.play(win ? 'win' : 'lose');
         if (win) UI.celebrate(row, core);
         const pill = UI.h(`<span class="pill ${win ? 'w' : 'l'} num">${MV.fmtX(r)}</span>`);

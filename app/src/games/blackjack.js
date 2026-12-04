@@ -2,7 +2,8 @@ MV.register({
   id: 'blackjack', icon: 'cards', col: ['#12c987', '#0b6b5a'], edge: '0.5%', max: '2.5×',
   bg: 'radial-gradient(circle at 50% 30%, #4cf0b5, transparent 55%), linear-gradient(160deg, #0fa877, #0b4f5a)',
   art: () => `<svg viewBox="0 0 120 120"><g transform="rotate(-12 50 64)"><rect x="22" y="26" width="48" height="68" rx="8" fill="#fff"/><text x="30" y="46" font-family="Bahnschrift,sans-serif" font-weight="800" font-size="16" fill="#1a1540">A</text><path d="M46 52c-6 8-12 12-12 18a6 6 0 0 0 11 3l-2 7h6l-2-7a6 6 0 0 0 11-3c0-6-6-10-12-18z" fill="#1a1540"/></g><g transform="rotate(12 76 60)"><rect x="52" y="24" width="48" height="68" rx="8" fill="#fff"/><text x="60" y="44" font-family="Bahnschrift,sans-serif" font-weight="800" font-size="16" fill="#e8264a">K</text><path d="M76 74c-10-7-14-12-14-17a6 6 0 0 1 14-3 6 6 0 0 1 14 3c0 5-4 10-14 17z" fill="#e8264a"/></g></svg>`,
-  mount({ panel, stage }) {
+  mount(o) { return MV.mode === 'multi' && this.multi ? this.multi(o) : this.solo(o); },
+  solo({ panel, stage }) {
     const t = MV.t, UI = MV.UI, $ = UI.$, s = MV.save;
     const SU = ['♠', '♥', '♦', '♣'], RK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     stage.innerHTML = `<div class="bj-table"><div class="bj-shoe"></div><div class="bj-arc">${t('bj.arc')}</div><div class="bj-side dealer"><div class="bj-cards"></div><div class="bj-tot"></div></div><div class="bj-hands"></div><div class="bj-msg"></div></div>`;
@@ -31,8 +32,8 @@ MV.register({
       const on = G && !G.over && !G.busy, h = on && G.hands[G.cur];
       const set = (a, v) => { panel.querySelector(`[data-a=${a}]`).disabled = !v; };
       set('hit', on); set('stand', on);
-      set('double', on && h.cards.length === 2 && MV.save.bal >= h.bet);
-      set('split', on && G.hands.length === 1 && h.cards.length === 2 && MM.cardVal(h.cards[0]) === MM.cardVal(h.cards[1]) && MV.save.bal >= h.bet);
+      set('double', on && h.cards.length === 2 && MV.bal() >= h.bet);
+      set('split', on && G.hands.length === 1 && h.cards.length === 2 && MM.cardVal(h.cards[0]) === MM.cardVal(h.cards[1]) && MV.bal() >= h.bet);
       bp.btn.disabled = !!G;
       panel.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('ready', !b.disabled));
     };

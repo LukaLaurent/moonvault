@@ -25,8 +25,8 @@
       const cell = sy => `<div class="sym s-${sy === '7' ? 'n7' : sy}">${SYM[sy]}</div>`;
       const show = g => reels.forEach((r, x) => { const sp = $('.strip', r); sp.style.transition = 'none'; sp.style.transform = 'translateY(0)'; sp.innerHTML = g[x].map(cell).join(''); });
       show(grid);
-      const spinOnce = async () => {
-        const g = MM.slotSpin(MV.rnd), fast = s.opt.fast;
+      const spinOnce = async g => {
+        const fast = s.opt.fast;
         lines.innerHTML = ''; $$('.sym.hit', stage).forEach(e => e.classList.remove('hit'));
         await Promise.all(reels.map((r, x) => new Promise(res => {
           const sp = $('.strip', r), n = (fast ? 6 : 14) + x * (fast ? 2 : 5);
@@ -48,32 +48,32 @@
           const pts = S.lines[l.i].map((y, x) => `${x * W + W / 2},${y * H + H / 2}`).join(' ');
           lines.insertAdjacentHTML('beforeend', `<polyline points="${pts}" stroke="${LCOL[l.i]}" />`);
           S.lines[l.i].slice(0, l.n).forEach((y, x) => reels[x].querySelectorAll('.sym')[y].classList.add('hit'));
-          if (l.n === 5) MV.flag('slots5', 1);
         });
         ev.scatPos.forEach(([x, y]) => reels[x].querySelectorAll('.sym')[y].classList.add('hit'));
         MV.audio.play(ev.total * mult >= 5 ? 'win' : 'coin');
         await MV.sleep(s.opt.fast ? 250 : 750);
       };
       const play = async amt => {
-        const tok = MV.place('slots', amt); if (!tok) return null;
+        const R = await MV.B.play('slots', amt); if (!R) return null;
+        const spins = R.out.spins.slice();
         MV.audio.play('bet'); winEl.className = 's-win num'; fsEl.textContent = '';
         let total = 0;
-        const ev = await spinOnce(); total += ev.total; await mark(ev, 1);
-        let fs = ev.fs, played = 0;
+        const ev = await spinOnce(spins.shift()); total += ev.total; await mark(ev, 1);
+        let fs = ev.fs;
         if (fs) {
-          MV.flag('slotsFs', 1); stage.classList.add('fsmode');
+          stage.classList.add('fsmode');
           winEl.innerHTML = `<small>${t('slots.fs', { n: fs })}</small>`; winEl.className = 's-win num on'; MV.audio.play('lvl'); UI.fx.at(stage, 60, 8);
           await MV.sleep(s.opt.fast ? 500 : 1400);
-          while (fs > 0 && played < 200) {
-            fs--; played++;
+          while (fs > 0 && spins.length) {
+            fs--;
             fsEl.innerHTML = `${t('slots.fsLeft', { n: fs })} · <b>${MV.fmt(Math.floor(amt * total))}</b>`;
             winEl.className = 's-win num';
-            const f = await spinOnce(); total += f.total * S.fsMult; fs += f.fs; await mark(f, S.fsMult);
+            const f = await spinOnce(spins.shift()); total += f.total * S.fsMult; fs += f.fs; await mark(f, S.fsMult);
             if (f.fs) { winEl.innerHTML = `<small>+${f.fs} ${t('slots.more')}</small>`; winEl.className = 's-win num on'; await MV.sleep(600); }
           }
           stage.classList.remove('fsmode'); fsEl.textContent = '';
         }
-        const row = MV.settle(tok, Math.floor(amt * total), total);
+        const row = R.row; R.done();
         if (total > 0) { winEl.innerHTML = `<small>${t('slots.win')}</small>${MV.fmt(Math.floor(amt * total))}`; winEl.className = 's-win num on'; UI.celebrate(row, stage); }
         else MV.audio.play('lose');
         return { win: total > 1, profit: row.p };

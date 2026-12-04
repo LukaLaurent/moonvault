@@ -36,16 +36,17 @@
       const bp = UI.betPanel(panel, {
         game: 'wheel', auto: true, label: t('wheel.spin'),
         onBet: async amt => {
-          const tok = MV.place('wheel', amt); if (!tok) return null;
-          spinning = true; syncLock(); MV.audio.play('bet'); res.className = 'w-res num'; legend();
-          const T = table(), n = T.length, sa = Math.PI * 2 / n, idx = Math.floor(MV.rnd() * n), m = T[idx];
+          spinning = true; syncLock();
+          const R = await MV.B.play('wheel', amt, { segs: st.segs, risk: st.risk });
+          if (!R) { spinning = false; syncLock(); return null; }
+          MV.audio.play('bet'); res.className = 'w-res num'; legend();
+          const T = table(), n = T.length, sa = Math.PI * 2 / n, idx = R.out.idx, m = T[idx];
           const turns = s.opt.fast ? 2 : 5, target = -(idx + 0.15 + MV.rnd() * 0.7) * sa;
           let end = target - Math.PI * 2 * turns; while (end > ang - Math.PI * 2 * turns) end -= Math.PI * 2;
           const a0 = ang, dur = s.opt.fast ? 900 : 3200, t0 = performance.now(); let lastSeg = -1;
           await new Promise(done => { const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); ang = a0 + (end - a0) * e; const sg = Math.floor((-ang) / sa); if (sg !== lastSeg) { lastSeg = sg; MV.audio.play('tick'); } k < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
           spinning = false; hitIdx = idx; glowT = performance.now();
-          const ex = st.risk === 2 && m > 0 ? { wheelTop: 1 } : null;
-          const row = MV.settle(tok, Math.floor(amt * m), m, ex);
+          const row = R.row; R.done();
           res.innerHTML = MV.fmtX(m); res.style.setProperty('--pc', col(m)); res.className = 'w-res num on';
           legend(m); MV.audio.play(m > 1 ? 'win' : m === 1 ? 'click' : 'lose');
           if (m > 1) UI.celebrate(row, res);

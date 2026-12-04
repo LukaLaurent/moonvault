@@ -2,7 +2,8 @@ MV.register({
   id: 'roulette', icon: 'roulette', col: ['#ff4d6d', '#7a1240'], edge: '2.7%', max: '36×',
   bg: 'radial-gradient(circle at 50% 30%, #ff9aae, transparent 55%), linear-gradient(160deg, #e8395a, #4a0f3a)',
   art: () => { let seg = ''; for (let i = 0; i < 18; i++) { const a0 = i * 20 * Math.PI / 180, a1 = (i + 1) * 20 * Math.PI / 180; seg += `<path d="M60 60L${60 + 44 * Math.cos(a0)} ${60 + 44 * Math.sin(a0)}A44 44 0 0 1 ${60 + 44 * Math.cos(a1)} ${60 + 44 * Math.sin(a1)}z" fill="${i === 0 ? '#12c987' : i % 2 ? '#1a1540' : '#e8264a'}"/>`; } return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#ffcb52"/>${seg}<circle cx="60" cy="60" r="26" fill="#3a1030" stroke="#ffcb52" stroke-width="3"/><circle cx="60" cy="60" r="7" fill="#ffcb52"/><circle cx="86" cy="30" r="6" fill="#fff"/></svg>`; },
-  mount({ panel, stage }) {
+  mount(o) { return MV.mode === 'multi' && this.multi ? this.multi(o) : this.solo(o); },
+  solo({ panel, stage }) {
     const t = MV.t, UI = MV.UI, $ = UI.$, $$ = UI.$$, s = MV.save;
     const st = s.roulette = s.roulette || { chip: 100 };
     const CHIPS = [10, 100, 1000, 10000, 100000, 1000000];
@@ -51,7 +52,7 @@ MV.register({
     board.addEventListener('mouseleave', () => $$('.rc.hl', board).forEach(x => x.classList.remove('hl')));
     board.addEventListener('click', e => {
       const c = e.target.closest('.rc'); if (!c || spinning) return;
-      if (total() + st.chip > MV.save.bal) { MV.emit('nofunds'); MV.audio.play('err'); return; }
+      if (total() + st.chip > MV.bal()) { MV.emit('nofunds'); MV.audio.play('err'); return; }
       bets[c.dataset.b] = (bets[c.dataset.b] || 0) + st.chip; order.push([c.dataset.b, st.chip]);
       MV.audio.play('chip'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); paint();
     });
@@ -60,7 +61,7 @@ MV.register({
       if (ch) { st.chip = +ch.dataset.c; $$('[data-c]', panel).forEach(x => x.classList.toggle('on', x === ch)); MV.persist(); MV.audio.play('chip'); }
       if (e.target.closest('.rUndo') && order.length) { const [k, v] = order.pop(); bets[k] -= v; if (bets[k] <= 0) delete bets[k]; paint(); MV.audio.play('click'); }
       if (e.target.closest('.rClear')) { bets = {}; order = []; paint(); MV.audio.play('click'); }
-      if (e.target.closest('.rDbl')) { if (total() * 2 > MV.save.bal) { MV.emit('nofunds'); MV.audio.play('err'); return; } for (const k in bets) { order.push([k, bets[k]]); bets[k] *= 2; } paint(); MV.audio.play('chip'); }
+      if (e.target.closest('.rDbl')) { if (total() * 2 > MV.bal()) { MV.emit('nofunds'); MV.audio.play('err'); return; } for (const k in bets) { order.push([k, bets[k]]); bets[k] *= 2; } paint(); MV.audio.play('chip'); }
     });
     let ang = 0, ballA = 0, ballR = 1, raf;
     const N = MM.ROUL_ORDER.length, segA = Math.PI * 2 / N;
@@ -121,7 +122,7 @@ MV.register({
       MV.audio.play(pay > amt ? 'win' : 'lose');
       if (pay > amt) UI.celebrate(row, res);
       spinning = false;
-      if (total() > MV.save.bal) { bets = {}; order = []; }
+      if (total() > MV.bal()) { bets = {}; order = []; }
       paint();
     };
     btn.addEventListener('click', spin);

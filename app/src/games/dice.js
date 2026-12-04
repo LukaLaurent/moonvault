@@ -43,9 +43,9 @@ MV.register({
       game: 'dice', auto: true, label: t('bp.bet'),
       onAmt: () => sync(),
       onBet: async amt => {
-        const tok = MV.place('dice', amt); if (!tok) return null;
         MV.audio.play('bet');
-        const roll = MM.diceRoll(MV.rnd()), win = st.over ? roll > st.tgt : roll < st.tgt, m = mult();
+        const R = await MV.B.play('dice', amt, { tgt: st.tgt, over: st.over }); if (!R) return null;
+        const roll = R.out.roll, win = R.out.win;
         const fast = s.opt.fast;
         res.classList.remove('win', 'lose'); res.classList.add('show');
         res.style.transition = `left ${fast ? 0.12 : 0.38}s cubic-bezier(.2,.9,.3,1.2)`;
@@ -54,7 +54,7 @@ MV.register({
         await new Promise(r => { const step = n => { const k = Math.min(1, (n - t0) / dur); bub.textContent = (from + (roll - from) * (1 - Math.pow(1 - k, 3))).toFixed(2); k < 1 ? requestAnimationFrame(step) : r(); }; requestAnimationFrame(step); });
         bub.textContent = roll.toFixed(2);
         res.classList.add(win ? 'win' : 'lose');
-        const row = MV.settle(tok, win ? Math.floor(amt * m) : 0, win ? m : 0, win && chance() <= 2 ? { dice2: 1 } : null);
+        const row = R.row; R.done();
         MV.audio.play(win ? 'win' : 'lose');
         if (win) UI.celebrate(row, res);
         const pill = UI.h(`<span class="pill ${win ? 'w' : 'l'} num">${roll.toFixed(2)}</span>`);

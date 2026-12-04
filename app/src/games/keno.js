@@ -21,16 +21,18 @@ MV.register({
       game: 'keno', auto: true,
       onBet: async amt => {
         if (!st.picks.length) return null;
-        const tok = MV.place('keno', amt); if (!tok) return null;
-        busy = true; MV.audio.play('bet'); clearDraw(); paint(); lockPicks(true);
-        const draw = MM.kenoDraw(MV.rnd); let hits = 0;
+        busy = true; lockPicks(true);
+        const R = await MV.B.play('keno', amt, { picks: st.picks });
+        if (!R) { busy = false; lockPicks(false); return null; }
+        MV.audio.play('bet'); clearDraw(); paint();
+        const draw = R.out.draw; let hits = 0;
         for (const n of draw) {
           const b = grid.children[n - 1], hit = st.picks.includes(n);
           b.classList.add('drawn'); if (hit) { b.classList.add('hit'); hits++; MV.audio.play('gem'); } else MV.audio.play('tick');
           await MV.sleep(s.opt.fast ? 35 : 120);
         }
         const m = MM.KENO[st.picks.length][hits];
-        const row = MV.settle(tok, Math.floor(amt * m), m, { kenoHits: hits });
+        const row = R.row; R.done();
         paint(hits); MV.audio.play(m > 1 ? 'win' : m ? 'click' : 'lose');
         if (m > 1) UI.celebrate(row, pay);
         busy = false; lockPicks(false); paint(hits);

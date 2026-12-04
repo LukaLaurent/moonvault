@@ -22,11 +22,10 @@ MV.register({
     const pegPos = (r, k) => ({ x: geo.cx + (k - (r + 2) / 2) * geo.gap, y: geo.top + r * geo.gap });
     const bucketX = i => geo.cx + (i - st.rows / 2) * geo.gap;
     const syncLocks = () => { const busy = balls.length > 0; UI.$$('.pRisk button', panel).forEach(b => b.disabled = busy || bp.auto()); $('.pRows', panel).disabled = busy || bp.auto(); };
-    function drop(amt) {
-      const tok = MV.place('plinko', amt); if (!tok) return Promise.resolve(null);
+    async function drop(amt) {
+      const R = await MV.B.play('plinko', amt, { rows: st.rows, risk: st.risk }); if (!R) return null;
       MV.audio.play('bet');
-      const path = MM.plinkoPath(st.rows, MV.rnd);
-      return new Promise(res => { balls.push({ tok, path, rows: st.rows, risk: st.risk, t: 0, res, k: 0, jit: (MV.rnd() - .5) * 0.3 }); syncLocks(); });
+      return new Promise(res => { balls.push({ R, path: R.out.path, rows: R.out.rows, risk: R.out.risk, t: 0, res, k: 0, jit: (MV.rnd() - .5) * 0.3 }); syncLocks(); });
     }
     const pos = b => {
       const seg = Math.floor(b.t), f = b.t - seg;
@@ -40,7 +39,7 @@ MV.register({
     };
     const land = b => {
       const idx = b.path.reduce((a, c) => a + c, 0), tb = MM.PLINKO[b.rows][b.risk], m = tb[idx];
-      const row = MV.settle(b.tok, Math.floor(b.tok.amt * m), m, b.rows === 16 && (idx === 0 || idx === 16) ? { plinkoEdge: 1 } : null);
+      const row = b.R.row; b.R.done();
       bucketHit[idx] = performance.now();
       MV.audio.play(m >= 1 ? (m >= 5 ? 'win' : 'coin') : 'tick');
       if (m >= 20) UI.celebrate(row, cv); else if (row.p > 0) UI.fly('+' + MV.fmt(row.p), 'pos');

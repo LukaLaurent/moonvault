@@ -24,7 +24,7 @@ MV.Pages = {};
         <div class="hero-art"><div class="moon"></div><div class="fc" style="width:64px;height:64px;left:150px;top:150px;animation-delay:-1s">${MV.coinSvg()}</div><div class="fc" style="width:44px;height:44px;right:10px;bottom:10px;animation-delay:-2s">${MV.coinSvg()}</div><div class="fc" style="width:36px;height:36px;left:110px;top:20px;animation-delay:-3s">${MV.coinSvg()}</div><div class="dice3d"><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i></div></div>
       </section>
       <div class="quick">
-        <div class="qcard" data-open="rewards"><div class="qi" style="background:rgba(255,203,82,.15)">${MV.coinSvg('')}</div><div style="min-width:0"><div class="ql">${t('q.bal')}</div><div class="qv num" id="qBal">${MV.fmt(s.bal)}</div></div></div>
+        <div class="qcard" data-open="rewards"><div class="qi" style="background:rgba(255,203,82,.15)">${MV.coinSvg('')}</div><div style="min-width:0"><div class="ql">${t('q.bal')}</div><div class="qv num" id="qBal">${MV.fmt(MV.bal())}</div></div></div>
         <div class="qcard" data-go="points"><div class="qi" style="background:rgba(140,107,255,.18)">${MV.mpIcon()}</div><div style="min-width:0"><div class="ql">${t('nav.points')}</div><div class="qv num">${MV.fmtMp(s.mp)}</div></div></div>
         <div class="qcard" data-go="vip"><div class="qi">${UI.medal(v.i)}</div><div style="min-width:0;flex:1"><div class="ql">${t('q.vip')}</div><div class="qv">${t('tier.' + v.cur.id)}</div><div class="mini-bar"><i style="width:${v.pct * 100}%"></i></div></div></div>
         <div class="qcard ${rb >= 100 ? 'ready' : ''}" data-open="rewards"><div class="qi" style="background:rgba(140,107,255,.18);color:var(--violet2)">${MV.icon('refresh')}</div><div><div class="ql">${t('q.rb')}</div><div class="qv num">${MV.fmt(rb)}</div></div></div>
@@ -35,7 +35,7 @@ MV.Pages = {};
       <div class="ticker"><div class="ticker-in">${tick()}</div></div>
       <div id="lb"></div>`;
     const off = UI.liveBets($('#lb', box));
-    const offB = MV.on('bal', () => { const q = $('#qBal', box); if (q) q.textContent = MV.fmt(MV.save.bal); });
+    const offB = MV.on('bal', () => { const q = $('#qBal', box); if (q) q.textContent = MV.fmt(MV.bal()); });
     const iv = setInterval(() => { const q = $('#qDaily', box), d = MV.rewards.dailyIn(); if (q) q.textContent = d ? UI.dur(d) : t('q.ready'); }, 1000);
     return { destroy() { off(); offB(); clearInterval(iv); } };
   };
@@ -85,10 +85,12 @@ MV.Pages = {};
     };
     draw();
     const iv = setInterval(draw, 1000);
-    box.addEventListener('click', e => {
-      const b = e.target.closest('[data-c]'); if (!b) return;
-      const val = b.dataset.c === 'rb' ? R.claimRb() : R.claimDaily();
-      if (val) { MV.audio.play('coin'); UI.fx.at(b, 60, 9); UI.fly('+' + MV.fmt(val), 'pos'); P.vip(box); UI.renderSide(); }
+    box.addEventListener('click', async e => {
+      const b = e.target.closest('[data-c]'); if (!b || b.disabled) return;
+      b.disabled = true;
+      const val = await MV.B.claim(b.dataset.c);
+      if (!box.isConnected) return;
+      if (val) { MV.audio.play('coin'); UI.fx.at(b, 60, 9); UI.fly('+' + MV.fmt(val), 'pos'); UI.render(); } else draw();
     });
     return { destroy() { clearInterval(iv); } };
   };
@@ -157,9 +159,9 @@ MV.Pages = {};
         <div class="setrow"><div class="sl"><b>${t('set.theme')}</b><span>${t('set.themeD')}</span></div>${seg('theme', ['light', 'system', 'dark'])}</div>
         <div class="setrow"><div class="sl"><b>${t('set.sound')}</b><span>${t('set.soundD')}</span></div><input type="range" class="vol" min="0" max="1" step="0.05" value="${o.vol}" aria-label="${t('set.vol')}"><button class="tog ${o.sound ? 'on' : ''}" data-tg="sound" aria-label="${t('set.sound')}"></button></div>
         <div class="setrow"><div class="sl"><b>${t('set.fast')}</b><span>${t('set.fastD')}</span></div><button class="tog ${o.fast ? 'on' : ''}" data-tg="fast" aria-label="${t('set.fast')}"></button></div>
-        <div class="setrow"><div class="sl"><b>${t('acc.set')}</b><span>${t('acc.why')}</span></div>${MV.Auth.user() ? `<button class="btn" data-act="acc">${MV.Auth.avatar('sm')}${t('acc.manage')}</button>` : `<button class="gbtn sm" data-act="gsign">${MV.Auth.glogo}<span>${t('acc.google')}</span></button>`}</div>
-        <div class="setrow"><div class="sl"><b>${t('set.name')}</b><span>${t('set.nameD')}</span></div><button class="btn" data-go="board">${MV.icon('podium')}${MV.save.name ? UI.esc(MV.save.name) : t('lb2.joinB')}</button></div>
-        <div class="setrow"><div class="sl"><b>${t('set.reset')}</b><span>${t('set.resetD')}</span></div><button class="btn red" data-reset>${MV.icon('refresh')}${t('set.resetB')}</button></div>
+        <div class="setrow"><div class="sl"><b>${t('set.mode')}</b><span>${t(MV.mode === 'multi' ? 'set.modeOn' : 'set.modeSolo')}</span></div>${MV.mode === 'multi' ? `<button class="btn" data-ga="solo">${MV.icon('device')}${t('gate.toSolo')}</button>` : `<button class="gbtn sm" data-act="gsign">${MV.Gate.glogo}<span>${t('gate.onS')}</span></button>`}</div>
+        ${MV.mode === 'multi' ? `<div class="setrow"><div class="sl"><b>${t('set.name')}</b><span>${t('set.nameD')}</span></div><button class="btn" data-ga="name">${MV.icon('edit')}${MV.Net.name ? UI.esc(MV.Net.name) : t('lb2.joinB')}</button></div>
+        <div class="setrow"><div class="sl"><b>${t('acc.title')}</b><span>${UI.esc((MV.Net.user() || {}).name || '')}</span></div><button class="btn red" data-ga="out">${MV.icon('logout')}${t('acc.out')}</button></div>` : `<div class="setrow"><div class="sl"><b>${t('set.reset')}</b><span>${t('set.resetD')}</span></div><button class="btn red" data-reset>${MV.icon('refresh')}${t('set.resetB')}</button></div>`}
       </div>
       <div class="set-nova">${UI.novafox()}</div>`;
     box.addEventListener('click', e => {

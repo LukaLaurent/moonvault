@@ -1,4 +1,4 @@
-(function (root) {
+(function () {
   const M = {};
 
   M.diceMult = chance => Math.floor(99 / chance * 10000) / 10000;
@@ -101,5 +101,6 @@
   M.hiloWin = (rank, hi, next) => hi ? (rank === 1 ? next > 1 : next >= rank) : (rank === 13 ? next < 13 : next <= rank);
   M.hiloStep = (rank, hi) => 0.99 / M.hiloP(rank, hi);
 
-  if (typeof module !== 'undefined') module.exports = M; else root.MVMath = M;
-})(this);
+  globalThis.MVMath = M;
+  if (typeof module !== 'undefined' && module.exports) module.exports = M;
+})();

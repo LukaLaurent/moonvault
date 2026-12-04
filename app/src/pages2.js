@@ -9,12 +9,12 @@
 
   P.points = box => {
     const s = MV.save, Pt = MV.points;
-    let n = 1;
+    let n = 1, busy = false;
     const upCard = u => {
       const l = s.up[u.id], max = l >= u.max, c = Pt.cost(u);
       return `<div class="upc ${max ? 'max' : ''}"><div class="upc-i" style="background:linear-gradient(135deg,${u.col[0]},${u.col[1]})">${MV.icon(u.ic)}</div><div class="upc-t"><b>${t('up.' + u.id)}</b><span>${t('upd.' + u.id)}</span><div class="upc-fx"><span class="num">${t('upv.' + u.id, { v: upVal(u.id, l) })}</span>${max ? '' : `<i>${MV.icon('chev')}</i><span class="num pos">${t('upv.' + u.id, { v: upVal(u.id, l + 1) })}</span>`}</div><div class="upc-lv"><div class="mini-bar"><i style="width:${l / u.max * 100}%"></i></div><small class="num mut">${l} / ${u.max}</small></div></div><button class="btn ${max ? '' : 'vio'}" data-up="${u.id}" ${max || s.mp < c ? 'disabled' : ''}>${max ? t('up.max') : `${mpIcon()}<span class="num">${fmtMp(c)}</span>`}</button></div>`;
     };
-    const upVal = (id, l) => id === 'gift' ? '×' + (1 + 0.25 * l).toFixed(2) : id === 'rb' ? (l ? '+' : '') + (l * 10) + '%' : id === 'refill' ? MV.fmtShort(100000 + 50000 * l) : l ? '-' + (l * 4) + '%' : '0%';
+    const upVal = (id, l) => id === 'gift' ? '×' + (1 + 0.25 * l).toFixed(2) : id === 'rb' ? (l ? '+' : '') + (l * 10) + '%' : id === 'refill' ? MV.fmtShort(MV.rewards.refillAmt(l)) : l ? '-' + (l * 4) + '%' : '0%';
     const draw = () => {
       const R = MV.rewards, T = MV.TIERS[s.vip], k = Math.min(R.dailyStreakNext(), 8);
       box.innerHTML = `
@@ -40,58 +40,56 @@
     const cost = () => {
       const inp = $('.mpN', box); if (!inp) return;
       n = Math.max(1, Math.floor(+inp.value || 1)); const c = n * Pt.rate();
-      $('.mpC', box).innerHTML = UI.money(c, c > s.bal ? 'neg' : '');
-      $('.mpBuy', box).disabled = c > s.bal;
+      $('.mpC', box).innerHTML = UI.money(c, c > MV.bal() ? 'neg' : '');
+      $('.mpBuy', box).disabled = c > MV.bal() || busy;
     };
     box.addEventListener('input', e => { if (e.target.classList.contains('mpN')) cost(); });
-    box.addEventListener('click', e => {
+    box.addEventListener('click', async e => {
       const d = e.target.closest('[data-n]'); if (d) { $('.mpN', box).value = Math.max(1, n + +d.dataset.n); cost(); MV.audio.play('click'); }
       const q = e.target.closest('[data-q]'); if (q) { $('.mpN', box).value = q.dataset.q === 'max' ? Math.max(1, Pt.maxBuy()) : q.dataset.q; cost(); MV.audio.play('click'); }
-      if (e.target.closest('.mpBuy')) {
-        const got = Pt.buy(n);
-        if (got) { MV.audio.play('coin'); UI.fx.at(e.target.closest('.mpBuy'), 50, 8); UI.toast(t('mp.got', { n: fmtMp(got) }), '', 'info', 'star', 2500); MV.Online.soon(); draw(); UI.renderSide(); }
-        else MV.emit('nofunds');
+      const bb = e.target.closest('.mpBuy');
+      if (bb && !busy) {
+        if (n > Pt.maxBuy()) { MV.emit('nofunds'); MV.audio.play('err'); return; }
+        busy = true; cost();
+        const got = await MV.B.buy(n);
+        busy = false; if (!box.isConnected) return;
+        if (got) { MV.audio.play('coin'); UI.fx.at(bb, 50, 8); UI.toast(t('mp.got', { n: fmtMp(got) }), '', 'info', 'star', 2500); draw(); UI.renderSide(); } else cost();
       }
-      const u = e.target.closest('[data-up]'); if (u && !u.disabled) {
-        if (MV.points.up(u.dataset.up)) { MV.audio.play('lvl'); UI.fx.at(u, 60, 9); draw(); }
+      const u = e.target.closest('[data-up]'); if (u && !u.disabled && !busy) {
+        busy = true; u.disabled = true;
+        const ok = await MV.B.up(u.dataset.up);
+        busy = false; if (!box.isConnected) return;
+        if (ok) { MV.audio.play('lvl'); UI.fx.at(u, 60, 9); } draw();
       }
     });
     draw();
-    const off = MV.on('bal', cost);
-    return { destroy() { off(); } };
+    const off = MV.on('bal', cost), off2 = MV.on('mp', () => { if (!busy) draw(); });
+    return { destroy() { off(); off2(); } };
   };
 
   P.board = box => {
-    const s = MV.save;
-    let rows = null, err = false;
-    const me = () => {
-      const m = MV.Online.me;
-      if (!s.name) return `<div class="card lb-join"><div class="lb-j-i">${MV.icon('podium')}</div><div class="lb-j-t"><b>${t('lb2.join')}</b><span class="mut">${t('lb2.joinD')}</span></div><div class="lb-j-f"><div class="amt"><input class="lbName" maxlength="16" placeholder="${t('lb2.name')}"></div><button class="btn pri lbGo">${t('lb2.joinB')}</button></div><small class="lbErr neg"></small></div>`;
-      return `<div class="card lb-me"><span class="av big" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff)">${MV.icon('user')}</span><div class="lb-me-t"><b>${UI.esc(s.name)}</b><span class="mut">${t('lb2.yourRank')}</span></div><div class="lb-me-r num">#${m ? m.rank : '-'}</div><div class="lb-me-p num">${mpIcon()}${fmtMp(m ? m.points : s.mpTot)}</div><button class="ibtn lbEdit" aria-label="${t('lb2.rename')}">${MV.icon('edit')}</button></div>${m && m.points < s.mpTot ? `<div class="mut lb-note">${t('lb2.pending')}</div>` : ''}`;
+    const multi = MV.mode === 'multi', N = MV.Net;
+    let data = null, err = false;
+    const head = () => {
+      if (!multi) return `<div class="card lb-join"><div class="lb-j-i">${MV.icon('globe')}</div><div class="lb-j-t"><b>${t('lb3.solo')}</b><span class="mut">${t('lb3.soloD')}</span></div><button class="gbtn sm" data-act="gsign">${MV.Gate.glogo}<span>${t('gate.onS')}</span></button></div>`;
+      if (!N.name) return `<div class="card lb-join"><div class="lb-j-i">${MV.icon('podium')}</div><div class="lb-j-t"><b>${t('lb2.join')}</b><span class="mut">${t('lb2.joinD')}</span></div><button class="btn pri" data-ga="name">${t('lb2.joinB')}</button></div>`;
+      const m = data && data.me;
+      return `<div class="card lb-me">${MV.Gate.avatar('big')}<div class="lb-me-t"><b>${UI.esc(N.name)}</b><span class="mut">${t('lb2.yourRank')}</span></div><div class="lb-me-r num">#${m && m.rank ? m.rank : '-'}</div><div class="lb-me-p num">${mpIcon()}${fmtMp(m ? m.points : MV.save.mpTot)}</div><button class="ibtn" data-ga="name" aria-label="${t('lb2.rename')}">${MV.icon('edit')}</button></div>`;
     };
     const podium = L => { const o = [L[1], L[0], L[2]]; return `<div class="podium">${o.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><span class="av" style="background:${UI.avCol(r.name)}">${UI.esc(r.name[0].toUpperCase())}</span><b>${UI.esc(r.name)}</b><span class="num">${mpIcon()}${fmtMp(r.points)}</span><div class="pd-b">${[2, 1, 3][i]}</div></div>` : '<div class="pd empty"></div>').join('')}</div>`; };
     const draw = () => {
-      const L = rows || [];
+      const L = data && data.rows || [];
       box.innerHTML = `
-        <div class="lb-head"><div><h1 class="h1">${t('lb2.title')}</h1><p class="sub">${t('lb2.sub')}</p></div><button class="btn lbRef">${MV.icon('refresh')}${t('lb2.refresh')}</button></div>
-        ${me()}
-        ${rows === null ? `<div class="empty"><div class="spin"></div>${t('lb2.loading')}</div>` : err && !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.offline')}</div>` : !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.none')}</div>` : podium(L) + `<div class="lb-list">${L.slice(3).map(r => `<div class="lb-row ${r.name === s.name ? 'me' : ''}"><span class="lb-r num">#${r.rank}</span><span class="av" style="background:${UI.avCol(r.name)}">${UI.esc(r.name[0].toUpperCase())}</span><b>${UI.esc(r.name)}</b><span class="lb-v">${UI.medal(r.vip)}</span><span class="num lb-p">${mpIcon()}${fmtMp(r.points)}</span></div>`).join('')}</div>`}`;
+        <div class="lb-head"><div><h1 class="h1">${t('lb2.title')}</h1><p class="sub">${t('lb3.sub')}</p></div><button class="btn lbRef">${MV.icon('refresh')}${t('lb2.refresh')}</button></div>
+        ${head()}
+        ${data === null && !err ? `<div class="empty"><div class="spin"></div>${t('lb2.loading')}</div>` : err && !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.offline')}</div>` : !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.none')}</div>` : podium(L) + `<div class="lb-list">${L.slice(3).map(r => `<div class="lb-row ${multi && r.name === N.name ? 'me' : ''}"><span class="lb-r num">#${r.rank}</span><span class="av" style="background:${UI.avCol(r.name)}">${UI.esc(r.name[0].toUpperCase())}</span><b>${UI.esc(r.name)}</b><span class="lb-v">${UI.medal(r.vip)}</span><span class="num lb-p">${mpIcon()}${fmtMp(r.points)}</span></div>`).join('')}</div>`}`;
     };
     const load = async () => {
-      if (s.name) await MV.Online.sync();
-      const r = await MV.Online.top(); err = !r; rows = r || []; draw();
+      const j = await (multi ? N.rpc : N.pub)('mv_top', { p_limit: 50 });
+      if (!box.isConnected) return;
+      err = !j || !!j.error; if (!err) data = j; draw();
     };
-    box.addEventListener('click', async e => {
-      if (e.target.closest('.lbRef')) { rows = null; draw(); load(); }
-      if (e.target.closest('.lbEdit')) { const old = s.name; s.name = ''; draw(); $('.lbName', box).value = old; $('.lbName', box).focus(); s.name = old; }
-      if (e.target.closest('.lbGo')) {
-        const v = $('.lbName', box).value.trim(), er = $('.lbErr', box);
-        if (!MV.Online.validName(v)) { er.textContent = t('lb2.bad'); return; }
-        const r = await MV.Online.sync(v);
-        if (r.error) { er.textContent = t('lb2.e.' + r.error); return; }
-        MV.audio.play('coin'); rows = null; draw(); load();
-      }
-    });
+    box.addEventListener('click', e => { if (e.target.closest('.lbRef')) { data = null; err = false; draw(); load(); } });
     draw(); load();
   };
 
@@ -134,7 +132,7 @@
   };
 
   UI.giftPopup = () => {
-    const R = MV.rewards; if (R.dailyIn() > 0 || $('#modal.on')) return;
+    const R = MV.rewards; if (!MV.mode || R.dailyIn() > 0 || $('#modal.on') || $('.gate')) return;
     const k = R.dailyStreakNext(), amt = R.dailyAmt();
     const m = UI.modal(`<div class="gift-pop"><button class="ibtn gp-x" data-close aria-label="${t('close')}">${MV.icon('close')}</button>
       <div class="gp-box"><svg viewBox="0 0 120 120"><defs><linearGradient id="gpb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9d7bff"/><stop offset="1" stop-color="#5b3fe0"/></linearGradient></defs><g class="gp-body"><rect x="22" y="56" width="76" height="52" rx="8" fill="url(#gpb)"/><rect x="54" y="56" width="12" height="52" fill="#ffcb52"/></g><g class="gp-lid"><rect x="16" y="40" width="88" height="20" rx="6" fill="#b39cff"/><rect x="54" y="40" width="12" height="20" fill="#ffe08a"/><path d="M60 40c-8-14-26-16-24-4 2 8 16 6 24 4zM60 40c8-14 26-16 24-4-2 8-16 6-24 4z" fill="#ffcb52"/></g></svg><div class="gp-rays"></div></div>
@@ -143,8 +141,9 @@
       <div class="streak gp-st">${Array.from({ length: 7 }, (_, i) => `<i class="${i < Math.min(7, k) ? 'on' : ''}">${i + 1}</i>`).join('')}</div>
       <small class="mut">${t('gp.streak', { n: k })}</small>
       <button class="btn gold big gpClaim">${t('gp.claim')}</button></div>`, 'gift');
-    $('.gpClaim', m).onclick = async () => {
-      const v = R.claimDaily(); if (!v) return UI.closeModal();
+    $('.gpClaim', m).onclick = async e => {
+      e.currentTarget.disabled = true;
+      const v = await MV.B.claim('daily'); if (!v) return UI.closeModal();
       m.querySelector('.gift-pop').classList.add('open'); MV.audio.play('lvl'); UI.fx.rain(120);
       UI.fly('+' + MV.fmt(v), 'pos'); UI.renderSide();
       await MV.sleep(1300); UI.closeModal();
