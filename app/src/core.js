@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '1.1.0', games: {}, gameOrder: [] };
+const MV = window.MV = { VERSION: '1.2.0', games: {}, gameOrder: [] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -64,7 +64,7 @@ MV.Store = {
     if (!s.key) s.key = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
     MV.save = s;
   },
-  write() { try { localStorage.setItem(this.key, JSON.stringify(MV.save)); } catch (e) { } },
+  write() { const A = MV.Auth; if (A && (!A.user() || A.ready())) MV.save.ts = Date.now(); try { localStorage.setItem(this.key, JSON.stringify(MV.save)); } catch (e) { } if (A) A.dirty(); },
   wipe() { localStorage.removeItem(this.key); MV.Store.load(); MV.Store.write(); MV.emit('bal'); MV.emit('reset'); }
 };
 let saveT = 0;
@@ -265,6 +265,7 @@ MV.audio = (() => {
     click: () => tone(900, 0.05, 'triangle', 0, 0.25),
     bet: () => { tone(520, 0.08, 'triangle', 0, 0.35); tone(780, 0.1, 'triangle', 0.05, 0.3); },
     win: () => [660, 880, 1320].forEach((f, i) => tone(f, 0.16, 'triangle', i * 0.07, 0.4)),
+    rise: () => { tone(180, 0.55, 'sawtooth', 0, 0.06, 900); tone(360, 0.55, 'triangle', 0.05, 0.12, 1800); noise(0.5, 0, 0.12, 3000); },
     big: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.25, 'square', i * 0.08, 0.18)),
     lose: () => tone(220, 0.25, 'sawtooth', 0, 0.12, 110),
     tick: () => tone(1500, 0.025, 'square', 0, 0.08),

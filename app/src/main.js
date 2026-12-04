@@ -1,6 +1,7 @@
 (() => {
   const UI = MV.UI, t = MV.t;
   MV.Store.load();
+  const back = MV.Auth.catch();
   const mq = matchMedia('(prefers-color-scheme: dark)');
   MV.applyTheme = () => {
     const o = MV.save.opt, th = o.theme === 'system' ? (mq.matches ? 'dark' : 'light') : o.theme;
@@ -31,6 +32,11 @@
   });
 
   MV.on('mp', () => { MV.Online.soon(); UI.renderSide(); });
+  MV.on('auth', () => { const w = document.querySelector('.accw'); if (w) w.innerHTML = MV.Auth.chip(); if (UI.route === 'settings') UI.render(); });
+  MV.on('reload', () => { MV.applyTheme(); UI.renderTop(); UI.renderFoot(); UI.render(); UI.renderSide(); MV.checkAch(); if (MV.save.name) MV.Online.soon(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) MV.Auth.flush(true); else MV.Auth.check(); });
+  window.addEventListener('online', () => MV.Auth.check());
+  window.addEventListener('pagehide', () => MV.Auth.flush(true));
   MV.applyTheme();
   UI.renderTop(); UI.renderFoot();
   window.addEventListener('hashchange', UI.render);
@@ -46,4 +52,7 @@
   setTimeout(() => UI.giftPopup(), 1500);
   setInterval(() => UI.giftPopup(), 60000);
   if (MV.save.name) MV.Online.soon();
+  if (back === 'err') setTimeout(() => UI.toast(t('acc.fail'), t('acc.failD'), 'bad', 'cloud', 5000), 1200);
+  if (MV.Auth.user()) MV.Auth.start(back === 'in');
+  setInterval(() => { if (MV.Auth.user() && MV.Auth.state === 'err') MV.Auth.check(); }, 60000);
 })();

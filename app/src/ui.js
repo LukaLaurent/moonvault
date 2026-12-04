@@ -74,9 +74,31 @@ UI.fx = (() => {
 })();
 
 UI.bigWin = (row) => {
-  const el = UI.h(`<div class="bigwin"><div class="bw"><small>${row.m >= 100 ? t('fx.mega') : t('fx.big')}</small><b>${MV.fmtX(row.m)}</b><span>+${MV.fmt(row.p)}</span></div></div>`);
-  document.body.appendChild(el); MV.audio.play('big'); UI.fx.rain(row.m >= 100 ? 160 : 90);
-  setTimeout(() => el.remove(), 2700);
+  const old = $('.bigwin'); if (old) old.remove();
+  const L = [[1000, 'epic', 4], [200, 'mega', 3], [50, 'huge', 2], [0, 'big', 1]].find(x => row.m >= x[0]);
+  const lv = L[2], fast = MV.save.opt.fast, word = t('fx.' + L[1]);
+  const letters = [...word].map((c, i) => c === ' ' ? '<i class="sp"></i>' : `<i style="--i:${i}">${c}</i>`).join('');
+  const stars = Array.from({ length: 10 + lv * 5 }, () => `<em style="--a:${Math.floor(Math.random() * 360)}deg;--d:${(0.15 + Math.random() * 0.5).toFixed(2)}s;--r:${Math.floor(130 + Math.random() * 190)}px;--s:${(0.6 + Math.random() * 0.9).toFixed(2)}"></em>`).join('');
+  const moon = `<svg viewBox="0 0 120 120"><defs><radialGradient id="bwm" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff8dc"/><stop offset=".45" stop-color="#ffd76a"/><stop offset="1" stop-color="#e98a12"/></radialGradient></defs><circle cx="60" cy="60" r="44" fill="url(#bwm)"/><circle cx="78" cy="48" r="38" fill="#120d2e" opacity=".92"/><circle cx="40" cy="74" r="5" fill="#f3b23a" opacity=".55"/><circle cx="30" cy="52" r="3" fill="#f3b23a" opacity=".5"/><path d="M92 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM100 78l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#fff"/></svg>`;
+  const el = UI.h(`<div class="bigwin lv${lv}" role="status"><div class="bw-dim"></div><div class="bw-rays"></div><div class="bw-ring"></div><div class="bw-ring r2"></div><div class="bw-stars">${stars}</div><div class="bw"><div class="bw-moon">${moon}</div><div class="bw-t">${letters}</div><div class="bw-x num">0.00×</div><div class="bw-p num">${MV.coinSvg()}<span>+0.00</span></div></div><div class="bw-skip">${t('fx.tap')}</div></div>`);
+  document.body.appendChild(el);
+  MV.audio.play('rise');
+  const dur = fast ? 2200 : 3000 + lv * 450, cnt = fast ? 600 : 900 + lv * 250;
+  const xe = $('.bw-x', el), pe = $('.bw-p span', el), t0 = performance.now() + (fast ? 150 : 450);
+  let tk = 0;
+  const step = now => {
+    if (!el.isConnected) return;
+    const k = MV.clamp((now - t0) / cnt, 0, 1), e = 1 - Math.pow(1 - k, 3);
+    xe.textContent = MV.fmtX(1 + (row.m - 1) * e);
+    pe.textContent = '+' + MV.fmt(Math.round(row.p * e));
+    if (k > 0 && k < 1 && now - tk > 70) { tk = now; MV.audio.play('tick'); }
+    if (k < 1) requestAnimationFrame(step);
+    else { el.classList.add('land'); MV.audio.play('big'); UI.fx.rain(40 + lv * 40); UI.fx.burst(innerWidth / 2, innerHeight / 2, 40 + lv * 25, 10 + lv); }
+  };
+  requestAnimationFrame(step);
+  const close = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 450); };
+  el.addEventListener('click', close);
+  setTimeout(close, dur);
 };
 
 UI.countTo = (el, from, to, ms = 450) => {
@@ -122,7 +144,7 @@ UI.renderTop = () => {
   $('#top').innerHTML = `
     <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button></div>
     <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(s.bal)}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button></div>
-    <div class="top-r"><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : t('vip.max')}</span></div></div></div>`;
+    <div class="top-r"><span class="accw">${MV.Auth.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : t('vip.max')}</span></div></div></div>`;
   UI.shownBal = s.bal;
 };
 
@@ -290,7 +312,7 @@ UI.field = (label, inner, hint = '') => `<div class="fld"><label><span>${label}<
 UI.celebrate = (r, stageEl) => {
   if (r.p > 0) {
     UI.fly('+' + MV.fmt(r.p), 'pos');
-    if (r.m >= 20) UI.bigWin(r); else if (r.m >= 4 && stageEl) UI.fx.at(stageEl, 40, 7);
+    if (r.m >= 15) UI.bigWin(r); else if (r.m >= 4 && stageEl) UI.fx.at(stageEl, 40, 7);
   }
 };
 
@@ -322,5 +344,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#menuBtn')) { document.body.classList.toggle('drawer'); return; }
   if (e.target.closest('#scrim')) { document.body.classList.remove('drawer'); return; }
   const a = e.target.closest('[data-act]');
+  if (a && a.dataset.act === 'gsign') { MV.audio.play('click'); MV.UI.closeModal(); MV.Auth.signIn(); return; }
+  if (a && a.dataset.act === 'acc') { MV.audio.play('click'); MV.Auth.panel(); return; }
   if (a && a.dataset.act === 'sound') { MV.save.opt.sound = !MV.save.opt.sound; MV.persist(); UI.renderTop(); MV.audio.play('click'); }
 });

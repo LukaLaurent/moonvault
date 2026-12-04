@@ -157,6 +157,7 @@ MV.Pages = {};
         <div class="setrow"><div class="sl"><b>${t('set.theme')}</b><span>${t('set.themeD')}</span></div>${seg('theme', ['light', 'system', 'dark'])}</div>
         <div class="setrow"><div class="sl"><b>${t('set.sound')}</b><span>${t('set.soundD')}</span></div><input type="range" class="vol" min="0" max="1" step="0.05" value="${o.vol}" aria-label="${t('set.vol')}"><button class="tog ${o.sound ? 'on' : ''}" data-tg="sound" aria-label="${t('set.sound')}"></button></div>
         <div class="setrow"><div class="sl"><b>${t('set.fast')}</b><span>${t('set.fastD')}</span></div><button class="tog ${o.fast ? 'on' : ''}" data-tg="fast" aria-label="${t('set.fast')}"></button></div>
+        <div class="setrow"><div class="sl"><b>${t('acc.set')}</b><span>${t('acc.why')}</span></div>${MV.Auth.user() ? `<button class="btn" data-act="acc">${MV.Auth.avatar('sm')}${t('acc.manage')}</button>` : `<button class="gbtn sm" data-act="gsign">${MV.Auth.glogo}<span>${t('acc.google')}</span></button>`}</div>
         <div class="setrow"><div class="sl"><b>${t('set.name')}</b><span>${t('set.nameD')}</span></div><button class="btn" data-go="board">${MV.icon('podium')}${MV.save.name ? UI.esc(MV.save.name) : t('lb2.joinB')}</button></div>
         <div class="setrow"><div class="sl"><b>${t('set.reset')}</b><span>${t('set.resetD')}</span></div><button class="btn red" data-reset>${MV.icon('refresh')}${t('set.resetB')}</button></div>
       </div>
