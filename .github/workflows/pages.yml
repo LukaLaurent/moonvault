@@ -28,6 +28,7 @@ jobs:
           cp -r app/index.html app/styles app/src app/assets _site/
           echo moonvault.novafox.fr > _site/CNAME
           touch _site/.nojekyll
+          sed -i -E "s/\.(js|css)\"/.\1?v=${GITHUB_SHA::8}\"/g" _site/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
