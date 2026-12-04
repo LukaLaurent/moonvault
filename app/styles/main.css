@@ -293,6 +293,10 @@ input[type=range].vol { width: 200px; accent-color: var(--violet); }
   .wallet .bal { min-width: 0; padding: 0 12px; font-size: 16px; }
   .wallet .wbtn span { display: none; }
   .top-l .ibtn.snd { display: none; }
+  #top { padding: 10px 12px; gap: 8px; }
+  .top-l { flex: none; }
+  .top-r { gap: 8px; }
+  .vipchip { flex: none; }
   .h1 { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

@@ -3,8 +3,9 @@
   const E = { API: 2 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'wheel', 'hilo', 'keno', 'tower'];
-  E.SHARED = ['crash', 'roulette', 'blackjack'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'wheel', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race'];
+  E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake'];
+  E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race'];
 
   E.TIERS = [
     { id: 'stardust', need: 0, rb: 0.0010, bonus: 0, daily: 25000, col: '#9aa3d6' },
@@ -73,7 +74,7 @@
     if (extra > s.bal) throw err('funds');
     s.bal -= extra; tok.amt += extra; E.wager(x, tok.g, extra);
   };
-  E.flag = (x, k, v) => { const c = x.s.c; c[k] = Math.max(c[k] || 0, v === true ? 1 : v); };
+  E.flag = (x, k, v) => { const c = x.s.c; if (k[0] === '+') { k = k.slice(1); c[k] = (c[k] || 0) + (+v || 0); return; } c[k] = Math.max(c[k] || 0, v === true ? 1 : +v || 0); };
   E.hour = x => new Date(x.now + x.tz * 60000).getUTCHours();
   E.settle = (x, tok, payout, mult, flags) => {
     const s = x.s; payout = Math.max(0, Math.floor(payout));
@@ -144,6 +145,14 @@
     { id: 'towerTop', ic: 'tower', r: 80000, go: s => [s.c.towerTop || 0, 1] },
     { id: 'gold', ic: 'medal', r: 100000, go: s => [s.vip, 3] },
     { id: 'diamond', ic: 'medal', r: 2500000, go: s => [s.vip, 5] },
+    { id: 'duel1', ic: 'swords', r: 10000, go: s => [s.c.duelWins || 0, 1] },
+    { id: 'duel25', ic: 'swords', r: 150000, go: s => [s.c.duelWins || 0, 25] },
+    { id: 'duel100', ic: 'swords', r: 750000, go: s => [s.c.duelWins || 0, 100] },
+    { id: 'caseStar', ic: 'box', r: 60000, go: s => [s.c.caseStar || 0, 1] },
+    { id: 'rpsClean', ic: 'hand', r: 25000, go: s => [s.c.rpsClean || 0, 1] },
+    { id: 'snake20', ic: 'snake', r: 40000, go: s => [s.c.snakeBest || 0, 20] },
+    { id: 'jackpot', ic: 'pot', r: 60000, go: s => [s.c.jackpotWin || 0, 1] },
+    { id: 'race8', ic: 'flag', r: 40000, go: s => [s.c.raceLong || 0, 1] },
     { id: 'comeback', ic: 'heart', r: 50000, go: s => [s.c.comeback || 0, 1] },
     { id: 'rich', ic: 'vault', r: 500000, go: s => [s.st.peak, 100000000] },
     { id: 'night', ic: 'moon', r: 20000, go: s => [s.c.night || 0, 1] }
@@ -250,6 +259,15 @@
       const tok = E.place(x, 'keno', amt), draw = M.kenoDraw(x.rnd), hits = draw.filter(n => picks.includes(n)).length, m = M.KENO[picks.length][hits];
       const row = E.settle(x, tok, Math.floor(tok.amt * m), m, { kenoHits: hits });
       return { out: { draw, hits, picks }, row };
+    },
+    cases(x, amt, p) {
+      const c = M.CASES[p.c] ? p.c : 'stardust', n = [1, 2, 3, 4].includes(+p.n) ? +p.n : 1, price = Math.floor(Math.round(+amt) / n);
+      if (!(price >= 1)) throw err('funds');
+      const tok = E.place(x, 'cases', price * n), T = M.CASES[c], items = [];
+      let sum = 0;
+      for (let i = 0; i < n; i++) { const k = M.caseRoll(c, x.rnd); items.push(k); sum += T.m[k]; }
+      const row = E.settle(x, tok, price * sum, sum / n, items.some(k => k >= 7) ? { caseStar: 1 } : null);
+      return { out: { c, items, price }, row };
     },
     slots(x, amt) {
       const tok = E.place(x, 'slots', amt), S = M.SLOT, spins = [];

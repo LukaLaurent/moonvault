@@ -6,11 +6,13 @@ MV.Pages = {};
 
   P.lobby = box => {
     const s = MV.save, v = UI.vipProg(), R = MV.rewards;
-    const tags = { crash: 'hot', plinko: 'hot', wheel: 'new', hilo: 'new', keno: 'new', tower: 'new' };
-    const cards = MV.gameOrder.map(id => {
+    const tags = { crash: 'hot', plinko: 'hot' };
+    MV.NEW_GAMES.forEach(id => tags[id] = 'new');
+    const card = id => {
       const g = MV.games[id], tg = tags[id];
       return `<div class="gcard" data-go="g/${id}" tabindex="0"><div class="gbg" style="background:${g.bg || UI.grad(g)}"></div><div class="gart">${g.art()}</div>${tg ? `<span class="gtag ${tg}">${t('tag.' + tg)}</span>` : ''}<span class="gplay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><div class="gplayers"><i></i><span class="num">${players(id).toLocaleString()}</span>&nbsp;${t('lobby.playing')}</div><div class="gname"><b>${t('g.' + id)}</b><span>${t('gd.' + id)}</span></div></div>`;
-    }).join('');
+    };
+    const cards = MV.gameOrder.filter(id => !MV.games[id].cat).map(card).join(''), dcards = MV.gameOrder.filter(id => MV.games[id].cat).sort((a, b) => (MV.games[a].cat === 'room' ? 0 : 1) - (MV.games[b].cat === 'room' ? 0 : 1)).map(card).join('');
     const tick = () => {
       const L = []; for (let i = 0; i < 24; i++) { const b = MV.botBet(); if (b.m < 3) b.m = 3 + MV.rnd() * 40; b.m = Math.round(b.m * 100) / 100; b.p = Math.round(b.a * b.m) - b.a; L.push(b); }
       const h = L.map(b => { const g = MV.games[b.g]; return `<div class="tk"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span><div><b>${UI.esc(b.bot)}</b><span class="num pos">${MV.fmtX(b.m)}</span> <span class="num">+${MV.fmtShort(b.p)}</span></div></div>`; }).join('');
@@ -30,7 +32,9 @@ MV.Pages = {};
         <div class="qcard ${rb >= 100 ? 'ready' : ''}" data-open="rewards"><div class="qi" style="background:rgba(140,107,255,.18);color:var(--violet2)">${MV.icon('refresh')}</div><div><div class="ql">${t('q.rb')}</div><div class="qv num">${MV.fmt(rb)}</div></div></div>
         <div class="qcard ${din ? '' : 'ready'}" data-open="rewards"><div class="qi" style="background:rgba(46,242,166,.15);color:var(--mint)">${MV.icon('gift')}</div><div><div class="ql">${t('q.daily')}</div><div class="qv num" id="qDaily">${din ? UI.dur(din) : t('q.ready')}</div></div></div>
       </div>
-      <div class="sec-h"><h2>${MV.icon('spark')}${t('lobby.originals')}</h2><span class="more">${t('lobby.count', { n: MV.gameOrder.length })}</span></div>
+      <div class="sec-h"><h2>${MV.icon('swords')}${t('lob.duels')}</h2><span class="more">${t('lob.duelsD')}</span></div>
+      <div class="ggrid">${dcards}</div>
+      <div class="sec-h"><h2>${MV.icon('spark')}${t('lobby.originals')}</h2><span class="more">${t('lobby.count', { n: MV.gameOrder.filter(id => !MV.games[id].cat).length })}</span></div>
       <div class="ggrid">${cards}</div>
       <div class="ticker"><div class="ticker-in">${tick()}</div></div>
       <div id="lb"></div>`;

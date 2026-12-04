@@ -117,7 +117,9 @@ UI.vipProg = () => {
 UI.renderSide = () => {
   const r = UI.route || '', s = MV.save;
   const a = (href, icon, label, extra = '', on = false) => `<button class="nav-a ${on ? 'on' : ''}" data-go="${href}">${icon}<span>${label}</span>${extra}</button>`;
-  const games = MV.gameOrder.map(id => { const g = MV.games[id]; return a('g/' + id, `<span class="gdot" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>`, t('g.' + id), '', r === 'g/' + id); }).join('');
+  const NEWG = MV.NEW_GAMES || [];
+  const gl = f => MV.gameOrder.filter(id => f(MV.games[id])).sort((a, b) => (MV.games[a].cat === 'room' ? 0 : 1) - (MV.games[b].cat === 'room' ? 0 : 1)).map(id => { const g = MV.games[id]; return a('g/' + id, `<span class="gdot" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>`, t('g.' + id), NEWG.includes(id) ? `<i class="nav-new" title="${t('tag.new')}" aria-label="${t('tag.new')}"></i>` : '', r === 'g/' + id); }).join('');
+  const games = gl(g => !g.cat), duels = gl(g => !!g.cat);
   const pend = MV.rewards.pending();
   const got = Object.keys(s.ach).length;
   const rb = MV.rewards.rb();
@@ -125,6 +127,7 @@ UI.renderSide = () => {
     <div class="brand" data-go="">${MV.logoSvg()}<div class="brand-name">Moon<b>Vault</b></div><span class="mode-pill ${MV.mode === 'multi' ? 'on' : ''}" title="${t(MV.mode === 'multi' ? 'mode.on' : 'mode.solo')}" aria-label="${t(MV.mode === 'multi' ? 'mode.on' : 'mode.solo')}">${MV.icon(MV.mode === 'multi' ? 'globe' : 'device')}</span></div>
     <div class="nav-sec">${a('', MV.icon('home'), t('nav.lobby'), '', r === '')}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.originals')}</div>${games}</div>
+    <div class="nav-sec"><div class="nav-h">${t('nav.duels')}</div>${duels}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.club')}</div>
       ${a('vip', MV.icon('medal'), t('nav.vip'), pend ? `<span class="badge">${pend}</span>` : '', r === 'vip')}
       ${a('ach', MV.icon('trophy'), t('nav.ach'), `<span class="mut" style="margin-left:auto;font-size:12px">${got}/${MV.ACH.length}</span>`, r === 'ach')}

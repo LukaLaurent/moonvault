@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '2.0.0', games: {}, gameOrder: [] };
+const MV = window.MV = { VERSION: '2.1.0', games: {}, gameOrder: [], NEW_GAMES: ['cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -140,7 +140,7 @@ MV.register = g => { MV.games[g.id] = g; MV.gameOrder.push(g.id); };
 MV.BOTS = ['Paula', 'Kevin', 'Chloe', 'Max', 'Emma', 'Hugo', 'Ines', 'Leo', 'Lucie', 'Noah', 'Clara', 'Yanis', 'Zoe', 'Sam', 'Milo', 'Elsa', 'Lola', 'Tom', 'Remi', 'Nina', 'Mia', 'Adam', 'Rose', 'Jules', 'Sarah', 'Enzo', 'Lea', 'Theo', 'Manon', 'Lucas'];
 MV.botName = n => MV.t('bot.name', { n });
 MV.botBet = () => {
-  const g = MV.pick(MV.gameOrder), r = MV.rnd();
+  const g = MV.pick(MV.gameOrder.filter(id => !MV.games[id].cat)), r = MV.rnd();
   const amt = Math.round(Math.pow(10, 1 + MV.rnd() * (r < 0.1 ? 5 : 3.4))) * 10;
   let m = 0;
   const q = MV.rnd();

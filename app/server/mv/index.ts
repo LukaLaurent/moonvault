@@ -40,6 +40,15 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return json({ error: 'body' }, 400); }
   if (b.api !== E.API) return json({ error: 'version' }, 409);
   const action = String(b.action || '');
+  if (action === 'snake') {
+    try {
+      const sd = await rpc('mv_duel_seed', { p_uid: uid, p_id: Math.floor(+b.id) || 0 });
+      if (!sd || sd.error) return json({ r: { error: (sd && sd.error) || 'gone' } }, 400);
+      const score = (globalThis as any).MVMath.snakeRun(+sd.seed, Array.isArray(b.inputs) ? b.inputs : []);
+      const r = await rpc('mv_duel_score', { p_uid: uid, p_id: Math.floor(+b.id), p_score: score });
+      return json({ r }, r && r.error ? 400 : 200);
+    } catch (e) { return json({ error: 'server', detail: String((e as Error).message).slice(0, 200) }, 500); }
+  }
   for (let tries = 0; tries < 5; tries++) {
     let acc: any;
     try { acc = await rpc('mv_load', { p_uid: uid }); } catch { return json({ error: 'offline' }, 503); }

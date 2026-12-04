@@ -7,6 +7,8 @@
   if (mode !== 'multi' && mode !== 'solo') mode = null;
   MV.mode = mode;
   MV.Store.load();
+  MV.Duel.boot();
+  MV.Rooms.boot();
   document.documentElement.dataset.mode = mode || 'none';
   const mq = matchMedia('(prefers-color-scheme: dark)');
   MV.applyTheme = () => {

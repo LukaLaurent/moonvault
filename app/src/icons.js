@@ -1,4 +1,12 @@
 MV.ICONS = {
+  swords: '<path d="M14.5 4.5H19.5V9.5L9 20l-2.5.5.5-2.5z"/><path d="M9.5 4.5H4.5V9.5L15 20l2.5.5-.5-2.5z"/><path d="M5 15l4 4M19 15l-4 4"/>',
+  box: '<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/><path d="M8 5l8 4"/>',
+  hand: '<path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10M11 9.5V4a1.5 1.5 0 0 1 3 0v6M14 9.5V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M8 11.5V9.5a1.5 1.5 0 0 0-3 0V14c0 4 2.7 7 7 7 3.5 0 5-2.5 5-6v-3"/>',
+  snake: '<path d="M4 18c0-2 1.5-3 3.5-3H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/><circle cx="17.5" cy="3" r=".9" fill="currentColor"/><path d="M4 18c0 1.7 1.3 3 3 3h9"/>',
+  pot: '<path d="M5 10h14l-1.2 8.3A3 3 0 0 1 14.8 21H9.2a3 3 0 0 1-3-2.7z"/><path d="M4 10h16"/><circle cx="9" cy="6" r="2"/><circle cx="14.5" cy="5" r="2.5"/><path d="M12 14v3"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  coinflip: '<ellipse cx="12" cy="12" rx="8.5" ry="8.5"/><path d="M15.5 14.5A4.5 4.5 0 0 1 9.5 8.5a4.5 4.5 0 1 0 6 6z"/>',
+  vs: '<path d="M4 6l3.5 12L11 6M20 7.5c-.6-1-1.7-1.5-3-1.5-1.8 0-3 1-3 2.6 0 3.6 6 2.2 6 5.8 0 1.6-1.3 2.6-3.1 2.6-1.4 0-2.5-.6-3.2-1.6"/>',
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/>',
   limbo: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',

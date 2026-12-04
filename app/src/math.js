@@ -101,6 +101,48 @@
   M.hiloWin = (rank, hi, next) => hi ? (rank === 1 ? next > 1 : next >= rank) : (rank === 13 ? next < 13 : next <= rank);
   M.hiloStep = (rank, hi) => 0.99 / M.hiloP(rank, hi);
 
+  M.CASES = {
+    stardust: { m: [0.2, 0.4, 0.7, 1.1, 1.6, 2.5, 5, 12, 40], w: [2510, 2600, 1700, 1480, 901, 515, 219, 60, 15] },
+    nebula: { m: [0.1, 0.3, 0.6, 1.2, 2.5, 5, 12, 40, 150], w: [4130, 2300, 1400, 1058, 647, 324, 112, 24, 5] },
+    nova: { m: [0, 0.2, 0.5, 1.2, 3, 10, 30, 150, 1000], w: [5048, 2000, 1200, 983, 534, 169, 56, 9, 1] }
+  };
+  M.CASE_IDS = ['stardust', 'nebula', 'nova'];
+  M.caseRoll = (c, rnd) => { const w = M.CASES[c].w; let r = Math.floor(rnd() * 10000); for (let i = 0; i < 9; i++) { r -= w[i]; if (r < 0) return i; } return 0; };
+  M.caseOdds = (c, i) => M.CASES[c].w[i] / 100;
+
+  M.prng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  M.SNK = { w: 21, h: 15, ticks: 480, ms: 125 };
+  M.SNK_D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  M.snakeFood = st => {
+    const S = M.SNK;
+    for (let k = 0; k < 2000; k++) { const x = Math.floor(st.r() * S.w), y = Math.floor(st.r() * S.h); if (!st.body.some(b => b[0] === x && b[1] === y)) { st.food = [x, y]; return; } }
+    st.food = null;
+  };
+  M.snakeNew = seed => { const y = M.SNK.h >> 1, st = { r: M.prng(seed), body: [[5, y], [4, y], [3, y]], dir: 1, tick: 0, score: 0, dead: false, food: null }; M.snakeFood(st); return st; };
+  M.snakeStep = (st, dir) => {
+    const S = M.SNK;
+    if (st.dead || st.tick >= S.ticks) return 'end';
+    if (dir != null && dir >= 0 && dir <= 3 && dir !== (st.dir + 2) % 4) st.dir = dir;
+    const h = st.body[0], d = M.SNK_D[st.dir], n = [h[0] + d[0], h[1] + d[1]];
+    st.tick++;
+    const eat = st.food && n[0] === st.food[0] && n[1] === st.food[1], body = eat ? st.body : st.body.slice(0, -1);
+    if (n[0] < 0 || n[1] < 0 || n[0] >= S.w || n[1] >= S.h || body.some(b => b[0] === n[0] && b[1] === n[1])) { st.dead = true; return 'dead'; }
+    st.body = [n, ...body];
+    if (eat) { st.score++; M.snakeFood(st); return 'eat'; }
+    return st.tick >= S.ticks ? 'end' : 'move';
+  };
+  M.snakeRun = (seed, inputs) => {
+    const st = M.snakeNew(seed), L = Array.isArray(inputs) ? inputs.slice(0, 2000) : [];
+    let i = 0, last = -1;
+    while (!st.dead && st.tick < M.SNK.ticks) {
+      let d = null;
+      while (i < L.length && Array.isArray(L[i]) && +L[i][0] <= st.tick) { if (+L[i][0] === st.tick && +L[i][0] > last) d = Math.floor(+L[i][1]); i++; }
+      if (d != null) last = st.tick;
+      M.snakeStep(st, d);
+    }
+    return st.score;
+  };
+
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })();
