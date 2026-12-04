@@ -5,6 +5,7 @@ MV.ICONS = {
   snake: '<path d="M4 18c0-2 1.5-3 3.5-3H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/><circle cx="17.5" cy="3" r=".9" fill="currentColor"/><path d="M4 18c0 1.7 1.3 3 3 3h9"/>',
   pot: '<path d="M5 10h14l-1.2 8.3A3 3 0 0 1 14.8 21H9.2a3 3 0 0 1-3-2.7z"/><path d="M4 10h16"/><circle cx="9" cy="6" r="2"/><circle cx="14.5" cy="5" r="2.5"/><path d="M12 14v3"/>',
   upgrader: '<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5v-9M8.5 11L12 7.5l3.5 3.5"/>',
+  four: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="15" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="16" cy="9" r="1.8" fill="currentColor"/>',
   orbit: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="3.5" r="1.6" fill="currentColor"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   coinflip: '<ellipse cx="12" cy="12" rx="8.5" ry="8.5"/><path d="M15.5 14.5A4.5 4.5 0 0 1 9.5 8.5a4.5 4.5 0 1 0 6 6z"/>',

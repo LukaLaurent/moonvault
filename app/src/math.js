@@ -147,6 +147,30 @@
   M.ORB_COL = i => i === 0 ? 3 : [0, 1, 0, 1, 0, 2][(i - 1) % 6];
   M.SEV_MULT = [2.33, 5.8, 2.33, 5.8];
   M.sevWin = (k, a, b) => k === 0 ? a + b < 7 : k === 1 ? a + b === 7 : k === 2 ? a + b > 7 : a === b;
+  M.FW = 7; M.FH = 6;
+  M.fourDrop = (b, c) => { if (!(c >= 0 && c < M.FW)) return -1; for (let r = M.FH - 1; r >= 0; r--) if (b[r * M.FW + c] < 0) return r * M.FW + c; return -1; };
+  M.fourLine = (b, i) => {
+    const s = b[i]; if (s < 0) return null;
+    const r0 = Math.floor(i / M.FW), c0 = i % M.FW;
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+      const L = [i];
+      for (const k of [1, -1]) { let r = r0 + dr * k, c = c0 + dc * k; while (r >= 0 && r < M.FH && c >= 0 && c < M.FW && b[r * M.FW + c] === s) { L.push(r * M.FW + c); r += dr * k; c += dc * k; } }
+      if (L.length >= 4) return L.sort((x, y) => x - y);
+    }
+    return null;
+  };
+  M.fourBot = (b, side, rnd) => {
+    const cols = [...Array(M.FW).keys()].filter(c => M.fourDrop(b, c) >= 0);
+    const wins = sd => cols.filter(c => { const i = M.fourDrop(b, c), t = b.slice(); t[i] = sd; return M.fourLine(t, i); });
+    let w = wins(side); if (w.length) return w[0];
+    w = wins(1 - side); if (w.length) return w[0];
+    const safe = cols.filter(c => { const i = M.fourDrop(b, c), t = b.slice(); t[i] = side; const j = i - M.FW; if (j < 0) return true; t[j] = 1 - side; return !M.fourLine(t, j); });
+    const L = safe.length ? safe : cols;
+    if (rnd() < 0.15) return L[Math.floor(rnd() * L.length)];
+    let tot = 0; const wt = L.map(c => { const v = 4 - Math.abs(3 - c); tot += v; return v; });
+    let x = rnd() * tot; for (let k = 0; k < L.length; k++) { x -= wt[k]; if (x < 0) return L[k]; }
+    return L[0];
+  };
 
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;

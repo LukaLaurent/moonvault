@@ -1,4 +1,15 @@
 Object.assign(MV.L.en, {
+  "g.four": "Starline", "gd.four": "Line up four stars first",
+  "dl.hero.four": "Take turns dropping stars into a 7 by 6 grid. The first player to line up four in a row, across, down or diagonally, takes the pot.",
+  "fw.tag": "Line up four", "fw.stars": "Stars", "fw.col": "Column {n}", "fw.yourTurn": "Your turn, pick a column", "fw.turn": "{n} is playing",
+  "fw.sub": "Four in a row in any direction wins.", "fw.youWin": "You lined up four", "fw.wins": "{n} lined up four", "fw.draw": "Board full, stakes returned", "fw.moves": "{n} moves",
+  "gi.four": "A head to head strategy duel. Players drop stars into the same grid, one at a time, and race to line up four of their own.",
+  "gs.four.1": "Create or join|Set a stake and open a duel, or join one from the list. Both players put in the same amount.",
+  "gs.four.2": "Drop a star|A random player starts. On your turn pick a column, your star falls to the lowest free spot. You have 12 seconds, then a move is made for you.",
+  "gs.four.3": "Line up four|Four of your stars in a row across, down or diagonally takes the pot minus a 2% fee. A full board with no line returns both stakes.",
+  "gt.four.1": "The middle column is part of the most lines, so stars there are worth more.",
+  "gt.four.2": "Before every move, check whether your rival could win with their next star and block it.",
+  "ach.fourDiag": "Shooting Star", "achd.fourDiag": "Win a Starline duel with a diagonal line.",
   "g.seven": "Lucky Seven", "gd.seven": "Two dice, under, over or seven",
   "sv.k0": "Under 7", "sv.k1": "Seven", "sv.k2": "Over 7", "sv.k3": "Doubles",
   "sv.pick": "Bet on", "sv.note": "Back one outcome or several. Two dice are rolled for the whole room.", "sv.next": "Next roll soon",
@@ -60,6 +71,17 @@ Object.assign(MV.L.en, {
   "ach.upg10": "Big Upgrade", "achd.upg10": "Win an Upgrader spin at 10× or more."
 });
 Object.assign(MV.L.fr, {
+  "g.four": "Starline", "gd.four": "Alignez quatre étoiles en premier",
+  "dl.hero.four": "Lâchez des étoiles à tour de rôle dans une grille de 7 sur 6. Le premier qui en aligne quatre, en ligne, en colonne ou en diagonale, remporte le pot.",
+  "fw.tag": "Alignez-en quatre", "fw.stars": "Étoiles", "fw.col": "Colonne {n}", "fw.yourTurn": "À vous, choisissez une colonne", "fw.turn": "{n} joue",
+  "fw.sub": "Quatre alignées dans n'importe quel sens, c'est gagné.", "fw.youWin": "Vous avez aligné quatre étoiles", "fw.wins": "{n} a aligné quatre étoiles", "fw.draw": "Grille pleine, mises rendues", "fw.moves": "{n} coups",
+  "gi.four": "Un duel de stratégie en face à face. Les joueurs lâchent des étoiles dans la même grille, une à la fois, et visent à en aligner quatre.",
+  "gs.four.1": "Créez ou rejoignez|Choisissez une mise et ouvrez un duel, ou rejoignez-en un dans la liste. Les deux joueurs misent la même somme.",
+  "gs.four.2": "Lâchez une étoile|Un joueur tiré au sort commence. À votre tour, choisissez une colonne : votre étoile tombe sur la plus basse case libre. Vous avez 12 secondes, sinon un coup est joué pour vous.",
+  "gs.four.3": "Alignez-en quatre|Quatre de vos étoiles alignées en ligne, en colonne ou en diagonale remportent le pot moins 2 % de frais. Une grille pleine sans ligne rend les deux mises.",
+  "gt.four.1": "La colonne du milieu fait partie du plus grand nombre de lignes, une étoile y vaut plus.",
+  "gt.four.2": "Avant chaque coup, vérifiez si votre adversaire peut gagner au coup suivant et bloquez-le.",
+  "ach.fourDiag": "Étoile filante", "achd.fourDiag": "Gagnez un duel Starline avec une ligne en diagonale.",
   "g.seven": "Lucky Seven", "gd.seven": "Deux dés, moins, plus ou sept",
   "sv.k0": "Moins de 7", "sv.k1": "Sept", "sv.k2": "Plus de 7", "sv.k3": "Doubles",
   "sv.pick": "Miser sur", "sv.note": "Misez sur une ou plusieurs issues. Deux dés sont lancés pour toute la salle.", "sv.next": "Prochain lancer bientôt",

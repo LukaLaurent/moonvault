@@ -3,8 +3,8 @@
   const E = { API: 2 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'wheel', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven'];
-  E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'wheel', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four'];
+  E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four'];
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
 
   E.TIERS = [
@@ -156,6 +156,7 @@
     { id: 'upg10', ic: 'upgrader', r: 40000, go: s => [s.c.upg10 || 0, 1] },
     { id: 'orbitMoon', ic: 'orbit', r: 60000, go: s => [s.c.orbitMoon || 0, 1] },
     { id: 'mdLong', ic: 'bomb', r: 40000, go: s => [s.c.mdLong || 0, 1] },
+    { id: 'fourDiag', ic: 'four', r: 40000, go: s => [s.c.fourDiag || 0, 1] },
     { id: 'sev66', ic: 'dice', r: 60000, go: s => [s.c.sev66 || 0, 1] },
     { id: 'd21Five', ic: 'cards', r: 50000, go: s => [s.c.d21Five || 0, 1] },
     { id: 'comeback', ic: 'heart', r: 50000, go: s => [s.c.comeback || 0, 1] },
