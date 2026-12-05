@@ -1,8 +1,15 @@
-const MV = window.MV = { VERSION: '2.5.0', games: {}, gameOrder: [], NEW_GAMES: ['comet', 'four', 'seven', 'duel21', 'upgrader', 'orbit', 'minesduel', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race'] };
+const MV = window.MV = { VERSION: '2.6.0', games: {}, gameOrder: [], NEW_GAMES: ['snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 MV.pick = a => a[Math.floor(MV.rnd() * a.length)];
+MV.LIVE = ['crash', 'roulette', 'blackjack'];
+MV.isMp = id => !!(MV.games[id] && (MV.games[id].cat || MV.LIVE.includes(id)));
+MV.mpRank = id => MV.games[id].cat === 'duel' ? 1 : 0;
+MV.mpList = () => MV.gameOrder.filter(MV.isMp).sort((a, b) => MV.mpRank(a) - MV.mpRank(b));
+MV.soloList = () => MV.gameOrder.filter(id => !MV.isMp(id));
+MV.isNew = id => (MV.NEW_GAMES || []).includes(id) && !((MV.ls && MV.ls.get('moonvault.seen')) || []).includes(id);
+MV.markSeen = id => { if (!MV.isNew(id)) return; const a = MV.ls.get('moonvault.seen') || []; a.push(id); MV.ls.put('moonvault.seen', a); };
 MV.sleep = ms => new Promise(r => setTimeout(r, ms));
 MV.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 

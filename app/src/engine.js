@@ -1,10 +1,10 @@
 (function () {
   const M = globalThis.MVMath;
-  const E = { API: 2 };
+  const E = { API: 3 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'wheel', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet'];
-  E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four', 'comet'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw'];
+  E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw'];
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
 
   E.TIERS = [
@@ -139,7 +139,6 @@
     { id: 'mp1k', ic: 'star', r: 2000000, go: s => [s.mpTot, 1000] },
     { id: 'upgrade', ic: 'gift', r: 20000, go: s => [Object.values(s.up).reduce((a, b) => a + b, 0) > 0 ? 1 : 0, 1] },
     { id: 'board', ic: 'trophy', r: 20000, go: s => [s.c.board || 0, 1] },
-    { id: 'wheelTop', ic: 'wheel', r: 60000, go: s => [s.c.wheelTop || 0, 1] },
     { id: 'hilo10', ic: 'cards', r: 50000, go: s => [s.c.hiloRun || 0, 10] },
     { id: 'keno7', ic: 'keno', r: 60000, go: s => [s.c.kenoHits || 0, 7] },
     { id: 'towerTop', ic: 'tower', r: 80000, go: s => [s.c.towerTop || 0, 1] },
@@ -156,6 +155,10 @@
     { id: 'upg10', ic: 'upgrader', r: 40000, go: s => [s.c.upg10 || 0, 1] },
     { id: 'orbitMoon', ic: 'orbit', r: 60000, go: s => [s.c.orbitMoon || 0, 1] },
     { id: 'mdLong', ic: 'bomb', r: 40000, go: s => [s.c.mdLong || 0, 1] },
+    { id: 'trFlawless', ic: 'bolt', r: 50000, go: s => [s.c.trFlawless || 0, 1] },
+    { id: 'bxBig', ic: 'boxes', r: 50000, go: s => [s.c.bxBig || 0, 1] },
+    { id: 'memSharp', ic: 'memory', r: 50000, go: s => [s.c.memSharp || 0, 1] },
+    { id: 'qdFast', ic: 'draw', r: 50000, go: s => [s.c.qdFast || 0, 1] },
     { id: 'cometAce', ic: 'comet', r: 50000, go: s => [s.c.cometAce || 0, 1] },
     { id: 'fourDiag', ic: 'four', r: 40000, go: s => [s.c.fourDiag || 0, 1] },
     { id: 'sev66', ic: 'dice', r: 60000, go: s => [s.c.sev66 || 0, 1] },
@@ -253,12 +256,6 @@
       const tok = E.place(x, 'plinko', amt), path = M.plinkoPath(rows, x.rnd), idx = path.reduce((a, c) => a + c, 0), m = M.PLINKO[rows][risk][idx];
       const row = E.settle(x, tok, Math.floor(tok.amt * m), m, rows === 16 && (idx === 0 || idx === 16) ? { plinkoEdge: 1 } : null);
       return { out: { path, idx, rows, risk }, row };
-    },
-    wheel(x, amt, p) {
-      const segs = [10, 20, 30, 40, 50].includes(+p.segs) ? +p.segs : 30, risk = [0, 1, 2].includes(+p.risk) ? +p.risk : 1, T = M.WHEEL[segs][risk];
-      const tok = E.place(x, 'wheel', amt), idx = Math.floor(x.rnd() * T.length), m = T[idx];
-      const row = E.settle(x, tok, Math.floor(tok.amt * m), m, risk === 2 && m > 0 ? { wheelTop: 1 } : null);
-      return { out: { idx, segs, risk }, row };
     },
     keno(x, amt, p) {
       const picks = [...new Set((Array.isArray(p.picks) ? p.picks : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 40))].slice(0, 10);

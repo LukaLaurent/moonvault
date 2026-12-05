@@ -81,15 +81,6 @@
     return { total: t, soft: aces > 0, bj: cards.length === 2 && t === 21 };
   };
 
-  M.WHEEL = (() => {
-    const pat = { 0: [1.5, 1.2, 1.2, 1.2, 0, 1.2, 1.2, 1.2, 1.2, 0], 1: [0, 1.9, 0, 1.5, 0, 2, 0, 1.5, 0, 3] }, T = {};
-    [10, 20, 30, 40, 50].forEach(n => {
-      T[n] = [0, 1].map(r => Array.from({ length: n }, (_, i) => pat[r][i % 10]));
-      const h = Array(n).fill(0); h[0] = Math.round(n * 0.99 * 100) / 100; T[n].push(h);
-    });
-    return T;
-  })();
-
   M.KENO = {"1":[0,3.96],"2":[0,1.7,5.8],"3":[0,0,5.9,15],"4":[0,0,2.6,9.1,32],"5":[0,0,0,8,32,125],"6":[0,0,0,4,15,57,220],"7":[0,0,0,0,15,44,125,365],"8":[0,0,0,0,7.9,23,69,200,595],"9":[0,0,0,0,0,30,66,145,320,700],"10":[0,0,0,0,0,16,37,82,185,415,940]};
   M.kenoDraw = rnd => { const a = [...Array(40).keys()].map(i => i + 1); for (let i = 39; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 10); };
 
@@ -111,37 +102,269 @@
   M.caseOdds = (c, i) => M.CASES[c].w[i] / 100;
 
   M.prng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-  M.SNK = { w: 21, h: 15, ticks: 480, ms: 125 };
-  M.SNK_D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  M.snakeFood = st => {
-    const S = M.SNK;
-    for (let k = 0; k < 2000; k++) { const x = Math.floor(st.r() * S.w), y = Math.floor(st.r() * S.h); if (!st.body.some(b => b[0] === x && b[1] === y)) { st.food = [x, y]; return; } }
-    st.food = null;
+  M.AR = { w: 28, h: 18, n: 600, ms: 100, D: [[0, -1], [1, 0], [0, 1], [-1, 0]], rings: [420, 480, 540], len0: 4 };
+  M.arLen = p => p.b.length + p.grow;
+  M.arFree = (s, x, y) => {
+    const A = M.AR, k = s.ring;
+    if (x < k || y < k || x >= A.w - k || y >= A.h - k) return false;
+    for (const p of s.sn) for (const c of p.b) if (c[0] === x && c[1] === y) return false;
+    return !s.food.some(f => f.x === x && f.y === y);
   };
-  M.snakeNew = seed => { const y = M.SNK.h >> 1, st = { r: M.prng(seed), body: [[5, y], [4, y], [3, y]], dir: 1, tick: 0, score: 0, dead: false, food: null }; M.snakeFood(st); return st; };
-  M.snakeStep = (st, dir) => {
-    const S = M.SNK;
-    if (st.dead || st.tick >= S.ticks) return 'end';
-    if (dir != null && dir >= 0 && dir <= 3 && dir !== (st.dir + 2) % 4) st.dir = dir;
-    const h = st.body[0], d = M.SNK_D[st.dir], n = [h[0] + d[0], h[1] + d[1]];
-    st.tick++;
-    const eat = st.food && n[0] === st.food[0] && n[1] === st.food[1], body = eat ? st.body : st.body.slice(0, -1);
-    if (n[0] < 0 || n[1] < 0 || n[0] >= S.w || n[1] >= S.h || body.some(b => b[0] === n[0] && b[1] === n[1])) { st.dead = true; return 'dead'; }
-    st.body = [n, ...body];
-    if (eat) { st.score++; M.snakeFood(st); return 'eat'; }
-    return st.tick >= S.ticks ? 'end' : 'move';
-  };
-  M.snakeRun = (seed, inputs) => {
-    const st = M.snakeNew(seed), L = Array.isArray(inputs) ? inputs.slice(0, 2000) : [];
-    let i = 0, last = -1;
-    while (!st.dead && st.tick < M.SNK.ticks) {
-      let d = null;
-      while (i < L.length && Array.isArray(L[i]) && +L[i][0] <= st.tick) { if (+L[i][0] === st.tick && +L[i][0] > last) d = Math.floor(+L[i][1]); i++; }
-      if (d != null) last = st.tick;
-      M.snakeStep(st, d);
+  M.arSpawn = (s, k) => {
+    const A = M.AR;
+    for (let i = 0; i < 300; i++) {
+      const x = Math.floor(s.r() * A.w), y = Math.floor(s.r() * A.h);
+      if (!M.arFree(s, x, y)) continue;
+      if (s.sn.some(p => Math.abs(p.b[0][0] - x) + Math.abs(p.b[0][1] - y) < 2)) continue;
+      s.food.push({ x, y, k }); return true;
     }
-    return st.score;
+    return false;
   };
+  M.arNew = seed => {
+    const A = M.AR, s = { r: M.prng(seed), br: [M.prng((seed ^ 0x5bd1e995) >>> 0), M.prng((seed + 0x9e3779b9) >>> 0)], f: 0, ring: 0, food: [], sn: [], end: null, ev: [], star: 40, bolt: 110 };
+    const mk = (x, y, dir) => { const b = []; for (let i = 0; i < A.len0; i++) b.push([x - A.D[dir][0] * i, y - A.D[dir][1] * i]); return { b, dir, grow: 0, boost: 0, bolt: 0, fuel: 0, dead: false }; };
+    s.sn = [mk(5, 4, 1), mk(A.w - 6, A.h - 5, 3)];
+    for (let i = 0; i < 7; i++) M.arSpawn(s, 1);
+    return s;
+  };
+  M.arFast = (s, p) => s.f % 2 === 0 && (p.bolt > 0 || (p.boost && M.arLen(p) > M.AR.len0));
+  M.arStep = (s, codes) => {
+    const A = M.AR;
+    if (s.end) return;
+    s.ev = [];
+    s.sn.forEach((p, i) => {
+      const c = codes[i] | 0, tn = c & 7;
+      if (tn >= 1 && tn <= 4 && tn - 1 !== (p.dir + 2) % 4) p.dir = tn - 1;
+      p.boost = c & 8 ? 1 : 0;
+    });
+    const fast = s.sn.map(p => M.arFast(s, p));
+    for (let k = 0; k < 2 && !s.end; k++) {
+      const mv = s.sn.map((p, i) => k === 0 || fast[i]);
+      if (!mv[0] && !mv[1]) break;
+      const old = s.sn.map(p => p.b[0]);
+      const nh = s.sn.map((p, i) => mv[i] ? [p.b[0][0] + A.D[p.dir][0], p.b[0][1] + A.D[p.dir][1]] : null);
+      s.sn.forEach((p, i) => { if (!mv[i]) return; if (p.grow > 0) p.grow--; else p.b.pop(); });
+      const dead = [false, false], head = [false, false];
+      for (let i = 0; i < 2; i++) {
+        const h = nh[i]; if (!h) continue;
+        if (h[0] < s.ring || h[1] < s.ring || h[0] >= A.w - s.ring || h[1] >= A.h - s.ring) { dead[i] = 'wall'; continue; }
+        for (let j = 0; j < 2 && !dead[i]; j++) if (s.sn[j].b.some(c => c[0] === h[0] && c[1] === h[1])) dead[i] = j === i ? 'self' : 'body';
+      }
+      if (nh[0] && nh[1] && ((nh[0][0] === nh[1][0] && nh[0][1] === nh[1][1]) || (nh[0][0] === old[1][0] && nh[0][1] === old[1][1] && nh[1][0] === old[0][0] && nh[1][1] === old[0][1]))) { dead[0] = dead[1] = 'head'; head[0] = head[1] = true; }
+      if (nh[0] && !nh[1] && nh[0][0] === old[1][0] && nh[0][1] === old[1][1]) dead[0] = 'body';
+      if (nh[1] && !nh[0] && nh[1][0] === old[0][0] && nh[1][1] === old[0][1]) dead[1] = 'body';
+      s.sn.forEach((p, i) => { if (nh[i]) p.b.unshift(nh[i]); });
+      for (let i = 0; i < 2; i++) {
+        if (!nh[i] || dead[i]) continue;
+        const h = nh[i], fi = s.food.findIndex(f => f.x === h[0] && f.y === h[1]);
+        if (fi < 0) continue;
+        const fd = s.food.splice(fi, 1)[0], p = s.sn[i];
+        if (fd.k === 1) p.grow += 1; else if (fd.k === 2) p.grow += 3; else p.bolt = 30;
+        s.ev.push({ t: 'eat', i, k: fd.k, x: h[0], y: h[1] });
+      }
+      if (dead[0] || dead[1]) {
+        dead.forEach((v, i) => { if (v) { s.sn[i].dead = true; s.ev.push({ t: 'die', i, why: v }); } });
+        const la = M.arLen(s.sn[0]), lb = M.arLen(s.sn[1]);
+        const win = dead[0] && dead[1] ? (la > lb ? 0 : lb > la ? 1 : -1) : dead[0] ? 1 : 0;
+        s.end = { win, why: head[0] ? 'head' : dead[0] && dead[1] ? 'both' : 'crash', who: dead[0] && dead[1] ? -1 : dead[0] ? 0 : 1 };
+      }
+    }
+    if (s.end) return;
+    s.sn.forEach((p, i) => {
+      if (p.bolt > 0) p.bolt--;
+      else if (p.boost && M.arLen(p) > A.len0) {
+        p.fuel++;
+        if (p.fuel >= 6) { p.fuel = 0; if (p.grow > 0) p.grow--; else { const tl = p.b.pop(); if (tl && M.arFree(s, tl[0], tl[1]) && s.food.length < 14) s.food.push({ x: tl[0], y: tl[1], k: 1 }); } }
+      }
+    });
+    s.f++;
+    const ri = A.rings.indexOf(s.f);
+    if (ri >= 0) {
+      s.ring = ri + 1; s.ev.push({ t: 'ring', n: s.ring });
+      const k = s.ring, inR = c => c[0] < k || c[1] < k || c[0] >= A.w - k || c[1] >= A.h - k;
+      s.food = s.food.filter(f => !inR([f.x, f.y]));
+      const dead = s.sn.map(p => p.b.some(inR));
+      if (dead[0] || dead[1]) {
+        dead.forEach((v, i) => { if (v) { s.sn[i].dead = true; s.ev.push({ t: 'die', i, why: 'ring' }); } });
+        const la = M.arLen(s.sn[0]), lb = M.arLen(s.sn[1]);
+        s.end = { win: dead[0] && dead[1] ? (la > lb ? 0 : lb > la ? 1 : -1) : dead[0] ? 1 : 0, why: 'ring', who: dead[0] && dead[1] ? -1 : dead[0] ? 0 : 1 };
+        return;
+      }
+    }
+    if (s.food.filter(f => f.k === 1).length < 6) M.arSpawn(s, 1);
+    if (s.f >= s.star && !s.food.some(f => f.k === 2)) { M.arSpawn(s, 2); s.star = s.f + 80; }
+    if (s.f >= s.bolt && !s.food.some(f => f.k === 3)) { M.arSpawn(s, 3); s.bolt = s.f + 150; }
+    if (s.f >= A.n) {
+      const la = M.arLen(s.sn[0]), lb = M.arLen(s.sn[1]);
+      s.end = { win: la > lb ? 0 : lb > la ? 1 : -1, why: 'time', who: -1 };
+    }
+  };
+  M.arBot = (s, i) => {
+    const A = M.AR, W = A.w, H = A.h, p = s.sn[i], o = s.sn[1 - i], r = s.br[i], k = s.ring;
+    const G = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < k || y < k || x >= W - k || y >= H - k) G[y * W + x] = 1;
+    s.sn.forEach(q => q.b.forEach((c, j) => { if (j < q.b.length - 1 || q.grow > 0) G[c[1] * W + c[0]] = 1; }));
+    const soon = A.rings.find(f => f > s.f && f - s.f <= 25);
+    const edge = soon ? k + 1 : k;
+    const area = (sx, sy, cap) => {
+      const seen = new Uint8Array(W * H), q = [sy * W + sx]; seen[q[0]] = 1; let n = 0;
+      while (q.length && n < cap) { const c = q.shift(); n++; const x = c % W, y = (c - x) / W; for (const d of A.D) { const nx = x + d[0], ny = y + d[1]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (G[j] || seen[j]) continue; seen[j] = 1; q.push(j); } }
+      return n;
+    };
+    const hx = p.b[0][0], hy = p.b[0][1], len = M.arLen(p), ol = M.arLen(o);
+    let tg = null, tb = 1e9;
+    for (const f of s.food) { const dd = Math.abs(f.x - hx) + Math.abs(f.y - hy) - (f.k === 2 ? 5 : f.k === 3 ? 3 : 0); if (dd < tb) { tb = dd; tg = [f.x, f.y]; } }
+    if (len > ol + 2 && !o.dead && r() < 0.6) { const od = A.D[o.dir]; tg = [Math.max(k, Math.min(W - 1 - k, o.b[0][0] + od[0] * 3)), Math.max(k, Math.min(H - 1 - k, o.b[0][1] + od[1] * 3))]; }
+    const opts = [p.dir, (p.dir + 1) % 4, (p.dir + 3) % 4];
+    const wantB = len > 7 && tb > 7 && tb < 30 && r() < 0.35, fastN = s.f % 2 === 0 && (p.bolt > 0 || (wantB && len > A.len0));
+    const blk = (x, y) => x < 0 || y < 0 || x >= W || y >= H || G[y * W + x];
+    const ohs = o.dead ? [] : A.D.map(d => [o.b[0][0] + d[0], o.b[0][1] + d[1]]);
+    let best = p.dir, bs = -1e12;
+    for (const d of opts) {
+      const nx = hx + A.D[d][0], ny = hy + A.D[d][1];
+      let sc;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || G[ny * W + nx]) sc = -1e9;
+      else {
+        G[ny * W + nx] = 1;
+        const ar = area(nx, ny, len * 3 + 20);
+        G[ny * W + nx] = 0;
+        sc = (ar < len + 2 ? -5000 + ar * 10 : 0) + Math.min(ar, len * 2 + 10) * 3;
+        if (tg) sc -= (Math.abs(tg[0] - nx) + Math.abs(tg[1] - ny)) * 4;
+        if (nx < edge || ny < edge || nx >= W - edge || ny >= H - edge) sc -= 400;
+        const ox = o.b[0][0] + A.D[o.dir][0], oy = o.b[0][1] + A.D[o.dir][1];
+        if (!o.dead && Math.abs(ox - nx) + Math.abs(oy - ny) <= 1 && ol >= len) sc -= 900;
+        if (ohs.some(c => c[0] === nx && c[1] === ny)) sc -= ol >= len - 1 ? 3000 : 300;
+        if (fastN && blk(nx + A.D[d][0], ny + A.D[d][1])) sc -= 4000;
+        sc += r() * 7 + (d === p.dir ? 2 : 0);
+      }
+      if (sc > bs) { bs = sc; best = d; }
+    }
+    if (bs > -1e9 && r() < 0.025) { const safe = opts.filter(d => { const nx = hx + A.D[d][0], ny = hy + A.D[d][1]; return nx >= 0 && ny >= 0 && nx < W && ny < H && !G[ny * W + nx]; }); if (safe.length) best = safe[Math.floor(r() * safe.length)]; }
+    const boost = wantB && !blk(hx + A.D[best][0] * 2, hy + A.D[best][1] * 2) && !blk(hx + A.D[best][0], hy + A.D[best][1]);
+    return (best === p.dir ? 0 : best + 1) | (boost ? 8 : 0);
+  };
+  M.arEnc = (codes, n) => { const out = []; let b = 0; for (let f = 0; f < n; f++) { const c = codes[f] | 0; if (c !== b) out.push([f, c]); b = c & 8; } return out; };
+  M.arDec = (L, n) => {
+    const out = new Array(n).fill(0), m = new Map();
+    if (Array.isArray(L)) for (const e of L.slice(0, 1500)) if (Array.isArray(e) && Number.isInteger(e[0]) && e[0] >= 0 && e[0] < n && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 16) m.set(e[0], e[1]);
+    let b = 0; for (let f = 0; f < n; f++) { const c = m.has(f) ? m.get(f) : b; out[f] = c; b = c & 8; }
+    return out;
+  };
+  M.arRun = (seed, ea, eb) => {
+    const A = M.AR, s = M.arNew(seed), ca = ea ? M.arDec(ea, A.n + 1) : null, cb = eb ? M.arDec(eb, A.n + 1) : null;
+    while (!s.end) { const f = s.f; M.arStep(s, [ca ? ca[f] : M.arBot(s, 0), cb ? cb[f] : M.arBot(s, 1)]); }
+    return { win: s.end.win, why: s.end.why, who: s.end.who, la: M.arLen(s.sn[0]), lb: M.arLen(s.sn[1]), f: s.f };
+  };
+
+  M.TR = { w: 34, h: 22, n: 900, ms: 100, fuel: 30, pause: 12, win: 2, maxR: 5 };
+  M.trRound = s => {
+    const T = M.TR, D = M.AR.D;
+    s.g = new Uint8Array(T.w * T.h); s.pause = 0;
+    s.p = [{ x: 5, y: (T.h >> 1) - 2, dir: 1, fuel: T.fuel, boost: 0, dead: false }, { x: T.w - 6, y: (T.h >> 1) + 1, dir: 3, fuel: T.fuel, boost: 0, dead: false }];
+    s.p.forEach((q, i) => { s.g[q.y * T.w + q.x] = i + 1; q.tr = [[q.x, q.y]]; });
+  };
+  M.trNew = seed => { const s = { br: [M.prng((seed ^ 0x2545f491) >>> 0), M.prng((seed + 0x27d4eb2f) >>> 0)], f: 0, sc: [0, 0], rd: 1, end: null, ev: [], hist: [] }; M.trRound(s); return s; };
+  M.trStep = (s, codes) => {
+    const T = M.TR, D = M.AR.D;
+    if (s.end) return;
+    s.ev = []; s.f++;
+    if (s.pause > 0) { s.pause--; if (s.pause === 0) { M.trRound(s); s.rd++; s.ev.push({ t: 'round', n: s.rd }); } return s.f >= T.n ? M.trFin(s) : undefined; }
+    s.p.forEach((q, i) => { const c = codes[i] | 0, tn = c & 7; if (tn >= 1 && tn <= 4 && tn - 1 !== (q.dir + 2) % 4) q.dir = tn - 1; q.boost = c & 8 && q.fuel > 0 ? 1 : 0; });
+    const fast = s.p.map(q => q.boost && s.f % 2 === 0);
+    for (let k = 0; k < 2; k++) {
+      const mv = s.p.map((q, i) => k === 0 || fast[i]);
+      if (!mv[0] && !mv[1]) break;
+      const nh = s.p.map((q, i) => mv[i] ? [q.x + D[q.dir][0], q.y + D[q.dir][1]] : null);
+      const dead = [false, false];
+      nh.forEach((h, i) => { if (h && (h[0] < 0 || h[1] < 0 || h[0] >= T.w || h[1] >= T.h || s.g[h[1] * T.w + h[0]])) dead[i] = true; });
+      if (nh[0] && nh[1] && nh[0][0] === nh[1][0] && nh[0][1] === nh[1][1]) dead[0] = dead[1] = true;
+      s.p.forEach((q, i) => { if (!nh[i]) return; q.x = nh[i][0]; q.y = nh[i][1]; q.tr.push([q.x, q.y]); if (!dead[i]) s.g[q.y * T.w + q.x] = i + 1; });
+      if (dead[0] || dead[1]) {
+        dead.forEach((v, i) => { if (v) { s.p[i].dead = true; s.ev.push({ t: 'die', i, x: s.p[i].x, y: s.p[i].y }); } });
+        const w = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0;
+        if (w >= 0) s.sc[w]++;
+        s.hist.push(w); s.ev.push({ t: 'point', w });
+        if (s.sc[0] >= T.win || s.sc[1] >= T.win || s.hist.length >= T.maxR) return M.trFin(s);
+        s.pause = T.pause;
+        return;
+      }
+    }
+    s.p.forEach(q => { if (q.boost) q.fuel--; });
+    if (s.f >= T.n) M.trFin(s);
+  };
+  M.trFin = s => { s.end = { win: s.sc[0] > s.sc[1] ? 0 : s.sc[1] > s.sc[0] ? 1 : -1, why: s.f >= M.TR.n ? 'time' : 'score' }; };
+  M.trBot = (s, i) => {
+    const T = M.TR, D = M.AR.D, W = T.w, H = T.h, q = s.p[i], o = s.p[1 - i], r = s.br[i];
+    if (s.pause > 0 || q.dead) return 0;
+    const free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !s.g[y * W + x];
+    const reach = (sx, sy, ox, oy) => {
+      const dm = new Int16Array(W * H).fill(-1), dn = new Int16Array(W * H).fill(-1);
+      const bfs = (x0, y0, d) => { if (!free(x0, y0)) return; const qq = [y0 * W + x0]; d[qq[0]] = 0; for (let h = 0; h < qq.length; h++) { const c = qq[h], x = c % W, y = (c - x) / W; for (const v of D) { const nx = x + v[0], ny = y + v[1]; if (!free(nx, ny)) continue; const j = ny * W + nx; if (d[j] >= 0) continue; d[j] = d[c] + 1; qq.push(j); } } };
+      bfs(sx, sy, dm); bfs(ox, oy, dn);
+      let mine = 0, all = 0; for (let j = 0; j < W * H; j++) { if (dm[j] < 0) continue; all++; if (dn[j] < 0 || dm[j] < dn[j]) mine++; }
+      return mine * 2 + all * 0.15;
+    };
+    const opts = [q.dir, (q.dir + 1) % 4, (q.dir + 3) % 4];
+    let best = q.dir, bs = -1e9;
+    const sep = Math.abs(q.x - o.x) + Math.abs(q.y - o.y) < 18;
+    for (const d of opts) {
+      const nx = q.x + D[d][0], ny = q.y + D[d][1];
+      let sc;
+      if (!free(nx, ny)) sc = -1e8;
+      else {
+        s.g[ny * W + nx] = 9;
+        const ox = o.x + D[o.dir][0], oy = o.y + D[o.dir][1];
+        sc = sep ? reach(nx, ny, ox, oy) : 0;
+        if (!sep) { let k = 0, x = nx, y = ny; while (k < 12 && free(x + D[d][0], y + D[d][1])) { x += D[d][0]; y += D[d][1]; k++; } sc = k * 3; const fl = (() => { const seen = new Uint8Array(W * H), qq = [ny * W + nx]; seen[qq[0]] = 1; for (let h = 0; h < qq.length && qq.length < 200; h++) { const c = qq[h], x2 = c % W, y2 = (c - x2) / W; for (const v of D) { const a = x2 + v[0], b = y2 + v[1]; if (!free(a, b)) continue; const j = b * W + a; if (seen[j]) continue; seen[j] = 1; qq.push(j); } } return qq.length; })(); sc += Math.min(fl, 200); }
+        if (ox === nx && oy === ny) sc -= 500;
+        s.g[ny * W + nx] = 0;
+        sc += r() * 6 + (d === q.dir ? 1.5 : 0);
+      }
+      if (sc > bs) { bs = sc; best = d; }
+    }
+    if (bs > -1e8 && r() < 0.03) { const safe = opts.filter(d => free(q.x + D[d][0], q.y + D[d][1])); if (safe.length) best = safe[Math.floor(r() * safe.length)]; }
+    const bo = q.fuel > 0 && free(q.x + D[best][0] * 2, q.y + D[best][1] * 2) && free(q.x + D[best][0], q.y + D[best][1]) && r() < 0.12;
+    return (best === q.dir ? 0 : best + 1) | (bo ? 8 : 0);
+  };
+  M.trRun = (seed, ea, eb) => {
+    const T = M.TR, s = M.trNew(seed), ca = ea ? M.arDec(ea, T.n + 1) : null, cb = eb ? M.arDec(eb, T.n + 1) : null;
+    while (!s.end) { const f = s.f; M.trStep(s, [ca ? ca[f] : M.trBot(s, 0), cb ? cb[f] : M.trBot(s, 1)]); }
+    return { win: s.end.win, why: s.end.why, sa: s.sc[0], sb: s.sc[1], f: s.f, h: s.hist };
+  };
+
+  M.BX = { n: 4, lines: 40 };
+  M.bxSides = b => { const n = M.BX.n, r = Math.floor(b / n), c = b % n; return [r * n + c, (r + 1) * n + c, 20 + r * (n + 1) + c, 20 + r * (n + 1) + c + 1]; };
+  M.bxOf = l => { const n = M.BX.n, out = []; if (l < 20) { const r = Math.floor(l / n), c = l % n; if (r > 0) out.push((r - 1) * n + c); if (r < n) out.push(r * n + c); } else { const k = l - 20, r = Math.floor(k / (n + 1)), c = k % (n + 1); if (c > 0) out.push(r * n + c - 1); if (c < n) out.push(r * n + c); } return out; };
+  M.bxCount = (L, b) => M.bxSides(b).filter(l => L[l] >= 0).length;
+  M.bxDraw = (L, B, l, who) => { L[l] = who; let got = 0; for (const b of M.bxOf(l)) if (B[b] < 0 && M.bxCount(L, b) === 4) { B[b] = who; got++; } return got; };
+  M.bxBot = (L, B, rnd) => {
+    const free = []; for (let l = 0; l < 40; l++) if (L[l] < 0) free.push(l);
+    if (!free.length) return -1;
+    const take = free.filter(l => M.bxOf(l).some(b => M.bxCount(L, b) === 3));
+    if (take.length && rnd() < 0.93) return take[Math.floor(rnd() * take.length)];
+    const safe = free.filter(l => !M.bxOf(l).some(b => M.bxCount(L, b) === 2));
+    if (safe.length) return safe[Math.floor(rnd() * safe.length)];
+    let best = [], bc = 99;
+    for (const l of free) {
+      const T = L.slice(), Bc = B.slice(); T[l] = 9; let g = 0, go = true;
+      while (go) { go = false; for (let k = 0; k < 40; k++) if (T[k] < 0 && M.bxOf(k).some(b => Bc[b] < 0 && M.bxCount(T, b) === 3)) { g += M.bxDraw(T, Bc, k, 9); go = true; break; } }
+      if (g < bc) { bc = g; best = [l]; } else if (g === bc) best.push(l);
+    }
+    return best[Math.floor(rnd() * best.length)];
+  };
+  M.MEM = { n: 16, pairs: 8 };
+  M.memDeal = rnd => { const a = []; for (let i = 0; i < 8; i++) a.push(i, i); for (let i = 15; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  M.memBot = (k, up, seen, rnd) => {
+    const hid = []; for (let i = 0; i < 16; i++) if (k[i] < 0 && !up.includes(i)) hid.push(i);
+    if (!hid.length) return -1;
+    const known = {}; for (const i of hid) if (seen[i] != null) (known[seen[i]] = known[seen[i]] || []).push(i);
+    if (up.length === 1) { const f = seen[up[0]]; const m = hid.find(i => i !== up[0] && seen[i] === f); if (m != null && rnd() < 0.72) return m; const un = hid.filter(i => seen[i] == null); return (un.length ? un : hid)[Math.floor(rnd() * (un.length ? un : hid).length)]; }
+    const pair = Object.values(known).find(v => v.length >= 2);
+    if (pair && rnd() < 0.72) return pair[0];
+    const un = hid.filter(i => seen[i] == null);
+    return (un.length ? un : hid)[Math.floor(rnd() * (un.length ? un : hid).length)];
+  };
+  M.qdBot = rnd => rnd() < 0.04 ? -1 : Math.round(205 + rnd() * 120 + rnd() * 110);
 
   M.ORB_MULT = [2, 3, 6, 36];
   M.ORB_COL = i => i === 0 ? 3 : [0, 1, 0, 1, 0, 2][(i - 1) % 6];

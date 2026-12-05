@@ -20,11 +20,14 @@ MV.Duel = (() => {
     if (d.game === 'minesduel' && d.win === i && (d.pub.o || []).length >= 13) f.mdLong = 1;
     if (d.game === 'four' && d.win === i && d.pub.ln && [6, 8].includes(d.pub.ln[1] - d.pub.ln[0])) f.fourDiag = 1;
     if (d.game === 'comet' && d.win === i && d.pub.g && d.pub.g[1 - i].filter(v => v === 0).length <= 3) f.cometAce = 1;
+    if (d.game === 'trails' && d.pub.why !== 'left' && d.win === i && +(i ? d.pub.as : d.pub.bs) === 0) f.trFlawless = 1;
+    if (d.game === 'boxes' && d.win === i && (d.pub.b || []).filter(v => v === i).length >= 11) f.bxBig = 1;
+    if (d.game === 'memory' && d.win === i && ((d.pub.s || [])[i] || 0) >= 6) f.memSharp = 1;
+    if (d.game === 'draw' && d.win === i && (d.pub.r || []).some(x => x[2] === i && x[i] >= 100 && x[i] < 250)) f.qdFast = 1;
     if (d.game === 'duel21' && d.win === i && ((d.pub.h || [])[i] || []).length >= 5) f.d21Five = 1;
     return f;
   };
   D.tot = h => { let s = 0, a = 0; (h || []).forEach(c => { const r = c % 13 + 1; if (r === 1) { s += 11; a++; } else s += Math.min(10, r); }); while (s > 21 && a) { s -= 10; a--; } return s; };
-  D.snakeBot = r => 6 + Math.floor((r() + r() + r()) / 3 * 22);
   const botAmt = () => Math.round(Math.pow(10, 1 + MV.rnd() * 3)) * 10;
   const botName = not => { const L = MV.BOTS.filter(n => !(not || []).includes(n)); return MV.pick(L.length ? L : MV.BOTS); };
 
@@ -60,7 +63,78 @@ MV.Duel = (() => {
         for (let i = 0; i < d.p.n; i++) { const x = M.caseRoll(d.p.c, r), y = M.caseRoll(d.p.c, r); ia.push(x); ib.push(y); sa += C.m[x]; sb += C.m[y]; }
         sa = Math.round(sa * 100) / 100; sb = Math.round(sb * 100) / 100;
         finish(d, sa > sb ? 0 : sa < sb ? 1 : -1, { ia, ib, va: Math.floor(sa * pr), vb: Math.floor(sb * pr) });
-      } else if (d.game === 'snake') { const a = +d.pub.as || 0, b = +d.pub.bs || 0; finish(d, a > b ? 0 : a < b ? 1 : -1); }
+      }
+    };
+    const arStart = d => {
+      const seed = Math.floor(MV.rnd() * 2147483647), t0 = now() + 3500, S = d.game === 'trails' ? MM.TR : MM.AR;
+      d.sec = { seed }; d.st = 'live';
+      d.pub = { seed, t0, d: 0, bot: d.b && d.b.bot ? 1 : d.a.bot ? 0 : -1 };
+      d.until = t0 + S.n * S.ms + 25000;
+      emit(d);
+    };
+    const bxWait = bot => bot ? 600 + MV.rnd() * 900 : 10000;
+    const bxStep = (d, side, v) => {
+      if (d.st !== 'live' || d.game !== 'boxes') return;
+      const L = d.pub.l, B = d.pub.b;
+      if (v == null || !(v >= 0 && v < 40) || L[v] >= 0) v = M.bxBot(L, B, MV.rnd);
+      if (v < 0) return;
+      const got = M.bxDraw(L, B, v, side);
+      d.pub.last = v; d.pub.n = (d.pub.n || 0) + 1;
+      if (!B.includes(-1)) { const a = B.filter(x => x === 0).length; finish(d, a > 8 ? 0 : a < 8 ? 1 : -1); return; }
+      d.pub.tn = got ? side : 1 - side; d.until = now() + bxWait(bjBot(d, d.pub.tn)); emit(d);
+    };
+    const bxStart = d => {
+      d.sec = {}; d.st = 'live'; d.pub = { l: Array(40).fill(-1), b: Array(16).fill(-1), tn: MV.rnd() < 0.5 ? 0 : 1, n: 0 };
+      d.until = now() + bxWait(bjBot(d, d.pub.tn));
+      if (d.a.bot && d.b && d.b.bot) { while (d.st === 'live') bxStep(d, d.pub.tn, null); return; }
+      emit(d);
+    };
+    const memWait = bot => bot ? 700 + MV.rnd() * 900 : 8000;
+    const memEnd = d => { const s2 = d.pub.s; finish(d, s2[0] > s2[1] ? 0 : s2[1] > s2[0] ? 1 : -1, { lay: d.sec.lay }); };
+    const memStep = (d, side, v) => {
+      if (d.st !== 'live' || d.game !== 'memory' || d.pub.ph !== 'pick') return;
+      const P = d.pub, lay = d.sec.lay;
+      if (v == null || !(v >= 0 && v < 16) || P.k[v] >= 0 || P.up.includes(v)) v = M.memBot(P.k, P.up, bjBot(d, side) ? d.sec.seen : {}, MV.rnd);
+      if (v < 0) return;
+      P.up.push(v); P.f[v] = lay[v]; d.sec.seen[v] = lay[v]; P.n++;
+      if (P.up.length === 2) {
+        const [a, b] = P.up;
+        if (lay[a] === lay[b]) { P.k[a] = P.k[b] = side; P.s[side]++; P.up = []; P.hit = [a, b]; if (!P.k.includes(-1)) { memEnd(d); return; } d.until = now() + memWait(bjBot(d, side)) + 500; }
+        else { P.ph = 'show'; d.until = now() + 1400; }
+      } else { delete P.hit; d.until = now() + memWait(bjBot(d, side)); }
+      emit(d);
+    };
+    const memHide = d => { const P = d.pub; P.up.forEach(i => { P.f[i] = -1; }); P.up = []; P.ph = 'pick'; delete P.hit; P.tn = 1 - P.tn; d.until = now() + memWait(bjBot(d, P.tn)); emit(d); };
+    const memStart = d => {
+      d.sec = { lay: M.memDeal(MV.rnd), seen: {} }; d.st = 'live';
+      d.pub = { k: Array(16).fill(-1), f: Array(16).fill(-1), up: [], s: [0, 0], tn: MV.rnd() < 0.5 ? 0 : 1, ph: 'pick', n: 0 };
+      d.until = now() + memWait(bjBot(d, d.pub.tn));
+      if (d.a.bot && d.b && d.b.bot) { let g = 0; while (d.st === 'live' && g++ < 500) { if (d.pub.ph === 'show') memHide(d); else memStep(d, d.pub.tn, null); } return; }
+      emit(d);
+    };
+    const qdRound = d => { d.pub.ph = 'wait'; d.pub.go = null; d.sec = { go: now() + 1700 + MV.rnd() * 2300, t: [null, null] }; d.until = d.sec.go; emit(d); };
+    const qdResolve = (d, fs) => {
+      const t2 = d.sec.t.map(x => x == null ? -2 : x), ok = t2.map(x => x >= 100);
+      let w = -1;
+      if (fs != null) w = 1 - fs;
+      else if (ok[0] && ok[1]) w = t2[0] < t2[1] ? 0 : t2[1] < t2[0] ? 1 : -1;
+      else if (ok[0]) w = 0; else if (ok[1]) w = 1;
+      d.pub.r.push([t2[0], t2[1], w]); if (w === 0) d.pub.sa++; if (w === 1) d.pub.sb++;
+      d.pub.ph = 'show'; d.until = now() + 2000; emit(d);
+    };
+    const qdNext = d => { const P = d.pub; if (P.sa >= 3 || P.sb >= 3 || P.r.length >= 9) finish(d, P.sa > P.sb ? 0 : P.sb > P.sa ? 1 : -1); else qdRound(d); };
+    const qdGo = d => {
+      d.pub.ph = 'go'; d.pub.go = d.sec.go; d.until = now() + 2500;
+      [0, 1].forEach(i => { if (bjBot(d, i)) d.sec.t[i] = M.qdBot(MV.rnd); });
+      const fs = d.sec.t.findIndex(x => x === -1);
+      if (fs >= 0) { qdResolve(d, fs); return; }
+      if (d.sec.t.every(x => x != null)) { qdResolve(d); return; }
+      emit(d);
+    };
+    const qdStart = d => {
+      d.st = 'live'; d.pub = { r: [], sa: 0, sb: 0, ph: 'wait', go: null };
+      if (d.a.bot && d.b && d.b.bot) { while (d.pub.sa < 3 && d.pub.sb < 3 && d.pub.r.length < 9) { d.sec = { t: [M.qdBot(MV.rnd), M.qdBot(MV.rnd)] }; const fs = d.sec.t.findIndex(x => x === -1); qdResolve(d, fs >= 0 ? fs : null); } qdNext(d); return; }
+      qdRound(d);
     };
     const rpsRound = d => {
       const pa = d.sec.pa != null ? d.sec.pa : Math.floor(MV.rnd() * 3), pb = d.sec.pb != null ? d.sec.pb : Math.floor(MV.rnd() * 3), res = (pa - pb + 3) % 3;
@@ -160,7 +234,17 @@ MV.Duel = (() => {
       else if (d.game === 'duel21') bjStart(d);
       else if (d.game === 'four') fwStart(d);
       else if (d.game === 'comet') cmStart(d);
-      else if (d.game === 'snake') { d.pub.bs = D.snakeBot(MV.rnd); resolve(d); }
+      else if (d.game === 'boxes') bxStart(d);
+      else if (d.game === 'memory') memStart(d);
+      else if (d.game === 'draw') qdStart(d);
+      else if (d.game === 'snake') {
+        if (d.a.bot) { const z = M.arRun(Math.floor(MV.rnd() * 2147483647), null, null); finish(d, z.win, { as: z.la, bs: z.lb, why: z.why, bb: 1 }); }
+        else arStart(d);
+      }
+      else if (d.game === 'trails') {
+        if (d.a.bot) { const z = M.trRun(Math.floor(MV.rnd() * 2147483647), null, null); finish(d, z.win, { as: z.sa, bs: z.sb, why: z.why, bb: 1 }); }
+        else arStart(d);
+      }
       else resolve(d);
     };
     const newBot = g => {
@@ -169,21 +253,18 @@ MV.Duel = (() => {
       if (g === 'battle') { const n = 1 + Math.floor(MV.rnd() * 3); d.p = { c: MV.pick(M.CASE_IDS), n }; d.amt = pr * n; }
       if (g === 'rps') d.pub = { r: [], sa: 0, sb: 0, ph: 'wait' };
       if (g === 'minesduel') d.pub = { o: [], n: 3 };
-      if (g === 'snake') d.pub = { as: D.snakeBot(MV.rnd) };
       L.duels.push(d); emit(d);
     };
     const tick = () => {
       const n = now();
       MV.E.DUELS.forEach(g => {
-        const c = L.duels.filter(d => d.game === g && d.st === 'open' && d.a.bot).length, want = g === 'rps' || g === 'snake' || g === 'minesduel' || g === 'duel21' || g === 'four' || g === 'comet' ? 2 : 3;
+        const c = L.duels.filter(d => d.game === g && d.st === 'open' && d.a.bot).length, want = ['coinflip', 'diceduel', 'battle'].includes(g) ? 3 : 2;
         if (c < want && (c === 0 || MV.rnd() < 0.04)) newBot(g);
       });
       L.duels.forEach(d => {
         if (d.until == null || d.until > n) return;
         if (d.st === 'open') botJoin(d);
-        else if (d.st === 'live') { if (d.game === 'minesduel') mdStep(d, d.pub.tn, null); else if (d.game === 'duel21') bjStep(d, d.pub.tn, null); else if (d.game === 'four') fwStep(d, d.pub.tn, null); else if (d.game === 'comet') cmStep(d, d.pub.tn, null); else if (d.pub.ph === 'pick') rpsRound(d); else rpsNext(d); }
-        else if (d.st === 'play_a') { d.pub.as = 0; d.st = 'open'; d.until = n + 2500 + MV.rnd() * 2500; emit(d); }
-        else if (d.st === 'play_b') { d.pub.bs = 0; resolve(d); }
+        else if (d.st === 'live') { if (d.game === 'snake' || d.game === 'trails') finish(d, d.pub.bot >= 0 ? d.pub.bot : -1, { why: d.pub.bot >= 0 ? 'left' : 'void', as: d.game === 'snake' ? MM.AR.len0 : 0, bs: d.game === 'snake' ? MM.AR.len0 : 0 }); else if (d.game === 'boxes') bxStep(d, d.pub.tn, null); else if (d.game === 'memory') { if (d.pub.ph === 'show') memHide(d); else memStep(d, d.pub.tn, null); } else if (d.game === 'draw') { if (d.pub.ph === 'wait') qdGo(d); else if (d.pub.ph === 'go') qdResolve(d); else qdNext(d); } else if (d.game === 'minesduel') mdStep(d, d.pub.tn, null); else if (d.game === 'duel21') bjStep(d, d.pub.tn, null); else if (d.game === 'four') fwStep(d, d.pub.tn, null); else if (d.game === 'comet') cmStep(d, d.pub.tn, null); else if (d.pub.ph === 'pick') rpsRound(d); else rpsNext(d); }
       });
       const done = L.duels.filter(d => d.st === 'done' || d.st === 'cancel');
       if (done.length > 40) L.duels = L.duels.filter(d => !done.slice(0, done.length - 40).includes(d));
@@ -204,10 +285,8 @@ MV.Duel = (() => {
         if (g === 'battle') d.p = { c: p.c, n: p.n };
         if (g === 'rps') d.pub = { r: [], sa: 0, sb: 0, ph: 'wait' };
         if (g === 'minesduel') d.pub = { o: [], n: 3 };
-        let seed = null;
-        if (g === 'snake') { seed = Math.floor(MV.rnd() * 2147483647); d.sec.seed = seed; d.st = 'play_a'; d.until = now() + 150000; }
         L.duels.push(d); keep(); emit(d);
-        return { ok: true, d: pub(d), seed };
+        return { ok: true, d: pub(d) };
       },
       join: async id => {
         const d = L.duels.find(x => x.id === id);
@@ -215,20 +294,22 @@ MV.Duel = (() => {
         if (d.a.me) return { error: 'self' };
         const tok = MV.place(d.game, d.amt); if (!tok) return { error: 'quiet' };
         d.tok = tok; d.b = { n: '', me: true };
-        let seed = null;
         if (d.game === 'rps') { d.st = 'live'; d.pub.ph = 'pick'; d.until = now() + 10000; emit(d); }
         else if (d.game === 'minesduel') mdStart(d);
         else if (d.game === 'duel21') bjStart(d);
         else if (d.game === 'four') fwStart(d);
         else if (d.game === 'comet') cmStart(d);
-        else if (d.game === 'snake') { seed = Math.floor(MV.rnd() * 2147483647); d.sec.seed = seed; d.st = 'play_b'; d.until = now() + 150000; emit(d); }
+        else if (d.game === 'snake' || d.game === 'trails') arStart(d);
+        else if (d.game === 'boxes') bxStart(d);
+        else if (d.game === 'memory') memStart(d);
+        else if (d.game === 'draw') qdStart(d);
         else resolve(d);
         keep();
-        return { ok: true, d: pub(d), seed };
+        return { ok: true, d: pub(d) };
       },
       cancel: async id => {
         const d = L.duels.find(x => x.id === id);
-        if (!d || !d.a.me || d.st !== 'open' || d.game === 'snake') return { error: 'gone' };
+        if (!d || !d.a.me || d.st !== 'open') return { error: 'gone' };
         d.st = 'cancel'; d.until = null;
         if (d.tok) { MV.settle(d.tok, d.tok.amt, 1); delete d.tok; keep(); }
         emit(d); return { ok: true };
@@ -242,6 +323,23 @@ MV.Duel = (() => {
           if (d.pub.tn !== sd) return { error: 'wait' };
           if (!(v >= 0 && v < 25) || d.pub.g[1 - sd][v] >= 0) return { error: 'twice' };
           cmStep(d, sd, v);
+          return { ok: true, d: pub(d) };
+        }
+        if (d && ['boxes', 'memory', 'draw'].includes(d.game)) {
+          if (d.st !== 'live') return { error: 'wait' };
+          const sd = d.a.me ? 0 : d.b && d.b.me ? 1 : -1;
+          if (sd < 0) return { error: 'seat' };
+          if (d.game === 'draw') {
+            if (d.pub.ph === 'wait') { d.sec.t[sd] = -1; qdResolve(d, sd); return { ok: true, d: pub(d) }; }
+            if (d.pub.ph !== 'go' || d.sec.t[sd] != null) return { error: 'twice' };
+            const ms = Math.round(+v);
+            d.sec.t[sd] = !(ms >= 100) ? -1 : ms > 2500 ? -2 : ms;
+            if (d.sec.t[sd] === -1) qdResolve(d, sd); else if (d.sec.t.every(x => x != null)) qdResolve(d);
+            return { ok: true, d: pub(d) };
+          }
+          if (d.pub.tn !== sd) return { error: 'wait' };
+          if (d.game === 'boxes') { if (!(v >= 0 && v < 40) || d.pub.l[v] >= 0) return { error: 'twice' }; bxStep(d, sd, v); }
+          else { if (d.pub.ph !== 'pick' || !(v >= 0 && v < 16) || d.pub.k[v] >= 0 || d.pub.up.includes(v)) return { error: 'twice' }; memStep(d, sd, v); }
           return { ok: true, d: pub(d) };
         }
         if (d && d.game === 'four') {
@@ -280,10 +378,11 @@ MV.Duel = (() => {
       },
       score: async (id, inputs) => {
         const d = L.duels.find(x => x.id === id);
-        if (!d || !['play_a', 'play_b'].includes(d.st)) return { error: 'gone' };
-        const sc = M.snakeRun(d.sec.seed, inputs);
-        if (d.st === 'play_a') { d.pub.as = sc; d.st = 'open'; d.until = now() + 2000 + MV.rnd() * 3000; emit(d); }
-        else { d.pub.bs = sc; resolve(d); }
+        if (!d || !['snake', 'trails'].includes(d.game) || d.st !== 'live') return { error: 'gone' };
+        const sd = d.a.me ? 0 : d.b && d.b.me ? 1 : -1;
+        if (sd < 0) return { error: 'seat' };
+        const run = d.game === 'trails' ? M.trRun : M.arRun, z = run(d.sec.seed, sd === 0 ? inputs : null, sd === 1 ? inputs : null);
+        finish(d, z.win, { as: d.game === 'trails' ? z.sa : z.la, bs: d.game === 'trails' ? z.sb : z.lb, why: z.why, [sd ? 'ib' : 'ia']: inputs });
         return { ok: true, d: pub(d) };
       },
       on: f => { L.subs.add(f); return () => L.subs.delete(f); },
@@ -313,7 +412,7 @@ MV.Duel = (() => {
       join: id => B.rpc('mv_duel_join', { p_id: id }),
       cancel: id => B.rpc('mv_duel_cancel', { p_id: id }),
       pick: (id, v) => N.rpc('mv_duel_pick', { p_id: id, p_v: v }),
-      score: async (id, inputs) => { const j = await N.fn({ action: 'snake', id, inputs }); return j && j.r ? j.r : j || { error: 'offline' }; },
+      score: async (id, inputs) => { const j = await N.fn({ action: 'arena', id, inputs }); return j && j.r ? j.r : j || { error: 'offline' }; },
       on: f => { ensure(); subs.add(f); return () => { subs.delete(f); if (!subs.size && off) { off(); off = null; } }; }
     };
   })();
@@ -324,7 +423,7 @@ MV.Duel = (() => {
   D.side = d => D.isMe(d.a) ? 'a' : d.b && D.isMe(d.b) ? 'b' : null;
   D.nm = s => !s ? '' : s.bot ? MV.botName(s.n) : D.isMe(s) ? t('you') : s.n;
   D.av = (s, cls = '') => {
-    if (!s) return `<span class="dl-av empty ${cls}">?</span>`;
+    if (!s) return `<span class="dl-av vac ${cls}">?</span>`;
     if (s.bot) return `<span class="dl-av bot ${cls}">${MV.icon('bot')}</span>`;
     if (D.isMe(s) && MV.mode === 'multi') return MV.Gate.avatar('dl-av ' + cls);
     if (D.isMe(s)) return `<span class="dl-av me ${cls}">${MV.icon('user')}</span>`;

@@ -69,27 +69,35 @@
 
   P.board = box => {
     const multi = MV.mode === 'multi', N = MV.Net;
-    let data = null, err = false;
+    let data = null, err = false, by = MV.ls.get('moonvault.lbBy') === 'bal' ? 'bal' : 'mp';
+    const val = v => by === 'bal' ? `${MV.coinSvg()}${MV.fmtShort(v)}` : `${mpIcon()}${fmtMp(v)}`;
     const head = () => {
       if (!multi) return `<div class="card lb-join"><div class="lb-j-i">${MV.icon('globe')}</div><div class="lb-j-t"><b>${t('lb3.solo')}</b><span class="mut">${t('lb3.soloD')}</span></div><button class="gbtn sm" data-act="gsign">${MV.Gate.glogo}<span>${t('gate.onS')}</span></button></div>`;
       if (!N.name) return `<div class="card lb-join"><div class="lb-j-i">${MV.icon('podium')}</div><div class="lb-j-t"><b>${t('lb2.join')}</b><span class="mut">${t('lb2.joinD')}</span></div><button class="btn pri" data-ga="name">${t('lb2.joinB')}</button></div>`;
       const m = data && data.me;
-      return `<div class="card lb-me">${MV.Gate.avatar('big')}<div class="lb-me-t"><b>${UI.esc(N.name)}</b><span class="mut">${t('lb2.yourRank')}</span></div><div class="lb-me-r num">#${m && m.rank ? m.rank : '-'}</div><div class="lb-me-p num">${mpIcon()}${fmtMp(m ? m.points : MV.save.mpTot)}</div><button class="ibtn" data-ga="name" aria-label="${t('lb2.rename')}">${MV.icon('edit')}</button></div>`;
+      return `<div class="card lb-me">${MV.Gate.avatar('big')}<div class="lb-me-t"><b>${UI.esc(N.name)}</b><span class="mut">${t('lb2.yourRank')}</span></div><div class="lb-me-r num">#${m && m.rank ? m.rank : '-'}</div><div class="lb-me-p num">${val(m ? m.points : by === 'bal' ? MV.save.bal : MV.save.mpTot)}</div><button class="ibtn" data-ga="name" aria-label="${t('lb2.rename')}">${MV.icon('edit')}</button></div>`;
     };
-    const podium = L => { const o = [L[1], L[0], L[2]]; return `<div class="podium">${o.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><span class="av" style="background:${UI.avCol(r.name)}">${UI.esc(r.name[0].toUpperCase())}</span><b>${UI.esc(r.name)}</b><span class="num">${mpIcon()}${fmtMp(r.points)}</span><div class="pd-b">${[2, 1, 3][i]}</div></div>` : '<div class="pd empty"></div>').join('')}</div>`; };
+    const podium = L => { const o = [L[1], L[0], L[2]]; return `<div class="podium">${o.map((r, i) => r ? `<div class="pd pd${[2, 1, 3][i]}"><span class="av" style="background:${UI.avCol(r.name)}">${UI.esc(r.name[0].toUpperCase())}</span><b>${UI.esc(r.name)}</b><span class="num">${val(r.points)}</span><div class="pd-b">${[2, 1, 3][i]}</div></div>` : '<div class="pd vac"></div>').join('')}</div>`; };
     const draw = () => {
       const L = data && data.rows || [];
       box.innerHTML = `
-        <div class="lb-head"><div><h1 class="h1">${t('lb2.title')}</h1><p class="sub">${t('lb3.sub')}</p></div><button class="btn lbRef">${MV.icon('refresh')}${t('lb2.refresh')}</button></div>
+        <div class="lb-head"><div><h1 class="h1">${t('lb2.title')}</h1><p class="sub">${t(by === 'bal' ? 'lb4.subBal' : 'lb3.sub')}</p></div><button class="btn lbRef">${MV.icon('refresh')}${t('lb2.refresh')}</button></div>
+        <div class="seg lb-by">${['mp', 'bal'].map(k => `<button data-by="${k}" class="${k === by ? 'on' : ''}">${k === 'bal' ? MV.coinSvg() : mpIcon()}${t('lb4.' + k)}</button>`).join('')}</div>
         ${head()}
-        ${data === null && !err ? `<div class="empty"><div class="spin"></div>${t('lb2.loading')}</div>` : err && !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.offline')}</div>` : !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.none')}</div>` : podium(L) + `<div class="lb-list">${L.slice(3).map(r => `<div class="lb-row ${multi && r.name === N.name ? 'me' : ''}"><span class="lb-r num">#${r.rank}</span><span class="av" style="background:${UI.avCol(r.name)}">${UI.esc(r.name[0].toUpperCase())}</span><b>${UI.esc(r.name)}</b><span class="lb-v">${UI.medal(r.vip)}</span><span class="num lb-p">${mpIcon()}${fmtMp(r.points)}</span></div>`).join('')}</div>`}`;
+        ${data === null && !err ? `<div class="empty"><div class="spin"></div>${t('lb2.loading')}</div>` : err && !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.offline')}</div>` : !L.length ? `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('lb2.none')}</div>` : podium(L) + `<div class="lb-list">${L.slice(3).map(r => `<div class="lb-row ${multi && r.name === N.name ? 'me' : ''}"><span class="lb-r num">#${r.rank}</span><span class="av" style="background:${UI.avCol(r.name)}">${UI.esc(r.name[0].toUpperCase())}</span><b>${UI.esc(r.name)}</b><span class="lb-v">${UI.medal(r.vip)}</span><span class="num lb-p">${val(r.points)}</span></div>`).join('')}</div>`}`;
     };
+    let seq = 0;
     const load = async () => {
-      const j = await (multi ? N.rpc : N.pub)('mv_top', { p_limit: 50 });
-      if (!box.isConnected) return;
+      const my = ++seq;
+      const j = await (multi ? N.rpc : N.pub)('mv_top', { p_limit: 50, p_by: by });
+      if (!box.isConnected || my !== seq) return;
       err = !j || !!j.error; if (!err) data = j; draw();
     };
-    box.addEventListener('click', e => { if (e.target.closest('.lbRef')) { data = null; err = false; draw(); load(); } });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-by]');
+      if (b && b.dataset.by !== by) { MV.audio.play('click'); by = b.dataset.by; MV.ls.put('moonvault.lbBy', by); data = null; err = false; draw(); load(); return; }
+      if (e.target.closest('.lbRef')) { data = null; err = false; draw(); load(); }
+    });
     draw(); load();
   };
 
@@ -126,7 +134,7 @@
     let cur = MV.games[arg] ? arg : MV.gameOrder[0];
     const draw = () => {
       box.innerHTML = `<h1 class="h1">${t('nav.guide')}</h1><p class="sub">${t('gd.sub')}</p>
-        <div class="gd-tabs">${MV.gameOrder.map(id => { const g = MV.games[id]; return `<button class="gd-tab ${id === cur ? 'on' : ''}" data-gid="${id}"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + id)}</button>`; }).join('')}</div>
+        <div class="gd-tabs">${[...MV.soloList(), ...MV.mpList()].map(id => { const g = MV.games[id]; return `<button class="gd-tab ${id === cur ? 'on' : ''}" data-gid="${id}"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + id)}</button>`; }).join('')}</div>
         ${UI.guideHtml(cur)}
         <button class="btn pri big gd-play" data-go="g/${cur}">${MV.icon('rocket')}${t('gd.play', { n: t('g.' + cur) })}</button>`;
     };

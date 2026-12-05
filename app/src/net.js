@@ -109,6 +109,7 @@ MV.Net = (() => {
       if (!Object.keys(RT.topics).length) RT.idle = setTimeout(() => { if (!Object.keys(RT.topics).length && RT.ws) RT.ws.close(); }, 20000);
     };
   };
+  N.cast = (tp, ev, payload) => { if (RT.topics[tp]) send({ topic: 'realtime:' + tp, event: 'broadcast', payload: { type: 'broadcast', event: ev, payload }, ref: String(++RT.ref) }); };
   N.live = () => RT.open;
   return N;
 })();

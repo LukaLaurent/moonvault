@@ -40,12 +40,20 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return json({ error: 'body' }, 400); }
   if (b.api !== E.API) return json({ error: 'version' }, 409);
   const action = String(b.action || '');
-  if (action === 'snake') {
+  if (action === 'arena') {
     try {
-      const sd = await rpc('mv_duel_seed', { p_uid: uid, p_id: Math.floor(+b.id) || 0 });
-      if (!sd || sd.error) return json({ r: { error: (sd && sd.error) || 'gone' } }, 400);
-      const score = (globalThis as any).MVMath.snakeRun(+sd.seed, Array.isArray(b.inputs) ? b.inputs : []);
-      const r = await rpc('mv_duel_score', { p_uid: uid, p_id: Math.floor(+b.id), p_score: score });
+      const id = Math.floor(+b.id) || 0, inp = Array.isArray(b.inputs) ? b.inputs.slice(0, 3000).filter((e: any) => Array.isArray(e) && e.length === 2).map((e: any) => [Math.floor(+e[0]) || 0, Math.floor(+e[1]) || 0]) : [];
+      const j = await rpc('mv_ar_put', { p_uid: uid, p_id: id, p_in: inp });
+      if (!j || j.error) return json({ r: { error: (j && j.error) || 'gone' } }, 400);
+      if (j.done) return json({ r: { ok: true, d: j.d } });
+      const bot = +j.bot;
+      if (bot < 0 && (!j.ia || !j.ib)) return json({ r: { ok: true, wait: true, d: j.d } });
+      const MM = (globalThis as any).MVMath, tr = j.game === 'trails';
+      const z = (tr ? MM.trRun : MM.arRun)(+j.seed, bot === 0 ? null : j.ia, bot === 1 ? null : j.ib);
+      const pub: any = { as: tr ? z.sa : z.la, bs: tr ? z.sb : z.lb, why: z.why, bot };
+      if (j.ia) pub.ia = j.ia;
+      if (j.ib) pub.ib = j.ib;
+      const r = await rpc('mv_ar_end', { p_id: id, p_win: z.win, p_pub: pub });
       return json({ r }, r && r.error ? 400 : 200);
     } catch (e) { return json({ error: 'server', detail: String((e as Error).message).slice(0, 200) }, 500); }
   }

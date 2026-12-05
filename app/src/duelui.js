@@ -154,13 +154,13 @@
       if (d.st === 'open' && side === 'a') view = waiting(sh, d);
       else if ((d.st === 'play_a' && side === 'a') || (d.st === 'play_b' && side === 'b')) view = play(sh, d);
       else if (d.st === 'play_b' && side === 'a') view = waiting(sh, d, true);
-      else if (d.st === 'live') view = G.live(sh, d, { side, pick: v => pick(d.id, v), now });
+      else if (d.st === 'live') view = G.live(sh, d, { side, pick: v => pick(d.id, v), now, score: async e => { const j = await api.score(d.id, e); if (alive && j && j.ok && j.d) take(j.d); return j; } });
       else sh.innerHTML = '';
     };
     const refreshSides = d => { const vs = $('.dl-vs', arena); if (!vs) return; const n = UI.h(`<div>${sideHtml(d.a, d, 'a')}${sideHtml(d.b, d, 'b')}</div>`); const old = $$('.dl-side', vs); if (old.length === 2) { old[0].replaceWith(n.children[0]); old[1].replaceWith(n.children[0]); } };
 
     const waiting = (sh, d, playing) => {
-      sh.innerHTML = `<div class="dl-wait"><div class="dl-orb"><i></i><i></i><i></i>${MV.icon(playing ? 'snake' : 'swords')}</div><b>${playing ? t('dl.oppPlays') : t('dl.wait')}</b><span class="mut dl-wt"></span>${G.waitInfo ? `<div class="dl-wi">${G.waitInfo(d)}</div>` : ''}${!playing && d.game !== 'snake' ? `<button class="btn" data-dl="cancel">${MV.icon('close')}${t('dl.cancel')}</button>` : ''}</div>`;
+      sh.innerHTML = `<div class="dl-wait"><div class="dl-orb"><i></i><i></i><i></i>${MV.icon(playing ? 'snake' : 'swords')}</div><b>${playing ? t('dl.oppPlays') : t('dl.wait')}</b><span class="mut dl-wt"></span>${G.waitInfo ? `<div class="dl-wi">${G.waitInfo(d)}</div>` : ''}${!playing ? `<button class="btn" data-dl="cancel">${MV.icon('close')}${t('dl.cancel')}</button>` : ''}</div>`;
       const wt = $('.dl-wt', sh);
       const tick = () => {
         if (playing) { wt.textContent = ''; return; }
