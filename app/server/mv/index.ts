@@ -1,4 +1,5 @@
 import './math.js';
+import './atlas.js';
 import './engine.js';
 
 const E = (globalThis as any).MVE;

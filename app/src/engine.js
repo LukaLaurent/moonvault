@@ -1,6 +1,6 @@
 (function () {
-  const M = globalThis.MVMath;
-  const E = { API: 3 };
+  const M = globalThis.MVMath, AT = globalThis.MVAtlas;
+  const E = { API: 4 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
   E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw'];
@@ -24,7 +24,7 @@
     v: 1, created: now, bal: 100000,
     st: { bets: 0, wins: 0, wager: 0, profit: 0, bestMult: 0, bigWin: 0, streak: 0, bestStreak: 0, low: false, peak: 100000, wDay: 0, claimed: 0 },
     g: {}, hist: [], curve: [100000], vip: 0, rb: 0, rbTot: 0, refill: 0, ach: {}, c: {}, n: 0, mp: 0, mpTot: 0,
-    up: { gift: 0, rb: 0, refill: 0, ex: 0 }, gift: { day: '', streak: 0 }, live: {}
+    up: { gift: 0, rb: 0, refill: 0, ex: 0 }, gift: { day: '', streak: 0 }, live: {}, col: {}, sh: 0, capN: {}
   });
   E.norm = (s, now) => {
     const f = E.fresh(now || Date.now());
@@ -166,8 +166,39 @@
     { id: 'd21Five', ic: 'cards', r: 50000, go: s => [s.c.d21Five || 0, 1] },
     { id: 'comeback', ic: 'heart', r: 50000, go: s => [s.c.comeback || 0, 1] },
     { id: 'rich', ic: 'vault', r: 500000, go: s => [s.st.peak, 100000000] },
-    { id: 'night', ic: 'moon', r: 20000, go: s => [s.c.night || 0, 1] }
+    { id: 'night', ic: 'moon', r: 20000, go: s => [s.c.night || 0, 1] },
+    { id: 'atlas1', ic: 'atlas', r: 10000, go: s => [E.colN(s), 1] },
+    { id: 'atlas50', ic: 'atlas', r: 100000, go: s => [E.colN(s), 50] },
+    { id: 'atlas150', ic: 'atlas', r: 500000, go: s => [E.colN(s), 150] },
+    { id: 'atlasSet', ic: 'atlas', r: 250000, go: s => [E.setsDone(s), 1] },
+    { id: 'atlasMyth', ic: 'atlas', r: 1000000, go: s => [AT.POOL.m.filter(id => s.col[id]).length ? 1 : 0, 1] },
+    { id: 'atlasAll', ic: 'atlas', r: 10000000, go: s => [E.colN(s), AT.ITEMS.length] }
   ];
+  E.colN = s => AT.ITEMS.reduce((a, i) => a + (s.col[i.id] ? 1 : 0), 0);
+  E.setsDone = s => AT.SETS.filter(set => AT.ITEMS.every(i => i.set !== set || s.col[i.id])).length;
+  E.cap = (x, k, n) => {
+    const C = AT.CAPS.find(c => c.id === k), s = x.s; n = [1, 5, 10].includes(+n) ? +n : 1;
+    if (!C) throw err('cap');
+    if (C.price * n > s.bal) throw err('funds');
+    s.bal -= C.price * n; s.capN[k] = (s.capN[k] || 0) + n;
+    const got = [];
+    for (let i = 0; i < n; i++) {
+      const id = AT.roll(k, x.rnd), it = AT.BY[id], dup = !!s.col[id];
+      s.col[id] = (s.col[id] || 0) + 1;
+      const sh = dup ? AT.DUP[it.r] : 0; s.sh += sh;
+      got.push({ id, dup, sh });
+    }
+    E.checkAch(x);
+    return { got };
+  };
+  E.craft = (x, id) => {
+    const it = AT.BY[id], s = x.s;
+    if (!it) throw err('pick');
+    if (s.col[id]) throw err('owned');
+    const c = AT.CRAFT[it.r]; if (s.sh < c) throw err('shards');
+    s.sh -= c; s.col[id] = 1; E.checkAch(x);
+    return { id };
+  };
   E.achProg = (s, a) => { const [c, m] = a.go(s); return { c: Math.min(c, m), m, done: c >= m }; };
   E.checkAch = x => {
     if (x.achBusy) return; x.achBusy = true;
@@ -393,6 +424,8 @@
       case 'claim': return { v: b.k === 'rb' ? E.claimRb(x) : b.k === 'daily' ? E.claimDaily(x) : b.k === 'refill' ? E.refill(x) : 0 };
       case 'buy': return { n: E.buy(x, b.n) };
       case 'up': return { ok: E.up(x, b.id) };
+      case 'cap': return E.cap(x, String(b.k || ''), b.n);
+      case 'craft': return E.craft(x, String(b.id || ''));
     }
     throw err('action');
   };

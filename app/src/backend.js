@@ -92,6 +92,8 @@ MV.B = (() => {
   B.claim = async k => { const j = await run('claim', { k }); if (j.error) { B.fail(j.error); return 0; } instant(j); return j.r.v; };
   B.buy = async n => { const j = await run('buy', { n }); if (j.error) { B.fail(j.error); return 0; } instant(j); MV.emit('mp'); return j.r.n; };
   B.up = async id => { const j = await run('up', { id }); if (j.error) { B.fail(j.error); return false; } instant(j); MV.emit('mp'); return true; };
+  B.cap = async (k, n) => { const j = await run('cap', { k, n }); if (j.error) { B.fail(j.error); return null; } instant(j); MV.emit('atlas'); return j.r.got; };
+  B.craft = async id => { const j = await run('craft', { id }); if (j.error) { B.fail(j.error); return false; } instant(j); MV.emit('atlas'); return true; };
   B.sync = async () => {
     if (!multi()) return null;
     const j = await run('sync');

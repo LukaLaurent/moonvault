@@ -546,9 +546,9 @@
   .bs-bet { gap: 2px; }
 }
 
-.lb-by { max-width: 360px; margin: 14px 0 18px; }
+.lb-by { max-width: 480px; margin: 14px 0 18px; }
 .lb-by button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.lb-by .coin, .lb-by .mpi { width: 18px; height: 18px; flex: none; }
+.lb-by .coin, .lb-by .mpi, .lb-by .ic { width: 18px; height: 18px; flex: none; }
 .pd > .num .coin, .lb-p .coin, .lb-me-p .coin { width: 18px; height: 18px; flex: none; }
 .lb-me-p .coin { width: 22px; height: 22px; }
 

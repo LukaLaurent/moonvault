@@ -1,4 +1,6 @@
 MV.ICONS = {
+  atlas: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)"/><circle cx="19" cy="5" r=".9" fill="currentColor"/>',
+  capsule: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M6 12h12"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/>',
   swords: '<path d="M14.5 4.5H19.5V9.5L9 20l-2.5.5.5-2.5z"/><path d="M9.5 4.5H4.5V9.5L15 20l2.5.5-.5-2.5z"/><path d="M5 15l4 4M19 15l-4 4"/>',
   box: '<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/><path d="M8 5l8 4"/>',
   hand: '<path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10M11 9.5V4a1.5 1.5 0 0 1 3 0v6M14 9.5V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M8 11.5V9.5a1.5 1.5 0 0 0-3 0V14c0 4 2.7 7 7 7 3.5 0 5-2.5 5-6v-3"/>',
