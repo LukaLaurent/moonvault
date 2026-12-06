@@ -8,15 +8,16 @@
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
 
   E.TIERS = [
-    { id: 'stardust', need: 0, rb: 0.0010, bonus: 0, daily: 25000, col: '#9aa3d6' },
-    { id: 'bronze', need: 100000, rb: 0.0015, bonus: 2500, daily: 50000, col: '#d08b5b' },
-    { id: 'silver', need: 500000, rb: 0.0025, bonus: 10000, daily: 100000, col: '#c9d3e6' },
-    { id: 'gold', need: 2500000, rb: 0.0035, bonus: 40000, daily: 250000, col: '#ffcb52' },
-    { id: 'platinum', need: 10000000, rb: 0.0050, bonus: 150000, daily: 750000, col: '#7fe7e0' },
-    { id: 'diamond', need: 50000000, rb: 0.0065, bonus: 600000, daily: 2500000, col: '#7cc4ff' },
-    { id: 'obsidian', need: 200000000, rb: 0.0080, bonus: 2000000, daily: 7500000, col: '#b48cff' },
-    { id: 'celestial', need: 1000000000, rb: 0.0100, bonus: 8000000, daily: 25000000, col: '#ff8fd8' }
+    { id: 'stardust', need: 0, rb: 0.05, bonus: 0, daily: 25000, col: '#9aa3d6' },
+    { id: 'bronze', need: 100000, rb: 0.075, bonus: 2500, daily: 50000, col: '#d08b5b' },
+    { id: 'silver', need: 500000, rb: 0.10, bonus: 10000, daily: 100000, col: '#c9d3e6' },
+    { id: 'gold', need: 2500000, rb: 0.125, bonus: 40000, daily: 250000, col: '#ffcb52' },
+    { id: 'platinum', need: 10000000, rb: 0.15, bonus: 150000, daily: 750000, col: '#7fe7e0' },
+    { id: 'diamond', need: 50000000, rb: 0.18, bonus: 600000, daily: 2500000, col: '#7cc4ff' },
+    { id: 'obsidian', need: 200000000, rb: 0.21, bonus: 2000000, daily: 7500000, col: '#b48cff' },
+    { id: 'celestial', need: 1000000000, rb: 0.25, bonus: 8000000, daily: 25000000, col: '#ff8fd8' }
   ];
+  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, cases: 0.05, battle: 0.05, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
 
   E.fresh = now => ({
@@ -52,7 +53,7 @@
   E.wager = (x, game, amt) => {
     const s = x.s, before = E.tierOf(s.st.wager);
     s.st.wager += amt; s.st.wDay += amt;
-    s.rb += amt * E.TIERS[before].rb * (1 + 0.1 * s.up.rb);
+    s.rb += amt * (E.EDGE[game] || 0.02) * E.TIERS[before].rb * (1 + 0.1 * s.up.rb);
     const g = s.g[game] = s.g[game] || { bets: 0, wager: 0, profit: 0, best: 0, bigWin: 0 };
     g.wager += amt;
     const after = E.tierOf(s.st.wager);

@@ -64,7 +64,7 @@ MV.Pages = {};
 
   P.vip = box => {
     const s = MV.save, v = UI.vipProg(), R = MV.rewards;
-    const tiers = MV.TIERS.map((T, i) => `<div class="tier ${i === s.vip ? 'cur' : i < s.vip ? 'past' : 'lock'}" style="--tc:${T.col}">${UI.medal(i)}<b>${t('tier.' + T.id)}</b><span class="num">${MV.fmtShort(T.need)}</span><ul><li>${t('vip.rbRate')} <b>${(T.rb * 100).toFixed(2)}%</b></li><li>${t('vip.lvlBonus')} <b class="num">${T.bonus ? MV.fmtShort(T.bonus) : '-'}</b></li><li>${t('vip.dailyBase')} <b class="num">${MV.fmtShort(T.daily)}</b></li></ul>${i === s.vip ? `<em>${t('vip.you')}</em>` : ''}</div>`).join('');
+    const tiers = MV.TIERS.map((T, i) => `<div class="tier ${i === s.vip ? 'cur' : i < s.vip ? 'past' : 'lock'}" style="--tc:${T.col}">${UI.medal(i)}<b>${t('tier.' + T.id)}</b><span class="num">${MV.fmtShort(T.need)}</span><ul><li>${t('vip.rbRate')} <b>${+(T.rb * 100).toFixed(1)}%</b></li><li>${t('vip.lvlBonus')} <b class="num">${T.bonus ? MV.fmtShort(T.bonus) : '-'}</b></li><li>${t('vip.dailyBase')} <b class="num">${MV.fmtShort(T.daily)}</b></li></ul>${i === s.vip ? `<em>${t('vip.you')}</em>` : ''}</div>`).join('');
     box.innerHTML = `
       <h1 class="h1">${t('vip.title')}</h1><p class="sub">${t('vip.sub')}</p>
       <div class="vip-top card" style="--tc:${v.cur.col}">
@@ -75,7 +75,7 @@ MV.Pages = {};
         </div>
       </div>
       <div class="rw-grid">
-        <div class="card rwc"><div class="rwc-i" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff)">${MV.icon('refresh')}</div><b>${t('rw.rb')}</b><span class="mut">${t('rw.rbD', { p: (R.rate() * 100).toFixed(3) })}</span><div class="rwc-v num" id="vRb">${MV.fmt(R.rb())}</div><button class="btn pri" data-c="rb">${t('rw.claim')}</button></div>
+        <div class="card rwc"><div class="rwc-i" style="background:linear-gradient(135deg,#8c6bff,#3ad8ff)">${MV.icon('refresh')}</div><b>${t('rw.rb')}</b><span class="mut">${t('rw.rbD', { p: +(R.rate() * 100).toFixed(1) })}</span><div class="rwc-v num" id="vRb">${MV.fmt(R.rb())}</div><button class="btn pri" data-c="rb">${t('rw.claim')}</button></div>
         <div class="card rwc"><div class="rwc-i" style="background:linear-gradient(135deg,#ffe08a,#f5b02e);color:#3a2300">${MV.icon('gift')}</div><b>${t('rw.daily')}</b><span class="mut">${t('vip.dailyD')}</span><div class="streak">${Array.from({ length: 7 }, (_, k) => `<i class="${k < Math.min(7, s.gift.streak) ? 'on' : ''}">${k + 1}</i>`).join('')}</div><div class="rwc-v num" id="vDa">${MV.fmt(R.dailyAmt())}</div><button class="btn gold" data-c="daily"></button></div>
         <div class="card rwc"><div class="rwc-i" style="background:linear-gradient(135deg,#ff6fcf,#8c6bff)">${MV.icon('medal')}</div><b>${t('vip.lvlBonus')}</b><span class="mut">${t('vip.lvlD')}</span><div class="rwc-v num">${v.nx ? MV.fmt(v.nx.bonus) : '-'}</div><div class="mini-bar" style="margin-top:auto"><i style="width:${v.pct * 100}%"></i></div></div>
       </div>

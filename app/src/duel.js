@@ -125,7 +125,7 @@ MV.Duel = (() => {
     const qdNext = d => { const P = d.pub; if (P.sa >= 3 || P.sb >= 3 || P.r.length >= 9) finish(d, P.sa > P.sb ? 0 : P.sb > P.sa ? 1 : -1); else qdRound(d); };
     const qdGo = d => {
       d.pub.ph = 'go'; d.pub.go = d.sec.go; d.until = now() + 2500;
-      [0, 1].forEach(i => { if (bjBot(d, i)) d.sec.t[i] = M.qdBot(MV.rnd); });
+      [0, 1].forEach(i => { if (bjBot(d, i)) d.sec.t[i] = M.qdBot(MV.rnd, +localStorage.getItem('moonvault.qdrt') || null); });
       const fs = d.sec.t.findIndex(x => x === -1);
       if (fs >= 0) { qdResolve(d, fs); return; }
       if (d.sec.t.every(x => x != null)) { qdResolve(d); return; }
@@ -334,6 +334,7 @@ MV.Duel = (() => {
             if (d.pub.ph !== 'go' || d.sec.t[sd] != null) return { error: 'twice' };
             const ms = Math.round(+v);
             d.sec.t[sd] = !(ms >= 100) ? -1 : ms > 2500 ? -2 : ms;
+            if (d.sec.t[sd] >= 100) { const o = +localStorage.getItem('moonvault.qdrt') || 280; localStorage.setItem('moonvault.qdrt', String(Math.round(o * 0.75 + d.sec.t[sd] * 0.25))); }
             if (d.sec.t[sd] === -1) qdResolve(d, sd); else if (d.sec.t.every(x => x != null)) qdResolve(d);
             return { ok: true, d: pub(d) };
           }

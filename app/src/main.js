@@ -30,7 +30,7 @@
     const T = MV.TIERS[i];
     setTimeout(() => {
       MV.audio.play('lvl'); UI.fx.rain(140);
-      UI.modal(`<div class="lvlup">${UI.medal(i, 'medal')}<h2 style="color:${T.col}">${t('tier.' + T.id)}</h2><p>${t('vip.up', { p: (T.rb * 100).toFixed(2) })}</p><div class="rw" style="justify-content:center"><b class="num" style="font-size:24px;display:flex;align-items:center;gap:8px">${MV.coinSvg()}+${MV.fmt(T.bonus)}</b></div><button class="btn gold big" data-close>${t('vip.nice')}</button></div>`);
+      UI.modal(`<div class="lvlup">${UI.medal(i, 'medal')}<h2 style="color:${T.col}">${t('tier.' + T.id)}</h2><p>${t('vip.up', { p: +(T.rb * 100).toFixed(1) })}</p><div class="rw" style="justify-content:center"><b class="num" style="font-size:24px;display:flex;align-items:center;gap:8px">${MV.coinSvg()}+${MV.fmt(T.bonus)}</b></div><button class="btn gold big" data-close>${t('vip.nice')}</button></div>`);
       UI.renderTop(); UI.renderSide();
     }, 600);
   });

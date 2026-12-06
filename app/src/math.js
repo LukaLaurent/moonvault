@@ -358,13 +358,13 @@
     const hid = []; for (let i = 0; i < 16; i++) if (k[i] < 0 && !up.includes(i)) hid.push(i);
     if (!hid.length) return -1;
     const known = {}; for (const i of hid) if (seen[i] != null) (known[seen[i]] = known[seen[i]] || []).push(i);
-    if (up.length === 1) { const f = seen[up[0]]; const m = hid.find(i => i !== up[0] && seen[i] === f); if (m != null && rnd() < 0.72) return m; const un = hid.filter(i => seen[i] == null); return (un.length ? un : hid)[Math.floor(rnd() * (un.length ? un : hid).length)]; }
+    if (up.length === 1) { const f = seen[up[0]]; const m = hid.find(i => i !== up[0] && seen[i] === f); if (m != null && rnd() < 0.92) return m; const un = hid.filter(i => seen[i] == null); return (un.length ? un : hid)[Math.floor(rnd() * (un.length ? un : hid).length)]; }
     const pair = Object.values(known).find(v => v.length >= 2);
-    if (pair && rnd() < 0.72) return pair[0];
+    if (pair && rnd() < 0.92) return pair[0];
     const un = hid.filter(i => seen[i] == null);
     return (un.length ? un : hid)[Math.floor(rnd() * (un.length ? un : hid).length)];
   };
-  M.qdBot = rnd => rnd() < 0.04 ? -1 : Math.round(205 + rnd() * 120 + rnd() * 110);
+  M.qdBot = (rnd, rt) => rnd() < 0.01 ? -1 : Math.max(150, Math.round(Math.min(Math.max(rt || 280, 190), 320) - 2 + (rnd() + rnd() + rnd() - 1.5) * 60));
 
   M.ORB_MULT = [2, 3, 6, 36];
   M.ORB_COL = i => i === 0 ? 3 : [0, 1, 0, 1, 0, 2][(i - 1) % 6];
@@ -382,17 +382,35 @@
     }
     return null;
   };
+  M.FW4 = (() => { const W = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { const er = r + 3 * dr, ec = c + 3 * dc; if (er < 0 || er > 5 || ec < 0 || ec > 6) continue; W.push([0, 1, 2, 3].map(k => (r + k * dr) * 7 + c + k * dc)); } return W; })();
+  M.fourEval = (b, me) => {
+    let s = 0;
+    for (let r = 0; r < 6; r++) { const v = b[r * 7 + 3]; if (v === me) s += 3; else if (v >= 0) s -= 3; }
+    for (const w of M.FW4) {
+      let a = 0, o = 0; for (const i of w) { const v = b[i]; if (v === me) a++; else if (v >= 0) o++; }
+      if (o === 0) s += a === 3 ? 5 : a === 2 ? 2 : 0; else if (a === 0) s -= o === 3 ? 6 : o === 2 ? 2 : 0;
+    }
+    return s;
+  };
+  M.fourNeg = (b, side, dep, al, be) => {
+    if (dep === 0) return M.fourEval(b, side);
+    let best = -1e6, seen = false;
+    for (const c of [3, 2, 4, 1, 5, 0, 6]) {
+      const i = M.fourDrop(b, c); if (i < 0) continue; seen = true;
+      b[i] = side; const v = M.fourLine(b, i) ? 10000 + dep : -M.fourNeg(b, 1 - side, dep - 1, -be, -al); b[i] = -1;
+      if (v > best) best = v; if (best > al) al = best; if (al >= be) break;
+    }
+    return seen ? best : 0;
+  };
   M.fourBot = (b, side, rnd) => {
-    const cols = [...Array(M.FW).keys()].filter(c => M.fourDrop(b, c) >= 0);
-    const wins = sd => cols.filter(c => { const i = M.fourDrop(b, c), t = b.slice(); t[i] = sd; return M.fourLine(t, i); });
-    let w = wins(side); if (w.length) return w[0];
-    w = wins(1 - side); if (w.length) return w[0];
-    const safe = cols.filter(c => { const i = M.fourDrop(b, c), t = b.slice(); t[i] = side; const j = i - M.FW; if (j < 0) return true; t[j] = 1 - side; return !M.fourLine(t, j); });
-    const L = safe.length ? safe : cols;
-    if (rnd() < 0.15) return L[Math.floor(rnd() * L.length)];
-    let tot = 0; const wt = L.map(c => { const v = 4 - Math.abs(3 - c); tot += v; return v; });
-    let x = rnd() * tot; for (let k = 0; k < L.length; k++) { x -= wt[k]; if (x < 0) return L[k]; }
-    return L[0];
+    let mx = -2e6, ok = [];
+    for (const c of [3, 2, 4, 1, 5, 0, 6]) {
+      const i = M.fourDrop(b, c); if (i < 0) continue;
+      const t = b.slice(); t[i] = side;
+      const v = M.fourLine(t, i) ? 1e5 : -M.fourNeg(t, 1 - side, 3, -1e6, 1e6);
+      if (v > mx) { mx = v; ok = [c]; } else if (v === mx) ok.push(c);
+    }
+    return ok.length ? ok[Math.floor(rnd() * ok.length)] : -1;
   };
 
   M.CG = 5;
@@ -409,37 +427,20 @@
       if (f.length === 2) return f;
     }
   };
+  M.COMET_PL = (() => { const o = { 3: [], 2: [] }; for (const n of [3, 2]) for (const h of [0, 1]) for (let r = 0; r < (h ? 5 : 6 - n); r++) for (let c = 0; c < (h ? 6 - n : 5); c++) o[n].push([...Array(n).keys()].map(j => h ? r * 5 + c + j : (r + j) * 5 + c)); return o; })();
   M.cometBot = (g, rnd) => {
-    const unk = [], par = [];
-    for (let i = 0; i < 25; i++) if (g[i] < 0) { unk.push(i); if ((Math.floor(i / 5) + i % 5) % 2 === 0) par.push(i); }
+    const unk = []; for (let i = 0; i < 25; i++) if (g[i] < 0) unk.push(i);
     if (!unk.length) return -1;
-    if (rnd() >= 0.12) {
-      const line = [], adj = [];
-      for (let i = 0; i < 25; i++) {
-        if (g[i] !== 1) continue;
-        const r = Math.floor(i / 5), c = i % 5;
-        if (c < 4 && g[i + 1] === 1) {
-          let a = i; while (a % 5 > 0 && g[a - 1] === 1) a--;
-          let b = i; while (b % 5 < 4 && g[b + 1] === 1) b++;
-          if (a % 5 > 0 && g[a - 1] < 0) line.push(a - 1);
-          if (b % 5 < 4 && g[b + 1] < 0) line.push(b + 1);
-        }
-        if (r < 4 && g[i + 5] === 1) {
-          let a = i; while (a >= 5 && g[a - 5] === 1) a -= 5;
-          let b = i; while (b < 20 && g[b + 5] === 1) b += 5;
-          if (a >= 5 && g[a - 5] < 0) line.push(a - 5);
-          if (b < 20 && g[b + 5] < 0) line.push(b + 5);
-        }
-        if (r > 0 && g[i - 5] < 0) adj.push(i - 5);
-        if (r < 4 && g[i + 5] < 0) adj.push(i + 5);
-        if (c > 0 && g[i - 1] < 0) adj.push(i - 1);
-        if (c < 4 && g[i + 1] < 0) adj.push(i + 1);
-      }
-      if (line.length) return line[Math.floor(rnd() * line.length)];
-      if (adj.length) return adj[Math.floor(rnd() * adj.length)];
+    const fit = p => p.every(x => g[x] !== 0), P3 = M.COMET_PL[3].filter(fit), P2 = M.COMET_PL[2].filter(fit), cnt = Array(25).fill(0);
+    for (const a of P3) for (const b of P2) {
+      if (a.some(x => b.includes(x))) continue;
+      const u = a.concat(b); let ok = true;
+      for (let i = 0; i < 25; i++) if (g[i] >= 1 && !u.includes(i)) { ok = false; break; }
+      if (ok) for (const x of u) if (g[x] < 0) cnt[x]++;
     }
-    const L = par.length && rnd() < 0.75 ? par : unk;
-    return L[Math.floor(rnd() * L.length)];
+    let mx = -1, best = [];
+    for (const i of unk) { if (cnt[i] > mx) { mx = cnt[i]; best = [i]; } else if (cnt[i] === mx) best.push(i); }
+    return best[Math.floor(rnd() * best.length)];
   };
   M.cometShot = (g, f, v) => {
     const k = f.findIndex(c => c.includes(v));
