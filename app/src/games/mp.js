@@ -227,7 +227,8 @@
         <button class="rc o" data-b="black" style="grid-column:8/span 2;grid-row:5"><i class="dia black"></i></button>
         <button class="rc o" data-b="odd" style="grid-column:10/span 2;grid-row:5">${t('rou.odd')}</button>
         <button class="rc o" data-b="high" style="grid-column:12/span 2;grid-row:5">19-36</button>
-      </div></div>`;
+        ${MV.roulInside()}
+      </div></div><div class="mut s-note r-hint">${t('rou.inside')}</div>`;
     const ch = MP.chrome(stage, 'roulette');
     panel.innerHTML = `
       ${UI.field(t('rou.chip'), `<div class="chips">${CHIPS.map(c => `<button class="chip-b ${c === st.chip ? 'on' : ''}" data-c="${c}" style="--cc:${chipCol(c)}"><span class="num">${chipLbl(c)}</span></button>`).join('')}</div>`)}
@@ -245,7 +246,7 @@
     const open = () => R.round && !R.round.done && !R.spinning && N.now() < R.round.spin - 300 && N.now() >= R.round.start;
     const paint = () => {
       const pl = placed();
-      $$('.rc', board).forEach(c => {
+      $$('[data-b]', board).forEach(c => {
         const k = c.dataset.b, v = (bets[k] || 0) + (pl[k] || 0); let chp = c.querySelector('.stk');
         if (v) { if (!chp) { chp = UI.h('<span class="stk num"></span>'); c.appendChild(chp); } chp.textContent = MV.fmtShort(v); chp.classList.toggle('pend', !!bets[k]); chp.style.setProperty('--cc', chipCol(CHIPS.slice().reverse().find(x => x <= v) || 10)); }
         else if (chp) chp.remove();
@@ -258,10 +259,10 @@
       board.classList.toggle('closed', !o);
     };
     const cover = key => { const L = []; for (let n = 0; n <= 36; n++) if (MM.roulWin(key, n)) L.push(n); return L; };
-    board.addEventListener('mouseover', e => { const c = e.target.closest('.rc.o'); $$('.rc.hl', board).forEach(x => x.classList.remove('hl')); if (c) cover(c.dataset.b).forEach(n => board.querySelector(`[data-b=n${n}]`).classList.add('hl')); });
+    board.addEventListener('mouseover', e => { const c = e.target.closest('.rc.o, .ri'); $$('.rc.hl', board).forEach(x => x.classList.remove('hl')); if (c) cover(c.dataset.b).forEach(n => board.querySelector(`[data-b=n${n}]`).classList.add('hl')); });
     board.addEventListener('mouseleave', () => $$('.rc.hl', board).forEach(x => x.classList.remove('hl')));
     board.addEventListener('click', e => {
-      const c = e.target.closest('.rc'); if (!c) return;
+      const c = e.target.closest('[data-b]'); if (!c) return;
       if (!open()) { MV.audio.play('err'); return; }
       if (total() + st.chip > MV.bal()) { MV.emit('nofunds'); MV.audio.play('err'); return; }
       bets[c.dataset.b] = (bets[c.dataset.b] || 0) + st.chip; order.push([c.dataset.b, st.chip]);
@@ -322,7 +323,7 @@
       if (R.shownId === id) return; R.shownId = id;
       const mine = placed(), staked = Object.values(mine).reduce((a, b) => a + b, 0);
       R.spinning = true; bets = {}; order = []; paint();
-      res.className = 'r-res num'; $$('.rc.win', board).forEach(c => c.classList.remove('win'));
+      res.className = 'r-res num'; $$('.win', board).forEach(c => c.classList.remove('win'));
       const idx = MM.ROUL_ORDER.indexOf(n), fast = s.opt.fast;
       const dur = fast ? 1300 : 4200, a0 = ang, b0 = ballA, turns = fast ? 2 : 4, endAng = a0 + Math.PI * 2 * turns + Math.random() * Math.PI * 2;
       const endBall = endAng + idx * segA - Math.PI * 2 * (turns + 2), t0 = performance.now(); let lastTick = 0;
@@ -360,7 +361,7 @@
     };
     const onRound = r => {
       R.round = r; R.bets = []; R.mine = [];
-      $$('.rc.win', board).forEach(c => c.classList.remove('win')); res.className = 'r-res num';
+      $$('.win', board).forEach(c => c.classList.remove('win')); res.className = 'r-res num';
       paint(); ui();
     };
     const off = N.sub('roulette', (ev, p) => {

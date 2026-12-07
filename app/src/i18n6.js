@@ -1,4 +1,8 @@
 Object.assign(MV.L.en, {
+  "rou.inside": "Click the line between 2 numbers (pays 18×) or the corner between 4 numbers (pays 9×).",
+  "gs.roulette.2": "Place bets|Numbers, lines and corners between numbers, dozens, columns, colors and more.",
+  "wr.title": "Waiting rooms", "wr.sub": "Real players looking for a rival", "wr.real": "Real players only", "wr.bot": "A bot joins in {s} s", "wr.start": "Starting now", "wr.view": "View", "wr.table": "Table {n}", "wr.seats": "{n} of 5 seats taken",
+  "wr.none": "No real player is waiting right now. Create a duel and it will show up here for everyone.",
   "nav.atlas": "Star Atlas",
   "at.title": "Star Atlas", "at.sub": "Open capsules to collect {n} real objects of the sky: planets, moons, stars, constellations, nebulae, galaxies and the missions that went to see them.",
   "at.prog": "Collected", "at.sets": "{a} of {b} sets complete", "at.shards": "Star shards", "at.shD": "Duplicates turn into shards. Spend them to create any missing card.",
@@ -28,6 +32,10 @@ Object.assign(MV.L.en, {
   "ach.atlasAll": "Master of the Sky", "achd.atlasAll": "Complete the whole Star Atlas."
 });
 Object.assign(MV.L.fr, {
+  "rou.inside": "Cliquez sur la ligne entre 2 numéros (paie 18×) ou sur le coin entre 4 numéros (paie 9×).",
+  "gs.roulette.2": "Placez vos mises|Numéros, lignes et coins entre les numéros, douzaines, colonnes, couleurs et plus.",
+  "wr.title": "Salles d'attente", "wr.sub": "De vrais joueurs cherchent un rival", "wr.real": "Vrais joueurs uniquement", "wr.bot": "Un bot arrive dans {s} s", "wr.start": "La partie commence", "wr.view": "Voir", "wr.table": "Table {n}", "wr.seats": "{n} places prises sur 5",
+  "wr.none": "Aucun vrai joueur en attente pour l'instant. Créez un duel et il apparaîtra ici pour tout le monde.",
   "nav.atlas": "Atlas céleste",
   "at.title": "Atlas céleste", "at.sub": "Ouvrez des capsules pour collectionner {n} vrais objets du ciel : planètes, lunes, étoiles, constellations, nébuleuses, galaxies et les missions parties les voir.",
   "at.prog": "Collectées", "at.sets": "{a} séries complètes sur {b}", "at.shards": "Éclats d'étoile", "at.shD": "Les doublons deviennent des éclats. Dépensez-les pour créer n'importe quelle carte manquante.",

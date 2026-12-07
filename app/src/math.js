@@ -53,6 +53,7 @@
   M.roulColor = n => n === 0 ? 'green' : M.ROUL_RED.includes(n) ? 'red' : 'black';
   M.roulWin = (key, n) => {
     if (key.startsWith('n')) return +key.slice(1) === n ? 36 : 0;
+    if (key[0] === 's' || key[0] === 'q') { const L = key.slice(1).split('-'); return L.includes(String(n)) ? 36 / L.length : 0; }
     if (n === 0) return 0;
     const red = M.ROUL_RED.includes(n);
     switch (key) {

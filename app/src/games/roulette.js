@@ -1,3 +1,15 @@
+MV.roulInside = () => {
+  const at = (key, col, row, cls) => `<button class="ri ${cls}" data-b="${key}" style="grid-column:${col};grid-row:${row}" aria-label="${key.slice(1).split('-').join(' + ')}"></button>`;
+  let h = '';
+  for (let c = 1; c <= 12; c++) for (let r = 1; r <= 3; r++) {
+    const n = (c - 1) * 3 + r, col = c + 1, row = 4 - r;
+    if (c < 12) h += at(`s${n}-${n + 3}`, col, row, 'v');
+    if (r < 3) h += at(`s${n}-${n + 1}`, col, row, 'h');
+    if (c < 12 && r < 3) h += at(`q${n}-${n + 1}-${n + 3}-${n + 4}`, col, row, 'x');
+  }
+  for (let r = 1; r <= 3; r++) h += at(`s0-${r}`, 1, 4 - r, 'v');
+  return h + at('q0-1-2', 1, 2, 'x d') + at('q0-2-3', 1, 1, 'x d') + at('q0-1-2-3', 1, 3, 'x d');
+};
 MV.register({
   id: 'roulette', icon: 'roulette', col: ['#ff4d6d', '#7a1240'], edge: '2.7%', max: '36×',
   bg: 'radial-gradient(circle at 50% 30%, #ff9aae, transparent 55%), linear-gradient(160deg, #e8395a, #4a0f3a)',
@@ -26,7 +38,8 @@ MV.register({
         <button class="rc o" data-b="black" style="grid-column:8/span 2;grid-row:5"><i class="dia black"></i></button>
         <button class="rc o" data-b="odd" style="grid-column:10/span 2;grid-row:5">${t('rou.odd')}</button>
         <button class="rc o" data-b="high" style="grid-column:12/span 2;grid-row:5">19-36</button>
-      </div></div>`;
+        ${MV.roulInside()}
+      </div></div><div class="mut s-note r-hint">${t('rou.inside')}</div>`;
     panel.innerHTML = `
       ${UI.field(t('rou.chip'), `<div class="chips">${CHIPS.map(c => `<button class="chip-b ${c === st.chip ? 'on' : ''}" data-c="${c}" style="--cc:${chipCol(c)}"><span class="num">${chipLbl(c)}</span></button>`).join('')}</div>`)}
       ${UI.field(t('rou.total'), `<div class="amt ro rTot"></div>`)}
@@ -38,7 +51,7 @@ MV.register({
     let order = [];
     const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
     const paint = () => {
-      $$('.rc', board).forEach(c => {
+      $$('[data-b]', board).forEach(c => {
         const v = bets[c.dataset.b]; let ch = c.querySelector('.stk');
         if (v) { if (!ch) { ch = UI.h('<span class="stk num"></span>'); c.appendChild(ch); } ch.textContent = MV.fmtShort(v); ch.style.setProperty('--cc', chipCol(CHIPS.slice().reverse().find(x => x <= v) || 10)); }
         else if (ch) ch.remove();
@@ -48,10 +61,10 @@ MV.register({
       $('.rUndo', panel).disabled = spinning || !order.length; $('.rClear', panel).disabled = spinning || !total();
     };
     const cover = key => { const L = []; for (let n = 0; n <= 36; n++) if (MM.roulWin(key, n)) L.push(n); return L; };
-    board.addEventListener('mouseover', e => { const c = e.target.closest('.rc.o'); $$('.rc.hl', board).forEach(x => x.classList.remove('hl')); if (c) cover(c.dataset.b).forEach(n => board.querySelector(`[data-b=n${n}]`).classList.add('hl')); });
+    board.addEventListener('mouseover', e => { const c = e.target.closest('.rc.o, .ri'); $$('.rc.hl', board).forEach(x => x.classList.remove('hl')); if (c) cover(c.dataset.b).forEach(n => board.querySelector(`[data-b=n${n}]`).classList.add('hl')); });
     board.addEventListener('mouseleave', () => $$('.rc.hl', board).forEach(x => x.classList.remove('hl')));
     board.addEventListener('click', e => {
-      const c = e.target.closest('.rc'); if (!c || spinning) return;
+      const c = e.target.closest('[data-b]'); if (!c || spinning) return;
       if (total() + st.chip > MV.bal()) { MV.emit('nofunds'); MV.audio.play('err'); return; }
       bets[c.dataset.b] = (bets[c.dataset.b] || 0) + st.chip; order.push([c.dataset.b, st.chip]);
       MV.audio.play('chip'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); paint();
@@ -94,7 +107,7 @@ MV.register({
       const amt = total(); if (!amt || spinning) return;
       const tok = MV.place('roulette', amt); if (!tok) return;
       spinning = true; paint(); lastBets = { ...bets }; MV.audio.play('bet');
-      res.className = 'r-res num'; $$('.rc.win', board).forEach(c => c.classList.remove('win'));
+      res.className = 'r-res num'; $$('.win', board).forEach(c => c.classList.remove('win'));
       const n = Math.floor(MV.rnd() * 37), idx = MM.ROUL_ORDER.indexOf(n);
       const dur = s.opt.fast ? 1300 : 4200, a0 = ang, b0 = ballA;
       const turns = s.opt.fast ? 2 : 4, endAng = a0 + Math.PI * 2 * turns + Math.random() * Math.PI * 2;

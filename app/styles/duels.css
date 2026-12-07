@@ -468,3 +468,12 @@
 .dl-arena:has(.ar) .dl-show { min-height: 0; }
 .ar.end .ar-ctl { display: none; }
 .ar.end .ar-time { visibility: hidden; }
+
+.wr-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.wr-list .empty { padding: 22px 16px; }
+.dl-card .wr-g { display: grid; place-items: center; color: #fff; width: 40px; height: 40px; border-radius: 12px; flex: none; }
+.wr-g .ic { width: 22px; height: 22px; }
+.wr .dl-ct > b { font-size: 15px; }
+.wr-p { font-weight: 700; overflow-wrap: anywhere; }
+.wr-r { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+@media (max-width: 700px) { #wr .sec-h .more { display: none; } }

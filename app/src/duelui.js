@@ -240,6 +240,8 @@
       if (focus != null) { const d = mine.find(x => x.id === focus); if (d) { cur = d; render(); } }
       else { const p = mine.find(x => x.game === G.id && (x.st === 'live' || (x.st === 'play_a' && D.side(x) === 'a') || (x.st === 'play_b' && D.side(x) === 'b'))); if (p) setFocus(p.id, p); }
       lists();
+      const pd = D.pend;
+      if (pd && pd.g === G.id) { D.pend = null; if (Date.now() - pd.t < 15000) { if (open.some(x => x.id === pd.id)) join(pd.id); else err('gone'); } }
     };
     const refetch = async id => { if (!api.get) return; const j = await api.get(id); if (alive && j && j.d) take(j.d); };
     const offEv = api.on((d, ev) => { if (!alive) return; if (ev === 'joined') { load(); return; } if (d) take(d); });
@@ -249,7 +251,7 @@
 
     return {
       destroy() {
-        alive = false; offEv(); stopPoll(); offAmt(); bp.destroy();
+        alive = false; D.pend = null; offEv(); stopPoll(); offAmt(); bp.destroy();
         if (view && view.destroy) view.destroy();
         if (multi()) MV.B.syncSoon(1500);
       }
