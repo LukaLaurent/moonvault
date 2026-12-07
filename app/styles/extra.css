@@ -454,10 +454,6 @@
 .r-timer .c-bar { width: 100%; max-width: none; background: var(--panel2); }
 .rp-list { flex: 1; min-height: 0; }
 .rc .stk.pend, .ri .stk.pend { opacity: .7; border-style: dotted; }
-.r-board.closed .rc { cursor: not-allowed; filter: saturate(.6) brightness(.85); }
-.r-board.closed .ri { cursor: not-allowed; }
-.r-board.closed .ri::before { opacity: .15; }
-.r-board.closed .rc:hover { filter: saturate(.6) brightness(.85); }
 
 .bj-lobby { display: flex; flex-direction: column; gap: 16px; }
 .bl-h h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 20px; }

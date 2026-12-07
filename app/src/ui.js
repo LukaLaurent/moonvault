@@ -260,7 +260,7 @@ UI.betPanel = (panel, o) => {
     setAmt: c => { inp.value = (Math.max(0, c) / 100).toFixed(2); api.changed(); },
     changed: () => { s.lastBet = s.lastBet || {}; s.lastBet[o.game] = api.amt(); MV.persist(); o.onAmt && o.onAmt(api.amt()); },
     lock: (b) => { $$('input, .amt button, .seg button, .extra button, .extra select', panel).forEach(e => { if (!e.closest('.keep')) e.disabled = b; }); if (!b) { $('.winP', panel).disabled = winMode === 'r'; $('.lossP', panel).disabled = lossMode === 'r'; } },
-    setLabel: (txt, cls = 'pri') => { btn.innerHTML = txt; btn.className = `btn big play ${cls}`; },
+    setLabel: (txt, cls = 'pri') => { if (api.lb !== txt) { api.lb = txt; btn.innerHTML = txt; } const c = `btn big play ${cls}`; if (btn.className !== c) btn.className = c; },
     auto: () => autoOn,
     mode: () => mode
   };
@@ -314,6 +314,25 @@ UI.betPanel = (panel, o) => {
   api.destroy = () => { stopReq = true; document.removeEventListener('keydown', api.key); };
   return api;
 };
+
+(() => {
+  const Q = 'button, [data-go], [data-open]';
+  let dn = null;
+  const sig = el => el.tagName + JSON.stringify(el.dataset) + (el.classList.contains('play') ? 'play' : '');
+  document.addEventListener('pointerdown', e => { const el = e.button === 0 && e.target.closest(Q); dn = el ? { el, raw: e.target, sig: sig(el), t: Date.now() } : null; }, true);
+  document.addEventListener('click', () => { dn = null; }, true);
+  document.addEventListener('pointerup', e => {
+    const d = dn; if (!d || (d.el.isConnected && d.raw.isConnected) || Date.now() - d.t > 1000) return;
+    if (d.sig.length < 10 && !d.sig.endsWith('play')) return;
+    const x = e.clientX, y = e.clientY;
+    setTimeout(() => {
+      if (dn !== d) return; dn = null;
+      const p = document.elementFromPoint(x, y), el = p && p.closest(Q);
+      if (el && sig(el) === d.sig) el.click();
+    }, 60);
+  }, true);
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && document.activeElement && document.activeElement.classList.contains('play')) e.preventDefault(); });
+})();
 
 UI.field = (label, inner, hint = '') => `<div class="fld"><label><span>${label}</span>${hint ? `<span class="mut">${hint}</span>` : ''}</label>${inner}</div>`;
 

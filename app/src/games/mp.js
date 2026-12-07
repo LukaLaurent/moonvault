@@ -44,13 +44,31 @@
     bp.extra.innerHTML = UI.field(t('crash.auto'), `<div class="amt keep"><input class="num cAuto" inputmode="decimal" value="${st.auto ? st.auto.toFixed(2) : ''}" placeholder="${t('crash.off')}"><span class="suf">×</span></div>`, t('crash.autoH')) + UI.field(t('bp.profit'), `<div class="amt ro pw"></div>`) + `<div class="mut s-note">${t('mp2.crashN')}</div>`;
     const autoIn = $('.cAuto', panel);
     autoIn.addEventListener('change', () => { const v = parseFloat(autoIn.value); st.auto = v >= 1.01 ? Math.round(v * 100) / 100 : 0; autoIn.value = st.auto ? st.auto.toFixed(2) : ''; MV.persist(); });
-    const R = { round: null, bets: [], mine: null, hist: [], queued: false, busy: false, crashed: null, endAt: 0 };
+    const R = { round: null, next: null, bets: [], mine: null, hist: [], queued: false, busy: false, cashing: false, crashed: null, endAt: 0, quiet: 0 };
+    const my = () => R.mine && R.round && R.mine.r === R.round.id ? R.mine : null;
+    const refresh = () => N.room('crash').then(j => { setRoom(j); ui(); });
+    const begin = r => {
+      R.round = r; R.next = null; R.bets = []; R.crashed = null;
+      if (!my()) R.mine = null;
+      if (R.queued) { R.queued = false; if (!R.mine) bet(); }
+    };
     const setRoom = j => {
       if (!j || j.error) return;
-      R.round = j.round; R.bets = j.bets || []; R.hist = j.hist || [];
-      R.mine = j.mine && j.round && !j.round.done ? j.mine : null;
-      R.crashed = j.round && j.round.done ? j.round.point : null;
-      if (R.crashed) R.endAt = N.now();
+      const r = j.round;
+      if (!r || (R.round && r.id < R.round.id)) return;
+      R.hist = j.hist || [];
+      if (R.round && r.id !== R.round.id) {
+        if (N.now() < r.start) { if (R.crashed == null && R.hist.length) { R.crashed = +R.hist[0]; R.endAt = N.now(); } R.next = r; return; }
+        begin(r);
+      }
+      R.round = r; R.bets = j.bets || [];
+      if (j.mine) {
+        const m = my() || { out: null, r: r.id };
+        m.amt = +j.mine.amt; m.auto = j.mine.auto;
+        if (!m.out && !R.cashing && j.mine.out != null) { m.out = +j.mine.out; B.syncSoon(500); }
+        R.mine = m;
+      }
+      if (r.done && R.crashed == null) { R.crashed = +r.point; R.endAt = N.now(); }
     };
     const phase = () => {
       const r = R.round, now = N.now(); if (!r) return 'idle';
@@ -65,40 +83,53 @@
       R.busy = true; ui();
       const j = await B.rpc('mv_crash_bet', { p_amt: amt, p_auto: st.auto || null });
       R.busy = false;
-      if (j.ok) { R.mine = { amt, out: null, auto: st.auto || null }; MV.audio.play('bet'); }
+      if (j.ok) { R.mine = { amt, out: null, auto: st.auto || null, r: j.round }; MV.audio.play('bet'); }
       else if (j.error === 'name') MV.Gate.name();
+      else if (j.error === 'twice') refresh();
       else if (j.error === 'closed') R.queued = true;
       else B.fail(j.error);
       ui();
     };
-    const won = (m, pay) => {
-      const row = { g: 'crash', a: R.mine.amt, m, p: pay - R.mine.amt };
+    const won = (mine, m, pay) => {
+      const row = { g: 'crash', a: mine.amt, m, p: pay - mine.amt };
       MV.audio.play('win'); UI.celebrate(row, cv); flashT = performance.now();
       UI.fly(`${MV.fmtX(m)} +${MV.fmt(row.p)}`, 'pos', cv);
       B.syncSoon(500);
     };
     const cash = async () => {
-      if (!R.mine || R.mine.out || R.busy) return;
-      R.busy = true; ui();
-      const j = await B.rpc('mv_crash_cash');
-      R.busy = false;
-      if (j.ok) { R.mine.out = +j.m; won(+j.m, +j.pay); }
+      const mine = my();
+      if (!mine || mine.out || R.cashing) return;
+      R.cashing = true; R.quiet = Date.now() + 1000; ui();
+      let j;
+      for (let i = 0; i < 3; i++) {
+        j = await N.rpc('mv_crash_cash') || { error: 'offline' };
+        if (j.error !== 'wait' && j.error !== 'offline') break;
+        await MV.sleep(150);
+      }
+      R.cashing = false; R.quiet = Date.now() + 1000;
+      if (j.ok) { if (!mine.out) { mine.out = +j.m; won(mine, +j.m, +j.pay); } }
+      else if (j.error === 'late') UI.toast(t('crash.late'), '', 'bad', 'clock', 2500);
+      else if (j.error === 'none') { refresh(); B.syncSoon(300); }
       else if (j.error !== 'wait') B.fail(j.error);
       ui();
     };
     const click = () => {
-      const p = phase();
-      if (p === 'wait' && !R.mine) bet();
-      else if (p === 'run' && R.mine && !R.mine.out) cash();
-      else if (!(p === 'wait' && R.mine)) { R.queued = !R.queued; MV.audio.play('click'); ui(); }
+      const p = phase(), mine = my();
+      if (p === 'run' && mine && !mine.out) return cash();
+      if (Date.now() < R.quiet) return;
+      if (p === 'wait') { if (!mine && !R.busy) bet(); return; }
+      R.queued = !R.queued; MV.audio.play('click'); ui();
     };
+    bp.btn.addEventListener('pointerdown', e => { const mine = my(); if (e.button === 0 && phase() === 'run' && mine && !mine.out) cash(); });
     const onRound = r => {
-      R.round = r; R.bets = []; R.crashed = null; R.mine = null;
-      if (R.queued) { R.queued = false; bet(); }
+      if (R.round && r.id <= R.round.id) return;
+      if (R.round && R.crashed != null && N.now() < r.start) R.next = r; else begin(r);
       ui();
     };
     const onCrash = c => {
       if (!R.round || c.id !== R.round.id) return;
+      const mine = my();
+      if (mine && !mine.out) R.quiet = Date.now() + 1000;
       R.crashed = +c.point; R.endAt = N.now();
       R.hist.unshift(+c.point); if (R.hist.length > 14) R.hist.length = 14;
       MV.audio.play('boom'); stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
@@ -110,7 +141,8 @@
         if (!R.round || b.r !== R.round.id) return;
         const i = R.bets.findIndex(x => x.name === b.name);
         if (i >= 0) R.bets[i] = b; else R.bets.push(b);
-        if (b.name === N.name && R.mine && b.out != null && !R.mine.out) { R.mine.out = +b.out; won(+b.out, Math.floor(R.mine.amt * b.out)); }
+        const mine = my();
+        if (b.name === N.name && mine && b.out != null && !mine.out) { mine.out = +b.out; won(mine, +b.out, Math.floor(mine.amt * b.out)); }
       });
       ui();
     };
@@ -119,24 +151,22 @@
       else if (ev === 'crash') onCrash(p);
       else if (ev === 'upd') onUpd(p.bets);
       else if (ev === 'emote') ch.emotes(p.emotes);
-      else if (ev === 'joined') N.room('crash').then(j => { setRoom(j); ui(); });
+      else if (ev === 'joined') refresh();
       ch.live(N.live());
     });
     const stopPoll = MP.poll(async () => {
-      const j = await N.room('crash');
-      const keepMine = R.mine;
-      setRoom(j);
-      if (keepMine && R.round && !R.mine && !R.round.done) R.mine = keepMine;
-      ch.live(N.live()); ui();
+      await refresh();
+      ch.live(N.live());
     }, () => N.live() ? 15000 : 1500);
     let lastHist = '', lastP = '', flashT = 0;
     const ui = () => {
-      const p = phase(), now = N.now(), me = R.mine, m = mNow(), r = R.round;
+      if (R.next && N.now() >= R.next.start) begin(R.next);
+      const p = phase(), now = N.now(), me = my(), m = mNow(), r = R.round;
       if (p === 'wait') {
         if (me) { bp.setLabel(t('crash.joined'), 'vio'); bp.btn.disabled = true; }
         else { bp.setLabel(t('bp.bet')); bp.btn.disabled = R.busy; }
       } else if (p === 'run' && me && !me.out) {
-        bp.setLabel(`${t('crash.cash')} <span class="num">${MV.fmt(Math.floor(me.amt * m))}</span>`, 'gold'); bp.btn.disabled = R.busy;
+        bp.setLabel(`${t('crash.cash')} <span class="num">${MV.fmt(Math.floor(me.amt * m))}</span>`, 'gold'); bp.btn.disabled = R.cashing;
       } else { bp.setLabel(R.queued ? t('crash.cancelNext') : t('crash.betNext'), R.queued ? 'red' : 'pri'); bp.btn.disabled = false; }
       bp.lock(!!(me && !me.out) || R.queued);
       const pw = bp.extra.querySelector('.pw'); if (pw) pw.innerHTML = UI.money(st.auto ? Math.floor(bp.amt() * st.auto) - bp.amt() : 0);
@@ -146,7 +176,7 @@
       if (p === 'wait' && r) { const left = Math.max(0, r.launch - now), tot = r.launch - r.start; wait.firstElementChild.textContent = t('crash.next', { s: (left / 1000).toFixed(1) }); wait.querySelector('i').style.width = (left / tot * 100) + '%'; }
       big.className = 'c-big num ' + (p === 'end' ? 'end' : p === 'run' ? 'run' : 'hide');
       big.innerHTML = p === 'end' ? `<small>${t('crash.crashed')}</small>${MV.fmtX(R.crashed)}` : MV.fmtX(m);
-      const bots = r ? (r.bots || []).filter(b => p !== 'wait' || now - r.start >= b.j).map(b => ({ name: b.n, bot: 1, a: +b.a, out: (p === 'run' && m >= b.t) || (p === 'end' && b.t < R.crashed) ? +b.t : 0 })) : [];
+      const bots = r ? (r.bots || []).filter(b => p !== 'wait' || now - r.start >= b.j).map(b => ({ name: b.n, bot: 1, a: +b.a, out: (p === 'run' && m >= b.t) || (p === 'end' && b.t <= R.crashed) ? +b.t : 0 })) : [];
       const real = R.bets.map(b => ({ name: b.name, a: +b.amt, out: b.out != null ? +b.out : 0, me: b.name === N.name }));
       if (me && !real.some(x => x.me)) real.unshift({ name: N.name, a: me.amt, out: me.out || 0, me: 1 });
       const list = [...real.sort((a, b) => b.me - a.me || b.a - a.a), ...bots];
@@ -254,16 +284,14 @@
       $('.rTot', panel).innerHTML = UI.money(total());
       $('.rPl', panel).innerHTML = UI.money(Object.values(pl).reduce((a, b) => a + b, 0));
       const o = open();
-      btn.disabled = !o || R.busy || !total(); $('.rDbl', panel).disabled = !o || !total();
+      btn.disabled = !o || R.busy || !total(); $('.rDbl', panel).disabled = !total();
       $('.rUndo', panel).disabled = !order.length; $('.rClear', panel).disabled = !total();
-      board.classList.toggle('closed', !o);
     };
     const cover = key => { const L = []; for (let n = 0; n <= 36; n++) if (MM.roulWin(key, n)) L.push(n); return L; };
     board.addEventListener('mouseover', e => { const c = e.target.closest('.rc.o, .ri'); $$('.rc.hl', board).forEach(x => x.classList.remove('hl')); if (c) cover(c.dataset.b).forEach(n => board.querySelector(`[data-b=n${n}]`).classList.add('hl')); });
     board.addEventListener('mouseleave', () => $$('.rc.hl', board).forEach(x => x.classList.remove('hl')));
     board.addEventListener('click', e => {
       const c = e.target.closest('[data-b]'); if (!c) return;
-      if (!open()) { MV.audio.play('err'); return; }
       if (total() + st.chip > MV.bal()) { MV.emit('nofunds'); MV.audio.play('err'); return; }
       bets[c.dataset.b] = (bets[c.dataset.b] || 0) + st.chip; order.push([c.dataset.b, st.chip]);
       MV.audio.play('chip'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); paint();
@@ -322,7 +350,7 @@
     const spin = async (id, n) => {
       if (R.shownId === id) return; R.shownId = id;
       const mine = placed(), staked = Object.values(mine).reduce((a, b) => a + b, 0);
-      R.spinning = true; bets = {}; order = []; paint();
+      R.spinning = true; paint();
       res.className = 'r-res num'; $$('.win', board).forEach(c => c.classList.remove('win'));
       const idx = MM.ROUL_ORDER.indexOf(n), fast = s.opt.fast;
       const dur = fast ? 1300 : 4200, a0 = ang, b0 = ballA, turns = fast ? 2 : 4, endAng = a0 + Math.PI * 2 * turns + Math.random() * Math.PI * 2;
@@ -386,7 +414,7 @@
         timer.querySelector('span').textContent = left > 0 ? t('mp2.spinIn', { s: (left / 1000).toFixed(1) }) : t('mp2.spinning');
         timer.querySelector('i').style.width = (left / tot * 100) + '%';
       } else timer.querySelector('span').textContent = R.spinning ? t('mp2.spinning') : t('mp2.nextR');
-      if (r && !r.done && !R.spinning && now > r.spin - 300) paint();
+      btn.disabled = !open() || R.busy || !total();
       const sum = o => Object.values(o || {}).reduce((a, b) => a + +b, 0);
       const real = {}; R.bets.forEach(b => { real[b.name] = (real[b.name] || 0) + +b.amt; });
       const mineAmt = R.mine.reduce((a, b) => a + sum(b), 0);
@@ -456,7 +484,7 @@
         draw();
       };
       panel.addEventListener('click', async e => {
-        const b = e.target.closest('[data-a]'); if (!b || b.disabled || busy) return;
+        const b = e.target.closest('[data-a]'); if (!b || b.disabled || busy || tbl !== id) return;
         busy = true; draw();
         const a = b.dataset.a;
         const j = await (a === 'double' || a === 'split' ? B.rpc('mv_bj_act', { p_tbl: id, p_a: a }) : N.rpc('mv_bj_act', { p_tbl: id, p_a: a }));
@@ -466,7 +494,7 @@
         draw();
       });
       stage.addEventListener('click', async e => {
-        if (!e.target.closest('.bjLeave')) return;
+        if (!e.target.closest('.bjLeave') || tbl !== id) return;
         sat = false; await N.rpc('mv_bj_leave', { p_tbl: id }); B.syncSoon(300); bp.destroy(); lobby();
       });
       const draw = () => {

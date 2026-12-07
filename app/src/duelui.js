@@ -4,7 +4,7 @@
   const multi = () => MV.mode === 'multi';
 
   D.mount = ({ panel, stage }, G) => {
-    const api = D.api(), s = MV.save, st = s[G.id] = Object.assign({ bot: true }, G.def || {}, s[G.id] || {});
+    const api = D.api(), s = MV.save, st = s[G.id] = Object.assign({}, G.def || {}, s[G.id] || {});
     let open = [], recent = [], mine = [], focus = null, seeds = {}, busy = false, view = null, alive = true;
     const shown = new Set(), revealing = new Set();
 
@@ -18,13 +18,12 @@
     const bp = UI.betPanel(panel, { game: G.id, auto: false, label: `${MV.icon('swords')}${t('dl.create')}`, custom: () => create() });
     bp.extra.innerHTML = `${G.opts ? G.opts.html(st) : ''}
       ${G.cost ? UI.field(t('dl.cost'), `<div class="amt ro dlCost"></div>`) : ''}
-      ${multi() ? `<div class="setrow dl-bot"><div class="sl"><b>${t('dl.botOk')}</b><span>${t('dl.botOkD')}</span></div><button class="tog keep ${st.bot ? 'on' : ''}" data-dlbot aria-label="${t('dl.botOk')}"></button></div>` : `<div class="mut s-note">${t('dl.soloBot')}</div>`}
+      <div class="mut s-note">${t(multi() ? 'dl.botAsk' : 'dl.soloBot')}</div>
       <div class="dl-fee mut">${MV.icon('info')}<span>${t(G.feeKey || 'dl.fee')}</span></div>`;
     const costEl = $('.dlCost', panel);
     const amt = () => G.cost ? G.cost(bp.amt(), st) : bp.amt();
     const upd = () => { if (costEl) costEl.innerHTML = UI.money(amt(), amt() > MV.bal() ? 'neg' : ''); };
     if (G.opts) G.opts.bind(bp.extra, st, () => { MV.persist(); upd(); });
-    bp.extra.addEventListener('click', e => { const b = e.target.closest('[data-dlbot]'); if (!b) return; st.bot = !st.bot; b.classList.toggle('on', st.bot); MV.persist(); MV.audio.play('click'); });
     const offAmt = MV.on('bal', upd);
     panel.addEventListener('input', upd); panel.addEventListener('click', () => setTimeout(upd));
     upd();
@@ -42,7 +41,7 @@
       const a = o ? o.amt : amt(), p = o ? o.p : G.params ? G.params(st) : {};
       if (!(a >= 1) || a > MV.bal() || (G.valid && !G.valid(bp.amt(), st))) { MV.emit('nofunds'); MV.audio.play('err'); return; }
       busy = true; ui();
-      const j = await api.create(G.id, a, p, multi() ? st.bot : true);
+      const j = await api.create(G.id, a, p, !multi());
       busy = false;
       if (!alive) return;
       if (j && j.ok) { MV.audio.play('bet'); if (j.seed != null) seeds[j.d.id] = j.seed; take(j.d); if (focus !== j.d.id) setFocus(j.d.id, j.d); }
@@ -70,6 +69,17 @@
       if (!alive) return;
       if (j && j.ok) { MV.audio.play('click'); const d = mine.find(x => x.id === id); if (d) take(Object.assign({}, d, { st: 'cancel' })); if (focus === id) setFocus(null); }
       else err(j && j.error);
+      ui();
+    };
+
+    const callBot = async id => {
+      if (busy || !api.bot) return;
+      busy = true; ui(); $$('[data-dl=bot]', arena).forEach(b => b.disabled = true);
+      const j = await api.bot(id);
+      busy = false;
+      if (!alive) return;
+      if (j && j.ok) { MV.audio.play('bet'); if (j.seed != null) seeds[j.d.id] = j.seed; take(j.d); if (focus !== j.d.id) setFocus(j.d.id, j.d); }
+      else { err(j && j.error); $$('[data-dl=bot]', arena).forEach(b => b.disabled = false); }
       ui();
     };
 
@@ -160,12 +170,12 @@
     const refreshSides = d => { const vs = $('.dl-vs', arena); if (!vs) return; const n = UI.h(`<div>${sideHtml(d.a, d, 'a')}${sideHtml(d.b, d, 'b')}</div>`); const old = $$('.dl-side', vs); if (old.length === 2) { old[0].replaceWith(n.children[0]); old[1].replaceWith(n.children[0]); } };
 
     const waiting = (sh, d, playing) => {
-      sh.innerHTML = `<div class="dl-wait"><div class="dl-orb"><i></i><i></i><i></i>${MV.icon(playing ? 'snake' : 'swords')}</div><b>${playing ? t('dl.oppPlays') : t('dl.wait')}</b><span class="mut dl-wt"></span>${G.waitInfo ? `<div class="dl-wi">${G.waitInfo(d)}</div>` : ''}${!playing ? `<button class="btn" data-dl="cancel">${MV.icon('close')}${t('dl.cancel')}</button>` : ''}</div>`;
+      sh.innerHTML = `<div class="dl-wait"><div class="dl-orb"><i></i><i></i><i></i>${MV.icon(playing ? 'snake' : 'swords')}</div><b>${playing ? t('dl.oppPlays') : t('dl.wait')}</b><span class="mut dl-wt"></span>${G.waitInfo ? `<div class="dl-wi">${G.waitInfo(d)}</div>` : ''}${!playing ? `<div class="dl-wb">${multi() ? `<button class="btn pri" data-dl="bot">${MV.icon('bot')}${t('dl.callBot')}</button>` : ''}<button class="btn" data-dl="cancel">${MV.icon('close')}${t('dl.cancel')}</button></div>` : ''}</div>`;
       const wt = $('.dl-wt', sh);
       const tick = () => {
         if (playing) { wt.textContent = ''; return; }
         const left = d.until ? Math.max(0, d.until - now()) : 0;
-        wt.textContent = !multi() ? t('dl.soloWait') : d.bo ? (left > 0 ? t('dl.botIn', { s: Math.ceil(left / 1000) }) : t('dl.botNow')) : t('dl.realOnly');
+        wt.textContent = !multi() ? t('dl.soloWait') : t('dl.waitReal', { t: Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0') });
       };
       tick(); const iv = setInterval(tick, 250);
       return { destroy() { clearInterval(iv); } };
@@ -221,6 +231,7 @@
       if (a === 'join') join(id);
       else if (a === 'view') { MV.audio.play('click'); setFocus(id); }
       else if (a === 'cancel' && cur) cancel(cur.id);
+      else if (a === 'bot' && cur) callBot(cur.id);
       else if (a === 'close') { MV.audio.play('click'); next(); }
       else if (a === 'again' && cur) {
         const d = cur, side = D.side(d);

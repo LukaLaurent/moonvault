@@ -8,9 +8,8 @@
       const list = UI.$('.wr-list', box), cnt = UI.$('.dl-cnt', box);
       const gi = g => `<span class="tg wr-g" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>`;
       const note = d => {
-        if (!d.bo) return t('wr.real');
-        const s = Math.ceil((d.until - N.now()) / 1000);
-        return s > 0 ? t('wr.bot', { s }) : t('wr.start');
+        const m = Math.floor((N.now() - d.t) / 60000);
+        return m < 1 ? t('wr.now') : t('wr.since', { n: m });
       };
       const render = () => {
         if (!alive) return;

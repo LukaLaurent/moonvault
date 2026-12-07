@@ -477,3 +477,5 @@
 .wr-p { font-weight: 700; overflow-wrap: anywhere; }
 .wr-r { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
 @media (max-width: 700px) { #wr .sec-h .more { display: none; } }
+.dl-wb { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.dl-wait .dl-wt { text-align: center; max-width: 420px; }

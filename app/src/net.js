@@ -53,8 +53,10 @@ MV.Net = (() => {
     const h = { apikey: KEY, 'Content-Type': 'application/json' };
     if (auth) { const tk = await token(); if (!tk) return { error: 'auth' }; h.Authorization = 'Bearer ' + tk; }
     let r;
-    try { r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }); }
+    const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 20000);
+    try { r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body || {}), signal: ab.signal }); }
     catch (e) { return { error: 'offline' }; }
+    finally { clearTimeout(tm); }
     if (r.status === 401) { if (auth && !again && await token(true)) return post(url, body, auth, true); return { error: 'auth' }; }
     let j = null; try { j = await r.json(); } catch (e) { }
     if (j == null) return r.ok ? null : { error: 'offline' };

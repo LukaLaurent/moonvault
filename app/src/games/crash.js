@@ -13,7 +13,7 @@
   };
   const cashOut = (at) => {
     const me = E.me; if (!me || me.out) return;
-    me.out = at; const row = MV.settle(me.tok, Math.floor(me.tok.amt * at), at, at >= 10 ? { crash10: 1 } : null);
+    me.out = at; E.quiet = performance.now() + 900; const row = MV.settle(me.tok, Math.floor(me.tok.amt * at), at, at >= 10 ? { crash10: 1 } : null);
     MV.audio.play('win'); MV.UI.celebrate(row, E.view && E.view.canvas);
     E.view && E.view.flash(row);
   };
@@ -26,7 +26,7 @@
         E.m = E.point; E.phase = 'end'; E.t0 = now;
         E.hist.unshift(E.point); if (E.hist.length > 14) E.hist.length = 14;
         if (E.me && !E.me.out && E.me.auto && E.me.auto <= E.point) cashOut(E.me.auto);
-        else if (E.me && !E.me.out) { MV.settle(E.me.tok, 0, 0); MV.audio.play('boom'); }
+        else if (E.me && !E.me.out) { E.quiet = now + 900; MV.settle(E.me.tok, 0, 0); MV.audio.play('boom'); }
         else MV.audio.play('boom');
         E.view && E.view.crashed();
       } else {
@@ -62,9 +62,10 @@
       const click = () => {
         if (E.phase === 'wait' && !E.me) joinNow();
         else if (E.phase === 'run' && E.me && !E.me.out) cashOut(E.m);
-        else if (E.phase !== 'wait' || E.me) { E.queued = !E.queued; MV.audio.play('click'); }
+        else if ((E.phase !== 'wait' || E.me) && !(performance.now() < E.quiet)) { E.queued = !E.queued; MV.audio.play('click'); }
         ui();
       };
+      bp.btn.addEventListener('pointerdown', e => { if (e.button === 0 && E.phase === 'run' && E.me && !E.me.out) click(); });
       let lastHist = '', lastP = '', stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7 })), parts = [], flashT = 0;
       const ui = () => {
         const me = E.me, now = performance.now();

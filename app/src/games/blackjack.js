@@ -44,13 +44,13 @@ MV.register({
       dEl.innerHTML = ''; dTot.textContent = ''; msg.className = 'bj-msg'; handsEl.innerHTML = '<div class="bj-side hand"><div class="bj-cards"></div><div class="bj-tot"></div></div>';
       acts();
       const R = () => MM.card(MV.rnd);
-      G.hands[0].cards.push(R()); await deal1(hostOf(0), G.hands[0].cards[0]);
-      G.d.push(R()); await deal1(dEl, G.d[0]);
-      G.hands[0].cards.push(R()); await deal1(hostOf(0), G.hands[0].cards[1]); setTot(0);
-      G.d.push(R()); G.hole = await deal1(dEl, G.d[1], true);
+      G.hands[0].cards.push(R()); await deal1(hostOf(0), G.hands[0].cards[0]); if (!G) return;
+      G.d.push(R()); await deal1(dEl, G.d[0]); if (!G) return;
+      G.hands[0].cards.push(R()); await deal1(hostOf(0), G.hands[0].cards[1]); if (!G) return; setTot(0);
+      G.d.push(R()); G.hole = await deal1(dEl, G.d[1], true); if (!G) return;
       dTot.textContent = totTxt([G.d[0]]);
       const pb = MM.hand(G.hands[0].cards).bj, db = MM.hand(G.d).bj;
-      if (pb || db) { await reveal(); return finish(); }
+      if (pb || db) { await reveal(); return G && finish(); }
       G.busy = false; acts();
     };
     const reveal = async () => { if (G.hole) { G.hole.classList.remove('back'); MV.audio.play('card'); G.hole = null; dTot.textContent = totTxt(G.d); await MV.sleep(s.opt.fast ? 120 : 380); } };

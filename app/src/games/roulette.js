@@ -57,14 +57,14 @@ MV.register({
         else if (ch) ch.remove();
       });
       $('.rTot', panel).innerHTML = UI.money(total());
-      btn.disabled = spinning || !total(); $('.rDbl', panel).disabled = spinning || !total();
-      $('.rUndo', panel).disabled = spinning || !order.length; $('.rClear', panel).disabled = spinning || !total();
+      btn.disabled = spinning || !total(); $('.rDbl', panel).disabled = !total();
+      $('.rUndo', panel).disabled = !order.length; $('.rClear', panel).disabled = !total();
     };
     const cover = key => { const L = []; for (let n = 0; n <= 36; n++) if (MM.roulWin(key, n)) L.push(n); return L; };
     board.addEventListener('mouseover', e => { const c = e.target.closest('.rc.o, .ri'); $$('.rc.hl', board).forEach(x => x.classList.remove('hl')); if (c) cover(c.dataset.b).forEach(n => board.querySelector(`[data-b=n${n}]`).classList.add('hl')); });
     board.addEventListener('mouseleave', () => $$('.rc.hl', board).forEach(x => x.classList.remove('hl')));
     board.addEventListener('click', e => {
-      const c = e.target.closest('[data-b]'); if (!c || spinning) return;
+      const c = e.target.closest('[data-b]'); if (!c) return;
       if (total() + st.chip > MV.bal()) { MV.emit('nofunds'); MV.audio.play('err'); return; }
       bets[c.dataset.b] = (bets[c.dataset.b] || 0) + st.chip; order.push([c.dataset.b, st.chip]);
       MV.audio.play('chip'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); paint();

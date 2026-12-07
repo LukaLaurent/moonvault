@@ -407,11 +407,12 @@ MV.Duel = (() => {
       });
     };
     return {
-      list: g => B.rpc('mv_duel_list', { p_game: g }),
+      list: g => N.rpc('mv_duel_list', { p_game: g }),
       get: id => N.rpc('mv_duel_get', { p_id: id }),
       create: (g, amt, p, bot) => B.rpc('mv_duel_new', { p_game: g, p_amt: amt, p_p: p, p_bot: bot }),
       join: id => B.rpc('mv_duel_join', { p_id: id }),
       cancel: id => B.rpc('mv_duel_cancel', { p_id: id }),
+      bot: id => B.rpc('mv_duel_bot', { p_id: id }),
       pick: (id, v) => N.rpc('mv_duel_pick', { p_id: id, p_v: v }),
       score: async (id, inputs) => { const j = await N.fn({ action: 'arena', id, inputs }); return j && j.r ? j.r : j || { error: 'offline' }; },
       on: f => { ensure(); subs.add(f); return () => { subs.delete(f); if (!subs.size && off) { off(); off = null; } }; }
