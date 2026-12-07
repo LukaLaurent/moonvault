@@ -1,6 +1,6 @@
-(() => {
+(async () => {
   const UI = MV.UI, t = MV.t, N = MV.Net, B = MV.B;
-  const back = N.catch();
+  const back = await N.catch();
   let mode = MV.ls.get('moonvault.mode');
   if (back === 'in') { mode = 'multi'; MV.ls.put('moonvault.mode', 'multi'); }
   if (mode === 'multi' && !N.user()) mode = null;
