@@ -58,7 +58,9 @@
   setInterval(() => UI.giftPopup(), 60000);
 
   if (mode === 'solo') { MV.checkAch(); setTimeout(() => UI.giftPopup(), 1500); }
-  if (!mode) setTimeout(() => MV.Gate.show(false), 700);
+  const gate = () => { if (/^replay\//.test(UI.route)) { window.addEventListener('hashchange', () => { if (!/^replay\//.test(UI.route)) MV.Gate.show(false); }, { once: true }); return; } MV.Gate.show(false); };
+  if (!mode) setTimeout(gate, 700);
+  MV.Replay.boot();
   if (back === 'err') setTimeout(() => UI.toast(t('acc.fail'), t('acc.failD'), 'bad', 'cloud', 5000), 1200);
 
   if (mode === 'multi') {

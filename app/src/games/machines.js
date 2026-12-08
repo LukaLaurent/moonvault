@@ -1,5 +1,5 @@
 MV.Machines = (() => {
-  const A = MV.ReelArt, t = MV.t, P = {};
+  const A = MV.ReelArt, t = MV.t, P = {}, num = v => (+v.toFixed(3)) + '×';
   const DEF = {
     titan: {
       kind: 'drop', logo: 'Thunder <b>Titan</b>', filler: 'abcdefghi', scat: ['*'], need: { '*': 4 }, hl: '#ffe36b', col: ['#7a5bff', '#2a1a78'], cols: ['#bfe6ff', '#ffe36b', '#c88aff'], icon: { fs: '*' },
@@ -27,13 +27,41 @@ MV.Machines = (() => {
       pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', 'O', 'mini', 'minor', 'major', 'coll', 'dbl', '*']
     }
   };
-  const KEY = { '*': 'bonus', W: 'wild', B: 'book', V: 'vs', D: 'duel', H: 'heist', O: 'coin' };
-  const num = v => (+v.toFixed(2)) + '×';
+  Object.assign(DEF, {
+    temple: {
+      kind: 'drop', logo: 'Jade <b>Temple</b>', filler: 'abcdAKQJT', scat: ['*'], need: { '*': 4 }, hl: '#8affc0', col: ['#1fae6a', '#0a4a30'], cols: ['#8affc0', '#ffd45a', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(20,44,30,.84)', 'rgba(4,26,22,.88)'], rim: ['#ffe9a0', '#2fae6a', '#ffe9a0'], dust: '#e8ffd0', max: '10,000×', bg: 'radial-gradient(circle at 50% 30%, #d8ffb8, transparent 60%), linear-gradient(160deg, #2fae6a, #0c3a3a)', card: ['a', 'd', 'c'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J', 'T'], head: ['3', '4', '5', '6'], extra: ['W', '*']
+    },
+    lagoon: {
+      kind: 'reel', logo: 'Lucky <b>Lagoon</b>', filler: 'abcdFAKQ', scat: ['*'], need: { '*': 3 }, hl: '#fff3a8', col: ['#1f9ae0', '#0c3f8a'], cols: ['#59e0ff', '#fff', '#ffd45a'], icon: { fs: '*' },
+      frame: ['rgba(6,40,84,.84)', 'rgba(40,10,60,.86)'], rim: ['#fff3c0', '#e0a04a', '#fff3c0'], dust: '#e8fbff', rise: true, max: '5,000×', bg: 'radial-gradient(circle at 50% 30%, #e0fbff, transparent 60%), linear-gradient(160deg, #3ac8ff, #0c4aa0)', card: ['F', 'a', 'd'],
+      pay: ['a', 'b', 'c', 'd', 'F', 'A', 'K', 'Q'], head: ['2', '3', '4', '5'], extra: ['F', 'M', '*']
+    },
+    carnival: {
+      kind: 'reel', logo: 'Star <b>Carnival</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#ffe36b', col: ['#e02a9a', '#4a0c7a'], cols: ['#ff5ad0', '#ffd45a', '#3a9aff', '#fff'], icon: { wheel: '*' },
+      frame: ['rgba(44,8,70,.86)', 'rgba(30,4,50,.9)'], rim: ['#fff3c0', '#ff5a8a', '#fff3c0'], dust: '#ffd8f4', max: '5,000×', bg: 'radial-gradient(circle at 50% 30%, #ffd0f0, transparent 60%), linear-gradient(160deg, #ff4a9a, #4a0c8a)', card: ['a', 'c', 'd'],
+      pay: ['W', 'a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', '*']
+    },
+    frost: {
+      kind: 'reel', logo: 'Frost <b>Howl</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#9ae8ff', col: ['#3a7ae0', '#1a1a6a'], cols: ['#bff0ff', '#fff', '#8a6aff'], icon: { fs: '*' },
+      frame: ['rgba(10,28,66,.84)', 'rgba(10,8,50,.88)'], rim: ['#f4faff', '#4a8ad0', '#f4faff'], dust: '#ffffff', max: '5,000×', bg: 'radial-gradient(circle at 50% 30%, #e0f6ff, transparent 60%), linear-gradient(160deg, #4a9ae8, #1a1a6a)', card: ['a', 'c', 'b'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', '*']
+    },
+    miner: {
+      kind: 'reel', logo: 'Crystal <b>Mine</b>', filler: '....w.i..g.T', scat: ['*'], need: { '*': 3 }, hl: '#ffd45a', col: ['#c9761f', '#4a2410'], cols: ['#ffd45a', '#59e0ff', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(30,20,22,.86)', 'rgba(24,10,50,.88)'], rim: ['#e0b070', '#5a3818', '#e0b070'], dust: '#ffe0a0', max: '5,000×', bg: 'radial-gradient(circle at 50% 30%, #ffe0a0, transparent 60%), linear-gradient(160deg, #b0702a, #2a1438)', card: ['c1', 'd', 'b4'],
+      rows: T => T.val.map((v, i) => ['b' + i, [T.hp[i], num(v)]]), head: ['', ''], extra: ['w', 'i', 'g', 'd', 'T', 'c0', '*']
+    }
+  });
+  const KEY = { '*': 'bonus', W: 'wild', B: 'book', V: 'vs', D: 'duel', H: 'heist', O: 'coin', F: 'fish', M: 'man' };
   P.table = id => {
     const D = DEF[id], T = MM.REELS[id];
-    return `<div class="mx-pt" style="--n:${D.head.length}"><div class="mx-ph"><span></span>${D.head.map(h => `<span>${h}</span>`).join('')}</div>${D.pay.map(k => { const L = T.pay[k], v = D.pick ? D.pick.map(i => L[i]) : L.length < D.head.length ? [null, ...L] : L; return `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z ? num(z) : '-'}</span>`).join('')}</div>`; }).join('')}</div>`;
+    if (D.rows) return `<div class="mx-pt" style="--n:2"><div class="mx-ph"><span></span><span>${t('mx.hits')}</span><span>${t('mx.pays')}</span></div>${D.rows(T).map(([k, v]) => `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z}</span>`).join('')}</div>`).join('')}</div>`;
+    return `<div class="mx-pt" style="--n:${D.head.length}"><div class="mx-ph"><span></span>${D.head.map(h => `<span>${h}</span>`).join('')}</div>${D.pay.map(k => { const L = T.pay[k].map(q => q * (T.k || 1)), v = D.pick ? D.pick.map(i => L[i]) : L.length < D.head.length ? [null, ...L] : L; return `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z ? num(z) : '-'}</span>`).join('')}</div>`; }).join('')}</div>`;
   };
   P.paytable = id => `<p class="mut" style="margin-top:0">${t(`mx.${id}.how`)}</p><div class="mx-ex">${DEF[id].extra.map(k => `<div>${A.img(id, k)}<span>${t(`mx.${id}.x.${KEY[k] || k}`)}</span></div>`).join('')}</div>${P.table(id)}<p class="mut">${t('mx.rtp', { x: DEF[id].max })}</p>`;
+  P.DEF = DEF;
   Object.entries(DEF).forEach(([id, D]) => MV.register({
     id, reel: true, icon: 'slots', col: D.col, edge: '4%', max: D.max, bg: D.bg,
     art: () => `<div class="mx-art">${D.card.map((k, i) => A.img(id, k, 'a' + i)).join('')}</div>`,

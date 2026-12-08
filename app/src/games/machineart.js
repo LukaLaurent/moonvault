@@ -144,5 +144,6 @@ MV.ReelArt = (() => {
       for (let i = 0; i < 6; i++) { const px = W * (.1 + i * .16), y = 30 + (i % 2) * 24; x.strokeStyle = '#2a0408'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, 0); x.lineTo(px, y); x.stroke(); glow(x, px, y + 12, 42, 'rgba(255,150,50,.6)'); x.fillStyle = '#ff5a2a'; x.beginPath(); x.ellipse(px, y + 12, 15, 13, 0, 0, 7); x.fill(); }
     }
   };
+  A.kit = { svg, lg, rg, tag, GOLD, gem, ngon, letter, royals, grad, glow, seed, poly, disc, stars, cloud };
   return A;
 })();

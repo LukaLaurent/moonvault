@@ -43,6 +43,8 @@ MV.Net = (() => {
     return j;
   };
   const authed = (path, body) => N.user() ? post(path, body) : Promise.resolve({ error: 'auth' });
+  N.call = authed;
+  N.open = post;
   N.fn = body => authed('mv', Object.assign({ api: MV.E.API }, body));
   N.rpc = (fn, args) => authed('rpc', { fn, args: args || {} });
   N.pub = (fn, args) => post('rpc', { fn, args: args || {} });

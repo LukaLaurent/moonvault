@@ -134,6 +134,7 @@ UI.renderSide = () => {
       ${a('ach', MV.icon('trophy'), t('nav.ach'), `<span class="mut" style="margin-left:auto;font-size:12px">${got}/${MV.ACH.length}</span>`, r === 'ach')}
       ${a('points', MV.mpIcon(), t('nav.points'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.fmtMp(s.mp)}</span>`, r === 'points')}
       ${a('board', MV.icon('podium'), t('nav.board'), '', r === 'board')}
+      ${a('replays', MV.icon('replay'), t('rp.nav'), MV.Replay && MV.Replay.unseen() ? `<span class="badge">${MV.Replay.unseen()}</span>` : '', r === 'replays')}
       ${a('guide', MV.icon('book'), t('nav.guide'), '', r.startsWith('guide'))}
       ${a('stats', MV.icon('chart'), t('nav.stats'), '', r === 'stats')}
       ${a('settings', MV.icon('gear'), t('nav.settings'), '', r === 'settings')}
@@ -149,7 +150,7 @@ UI.renderTop = () => {
   $('#top').innerHTML = `
     <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button></div>
     <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(MV.bal())}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button></div>
-    <div class="top-r"><span class="accw">${MV.Gate.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : t('vip.max')}</span></div></div></div>`;
+    <div class="top-r"><span class="accw">${MV.Gate.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : 'MAX'}</span></div></div></div>`;
   UI.shownBal = MV.bal();
 };
 
