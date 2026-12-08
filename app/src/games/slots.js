@@ -13,7 +13,7 @@
   const LCOL = ['#ffcb52', '#2ef2a6', '#3ad8ff', '#ff6fcf', '#8c6bff', '#ff8a3d', '#7cf', '#f7a', '#af7', '#fa7'];
 
   MV.register({
-    id: 'slots', icon: 'slots', col: ['#8c6bff', '#2a1d7a'], edge: '4%', max: '6,000×',
+    id: 'slots', reel: true, icon: 'slots', col: ['#8c6bff', '#2a1d7a'], edge: '4%', max: '6,000×',
     bg: 'radial-gradient(circle at 50% 25%, #b39cff, transparent 55%), linear-gradient(160deg, #6a4be0, #241860)',
     art: () => `<svg viewBox="0 0 120 120"><rect x="10" y="22" width="100" height="76" rx="16" fill="#1a1245" stroke="#ffcb52" stroke-width="4"/><rect x="18" y="32" width="26" height="56" rx="6" fill="#fff"/><rect x="47" y="32" width="26" height="56" rx="6" fill="#fff"/><rect x="76" y="32" width="26" height="56" rx="6" fill="#fff"/>${[31, 60, 89].map(x => `<path d="M${x - 7} 50h14v4L${x + 1} 72h-6l8-17h-11z" fill="#e8264a"/>`).join('')}<circle cx="60" cy="14" r="8" fill="#ffcb52"/><path d="M63 17A5 5 0 0 1 57 11a5 5 0 1 0 6 6z" fill="#2a1d7a"/></svg>`,
     sym: SYM,

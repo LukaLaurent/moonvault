@@ -50,12 +50,12 @@ MV.B = (() => {
     });
   };
 
-  const held = j => {
+  const held = (j, ms) => {
     const r = j.r, v = (r.pay || 0) + bonus(j.ev);
     if (r.row) B.open.add(r.row.id);
     B.hold += v; MV.emit('bal');
     let fired = false;
-    const tm = setTimeout(() => r.done(), 15000);
+    const tm = setTimeout(() => r.done(), ms || 15000);
     r.done = () => {
       if (fired) return; fired = true; clearTimeout(tm);
       B.hold -= v;
@@ -68,12 +68,12 @@ MV.B = (() => {
 
   const funds = amt => { amt = Math.round(+amt); if (!(amt >= 1) || amt > MV.bal()) { MV.emit('nofunds'); MV.audio.play('err'); return 0; } return amt; };
 
-  B.play = async (game, amt, p) => {
+  B.play = async (game, amt, p, ms) => {
     amt = funds(amt); if (!amt) return null;
     B.pre += amt; MV.emit('bal');
     let j; try { j = await run('play', { game, amt, p }); } finally { B.pre -= amt; }
     if (j.error) { MV.emit('bal'); B.fail(j.error); return null; }
-    return held(j);
+    return held(j, ms);
   };
   B.start = async (game, amt, p) => {
     amt = funds(amt); if (!amt) return null;

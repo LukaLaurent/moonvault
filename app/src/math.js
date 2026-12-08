@@ -465,6 +465,319 @@
     return { hit: k >= 0, all: f.every(c => c.every(x => g[x] === 2)) };
   };
 
+  const R = M.REELS = {};
+  const r2 = v => Math.round(v * 100) / 100;
+  const wpick = (tbl, rnd) => {
+    if (!tbl.sum) Object.defineProperty(tbl, 'sum', { value: tbl.reduce((a, e) => a + e[1], 0) });
+    let r = rnd() * tbl.sum; for (const e of tbl) { r -= e[1]; if (r < 0) return e[0]; } return tbl[0][0];
+  };
+  const some = (n, k, rnd) => { const a = [...Array(n).keys()]; for (let i = 0; i < k; i++) { const j = i + Math.floor(rnd() * (n - i)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
+  const pack = g => g.map(c => c.join(''));
+  const tape = cap => ({ st: [], x: 0, fl: {}, cap, full: false });
+  const add = (o, x) => { o.x = r2(o.x + x); if (o.x >= o.cap) { o.x = o.cap; o.full = true; } return o.x; };
+  const make = (T, rnd, f) => Array.from({ length: T.cols }, (_, c) => Array.from({ length: T.rows }, (_, r) => f(c, r)));
+  const fall = (T, g, gone, f) => g.map((col, c) => {
+    const keep = col.filter((_, r) => !gone.has(c * T.rows + r)), fresh = [];
+    for (let i = keep.length; i < T.rows; i++) fresh.push(f(c));
+    return [...fresh, ...keep];
+  });
+  const put = (T, g, n, ch, rnd, only) => some((only || [...Array(T.cols).keys()]).length, n, rnd).forEach(i => { const c = only ? only[i] : i; g[c][Math.floor(rnd() * T.rows)] = ch; });
+  const finish = (o) => { if (o.full) o.st.push({ k: 'cap' }); return { x: r2(Math.min(o.x, o.cap)), st: o.st, fl: o.fl }; };
+  const step = (pay, n, lo) => { let v = 0; lo.forEach((k, i) => { if (n >= k) v = pay[i]; }); return v; };
+
+  R.titan = {
+    cols: 6, rows: 5, cap: 5000, buys: { fs: 96 }, at: [8, 10, 12],
+    w: [['a', 19], ['b', 18], ['c', 16], ['d', 15], ['e', 12], ['f', 10], ['g', 8.5], ['h', 7.5], ['i', 6]],
+    pay: { a: [0.3, 0.8, 2], b: [0.45, 1, 4], c: [0.55, 1.1, 5], d: [0.8, 1.3, 8], e: [1, 1.6, 10], f: [1.5, 2, 12], g: [2, 5, 15], h: [2.5, 10, 25], i: [10, 25, 50] },
+    scat: { 4: 3, 5: 5, 6: 100 }, fs: 15, more: 5,
+    orb: [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 50, 100, 250, 500],
+    orbW: [[0, 300], [1, 220], [2, 150], [3, 120], [4, 70], [5, 60], [6, 45], [7, 25], [8, 20], [9, 14], [10, 10], [11, 4], [12, 1.5], [13, 0.4], [14, 0.1]],
+    po: [0.006, 0.0525], ps: [0.0274, 0.0268],
+    cell(rnd, f) { const r = rnd(); if (r < this.po[f]) return String.fromCharCode(65 + wpick(this.orbW, rnd)); return wpick(this.w, rnd); },
+    spin(o, rnd, f, S, force) {
+      const T = this;
+      const gen = col => { if (!force && !col.includes('*') && rnd() < T.ps[f]) return '*'; return T.cell(rnd, f); };
+      let g = Array.from({ length: T.cols }, () => { const col = []; for (let r = 0; r < T.rows; r++) col.push(gen(col)); return col; });
+      if (force) put(T, g, force, '*', rnd);
+      o.st.push({ k: 'spin', g: pack(g), left: S && S.left });
+      let win = 0;
+      for (let n = 0; n < 40; n++) {
+        const at = {}; g.forEach((col, c) => col.forEach((s, r) => { if (s >= 'a' && s <= 'i') (at[s] = at[s] || []).push(c * T.rows + r); }));
+        const w = []; let x = 0;
+        for (const s in at) { const p = step(T.pay[s], at[s].length, T.at); if (p) { w.push({ s, c: at[s], x: p }); x += p; } }
+        if (!w.length) break;
+        win = r2(win + x); o.st.push({ k: 'win', w, x: r2(x), run: win });
+        const gone = new Set(w.flatMap(e => e.c)), kept = g.map((col, c) => col.filter((_, r) => !gone.has(c * T.rows + r)));
+        g = kept.map(k => { const fresh = []; while (fresh.length + k.length < T.rows) fresh.unshift(gen([...k, ...fresh])); return [...fresh, ...k]; });
+        o.st.push({ k: 'fall', g: pack(g) });
+      }
+      const orbs = []; let sc = [];
+      g.forEach((col, c) => col.forEach((s, r) => { const i = c * T.rows + r; if (s >= 'A' && s <= 'O') orbs.push([i, T.orb[s.charCodeAt(0) - 65]]); if (s === '*') sc.push(i); }));
+      if (win && orbs.length) {
+        const sum = orbs.reduce((a, e) => a + e[1], 0); if (S) S.m += sum;
+        const m = S ? S.m : sum; win = r2(win * m);
+        o.st.push({ k: 'orb', o: orbs, m, x: win });
+      }
+      if (win) add(o, win);
+      o.st.push({ k: 'end', x: win, t: o.x });
+      return sc;
+    },
+    run(rnd, buy) {
+      const T = this, o = tape(T.cap), sc = T.spin(o, rnd, 0, null, buy ? 4 : 0);
+      if (sc.length >= 4) {
+        const p = T.scat[Math.min(6, sc.length)]; add(o, p); o.fl.bonus = 1;
+        o.st.push({ k: 'scat', c: sc, x: p, t: o.x }, { k: 'intro', n: T.fs, b: 'fs' });
+        const S = { left: T.fs, m: 0 }, from = o.x;
+        for (let n = 0; S.left > 0 && n < 100 && !o.full; n++) {
+          S.left--; const z = T.spin(o, rnd, 1, S);
+          if (z.length >= 3) { S.left += T.more; o.st.push({ k: 'more', c: z, n: T.more, left: S.left }); }
+        }
+        o.st.push({ k: 'outro', x: r2(o.x - from) });
+      }
+      return finish(o);
+    }
+  };
+
+  R.candy = {
+    cols: 7, rows: 7, cap: 5000, buys: { fs: 95 },
+    w: [['a', 19], ['b', 18], ['c', 15], ['d', 13], ['e', 10], ['f', 8], ['g', 7]],
+    at: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    pay: { a: [0.3, 0.4, 0.5, 0.6, 0.8, 1.5, 2.5, 4, 6, 10, 20], b: [0.4, 0.5, 0.6, 0.8, 1, 2, 3, 5, 8, 14, 25], c: [0.5, 0.7, 0.9, 1.2, 1.5, 2.5, 4, 7, 10, 18, 30], d: [0.7, 0.9, 1.2, 1.6, 2, 3.5, 6, 10, 15, 25, 40], e: [1, 1.4, 1.8, 2.4, 3, 5, 8, 14, 22, 40, 60], f: [1.5, 2, 2.5, 3.5, 4.5, 7, 12, 20, 35, 60, 100], g: [2, 3, 4, 5, 7, 10, 18, 30, 50, 90, 150] },
+    fs: { 3: 10, 4: 12, 5: 15, 6: 20, 7: 30 }, top: 128,
+    pw: [0.006, 0.02], ps: [0.0079, 0.0079],
+    clusters(g) {
+      const T = this, out = [], N = T.rows, at = (c, r) => g[c][r];
+      for (const s of 'abcdefg') {
+        const seen = new Set();
+        for (let c = 0; c < N; c++) for (let r = 0; r < N; r++) {
+          const i = c * N + r; if (at(c, r) !== s || seen.has(i)) continue;
+          const q = [i], cl = []; seen.add(i);
+          while (q.length) {
+            const j = q.pop(); cl.push(j); const x = Math.floor(j / N), y = j % N;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const a = x + dx, b = y + dy; if (a < 0 || b < 0 || a >= N || b >= N) continue;
+              const k = a * N + b, ch = g[a][b]; if ((ch === s || ch === 'W') && !seen.has(k)) { seen.add(k); q.push(k); }
+            }
+          }
+          if (cl.length >= 5) out.push({ s, c: cl });
+        }
+      }
+      return out;
+    },
+    spin(o, rnd, f, S, force) {
+      const T = this, sp = S ? S.sp : Array(49).fill(0);
+      const gen = col => { const r = rnd(); if (!force && r < T.ps[f] && !col.includes('*')) return '*'; if (r > 1 - T.pw[f]) return 'W'; return wpick(T.w, rnd); };
+      let g = Array.from({ length: 7 }, () => { const col = []; for (let r = 0; r < 7; r++) col.push(gen(col)); return col; });
+      if (force) put(T, g, force, '*', rnd);
+      o.st.push({ k: 'spin', g: pack(g), left: S && S.left, keep: S ? 1 : 0 });
+      let win = 0;
+      for (let n = 0; n < 60; n++) {
+        const cl = T.clusters(g); if (!cl.length) break;
+        let x = 0;
+        cl.forEach(e => { const m = e.c.reduce((a, i) => a + (sp[i] >= 2 ? sp[i] : 0), 0) || 1; e.m = m; e.x = r2(step(T.pay[e.s], e.c.length, T.at) * m); x += e.x; });
+        const gone = new Set(cl.flatMap(e => e.c));
+        gone.forEach(i => { sp[i] = sp[i] ? Math.min(T.top, sp[i] * 2) : S ? 2 : 1; });
+        win = r2(win + x);
+        o.st.push({ k: 'win', w: cl, x: r2(x), run: win, sp: sp.slice() });
+        const kept = g.map((col, c) => col.filter((_, r) => !gone.has(c * 7 + r)));
+        g = kept.map(k => { const fresh = []; while (fresh.length + k.length < 7) fresh.unshift(gen([...k, ...fresh])); return [...fresh, ...k]; });
+        o.st.push({ k: 'fall', g: pack(g) });
+      }
+      if (win) add(o, win);
+      o.st.push({ k: 'end', x: win, t: o.x });
+      const sc = []; g.forEach((col, c) => col.forEach((s, r) => { if (s === '*') sc.push(c * 7 + r); }));
+      return sc;
+    },
+    run(rnd, buy) {
+      const T = this, o = tape(T.cap), sc = T.spin(o, rnd, 0, null, buy ? 3 : 0);
+      if (sc.length >= 3) {
+        const n0 = T.fs[Math.min(7, sc.length)]; o.fl.bonus = 1;
+        o.st.push({ k: 'scat', c: sc, x: 0, t: o.x }, { k: 'intro', n: n0, b: 'fs' });
+        const S = { left: n0, sp: Array(49).fill(0) }; some(49, 8, rnd).forEach(i => { S.sp[i] = 2; }); o.st.push({ k: 'spots', sp: S.sp.slice() }); const from = o.x;
+        for (let n = 0; S.left > 0 && n < 100 && !o.full; n++) {
+          S.left--; const z = T.spin(o, rnd, 1, S);
+          if (z.length >= 3) { const m = T.fs[Math.min(7, z.length)]; S.left += m; o.st.push({ k: 'more', c: z, n: m, left: S.left }); }
+        }
+        o.st.push({ k: 'outro', x: r2(o.x - from) });
+      }
+      return finish(o);
+    }
+  };
+
+  const lineWins = (g, lines, pay, wild, ok) => {
+    const out = [];
+    lines.forEach((ln, i) => {
+      const seq = ln.map((y, x) => g[x][y]), isW = s => wild.includes(s);
+      let nw = 0; while (nw < seq.length && isW(seq[nw])) nw++;
+      let best = null; const base = seq.find(s => !isW(s));
+      if (pay.W && nw >= 3) best = { s: 'W', n: nw, x: pay.W[nw - 3] };
+      if (base && pay[base]) {
+        let n = 0; while (n < seq.length && (seq[n] === base || isW(seq[n]))) n++;
+        const P = pay[base], p = P[n - (6 - P.length)] || 0;
+        if (p && (!best || p > best.x)) best = { s: base, n, x: p };
+      }
+      if (best) out.push({ s: best.s, l: i, c: ln.slice(0, best.n).map((y, x) => x * g[0].length + y), x: best.x });
+    });
+    return out;
+  };
+
+  R.book = {
+    cols: 5, rows: 3, cap: 5000, buys: { fs: 43 }, lines: M.SLOT.lines,
+    w: [['h', 5], ['p', 7], ['e', 9], ['s', 9], ['A', 14], ['K', 14], ['Q', 16], ['J', 17], ['T', 17]],
+    pay: { h: [0.8, 7, 60, 500], p: [0.4, 3, 25, 150], e: [0.3, 2, 8, 60], s: [0.3, 2, 8, 60], A: [0.4, 2, 10], K: [0.35, 2, 10], Q: [0.2, 1.5, 7], J: [0.2, 1.5, 7], T: [0.2, 1.5, 7] },
+    min: { h: 2, p: 2, e: 2, s: 2 }, scat: { 3: 3, 4: 20, 5: 200 }, fs: 10, pb: [0.1078, 0.115],
+    ex: [['h', 4], ['p', 5], ['e', 6], ['s', 6], ['A', 8], ['K', 8], ['Q', 9], ['J', 9], ['T', 9]],
+    spin(o, rnd, f, S, force) {
+      const T = this, g = make(T, rnd, () => wpick(T.w, rnd));
+      if (force) put(T, g, force, 'B', rnd);
+      else g.forEach(col => { if (rnd() < T.pb[f]) col[Math.floor(rnd() * 3)] = 'B'; });
+      o.st.push({ k: 'spin', g: pack(g), left: S && S.left });
+      const w = lineWins(g, T.lines, T.pay, 'B');
+      let x = r2(w.reduce((a, e) => a + e.x, 0));
+      const sc = []; g.forEach((col, c) => col.forEach((s, r) => { if (s === 'B') sc.push(c * 3 + r); }));
+      if (w.length) { o.st.push({ k: 'win', w, x, run: x }); }
+      if (S) {
+        const cols = []; g.forEach((col, c) => { if (col.includes(S.s)) cols.push(c); });
+        const P = T.pay[S.s], p = cols.length >= (T.min[S.s] || 3) ? r2(10 * (P[cols.length - (6 - P.length)] || 0)) : 0;
+        if (p) { x = r2(x + p); o.st.push({ k: 'exp', s: S.s, cols, x: p, run: x }); }
+      }
+      if (x) add(o, x);
+      o.st.push({ k: 'end', x, t: o.x });
+      return sc;
+    },
+    run(rnd, buy) {
+      const T = this, o = tape(T.cap), sc = T.spin(o, rnd, 0, null, buy ? 3 : 0);
+      if (sc.length >= 3) {
+        const p = T.scat[sc.length]; add(o, p); o.fl.bonus = 1;
+        const S = { left: T.fs, s: wpick(T.ex, rnd) }; 
+        o.st.push({ k: 'scat', c: sc, x: p, t: o.x }, { k: 'intro', n: T.fs, b: 'fs', s: S.s });
+        const from = o.x;
+        for (let n = 0; S.left > 0 && n < 100 && !o.full; n++) {
+          S.left--; const z = T.spin(o, rnd, 1, S);
+          if (z.length >= 3) { const q = T.scat[z.length]; add(o, q); S.left += T.fs; o.st.push({ k: 'scat', c: z, x: q, t: o.x }, { k: 'more', c: z, n: T.fs, left: S.left }); }
+        }
+        o.st.push({ k: 'outro', x: r2(o.x - from) });
+      }
+      return finish(o);
+    }
+  };
+
+  R.outlaw = {
+    cols: 5, rows: 5, cap: 10000, buys: { duel: 108, heist: 60 },
+    lines: [[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[3,3,3,3,3],[4,4,4,4,4],[0,1,2,1,0],[1,2,3,2,1],[2,3,4,3,2],[2,1,0,1,2],[3,2,1,2,3],[4,3,2,3,4],[0,1,0,1,0],[4,3,4,3,4],[1,0,1,0,1],[3,4,3,4,3]],
+    w: [['a', 6], ['b', 7], ['c', 8], ['d', 9], ['A', 13], ['K', 13], ['Q', 14], ['J', 15], ['T', 15]],
+    pay: { W: [2, 5, 20], a: [2, 5, 20], b: [1.5, 4, 15], c: [1, 3, 10], d: [1, 2.5, 8], A: [0.2, 0.6, 2], K: [0.2, 0.6, 2], Q: [0.2, 0.5, 1.5], J: [0.1, 0.4, 1], T: [0.1, 0.4, 1] },
+    pw: [0.02, 0.03, 0.0347], pv: [0.014, 0.107, 0], ps: 0.139,
+    vm: [[2, 30], [3, 24], [4, 14], [5, 12], [8, 8], [10, 6], [15, 3], [20, 2], [25, 1.2], [50, 0.5], [100, 0.2]],
+    fs: 10,
+    spin(o, rnd, f, S, force) {
+      const T = this, g = make(T, rnd, () => rnd() < T.pw[f] ? 'W' : wpick(T.w, rnd));
+      g.forEach(col => { if (rnd() < T.pv[f]) col[Math.floor(rnd() * 5)] = 'V'; });
+      if (force) put(T, g, 3, force, rnd);
+      else if (!f) g.forEach(col => { const r = rnd(); if (r < T.ps) col[Math.floor(rnd() * 5)] = r < T.ps * 0.42 ? 'D' : 'H'; });
+      if (f === 2) { S.keep.forEach(i => { g[Math.floor(i / 5)][i % 5] = 'W'; }); }
+      o.st.push({ k: 'spin', g: pack(g), left: S && S.left, hold: f === 2 ? S.keep.slice() : undefined });
+      if (f === 2) { const nw = []; g.forEach((col, c) => col.forEach((s, r) => { const i = c * 5 + r; if (s === 'W' && !S.keep.includes(i)) nw.push(i); })); if (nw.length) { S.keep.push(...nw); o.st.push({ k: 'stick', c: nw }); } }
+      const e = g.map(col => col.includes('V') ? Array(5).fill('W') : col), vm = {};
+      let w = lineWins(e, T.lines, T.pay, 'W');
+      g.forEach((col, c) => { if (col.includes('V') && w.some(v => v.c.length > c)) vm[c] = { c, r: col.indexOf('V'), m: wpick(T.vm, rnd), o: wpick(T.vm, rnd) }; });
+      const vs = Object.values(vm);
+      if (vs.length) o.st.push({ k: 'duel', v: vs });
+      w.forEach(v => { const m = vs.reduce((a, d) => a + (d.c < v.c.length ? d.m : 0), 0) || 1; v.m = m; v.x = r2(v.x * m); });
+      const x = r2(w.reduce((a, v) => a + v.x, 0));
+      if (x) { o.st.push({ k: 'win', w, x, run: x }); add(o, x); }
+      o.st.push({ k: 'end', x, t: o.x });
+      const cnt = ch => { const L = []; g.forEach((col, c) => col.forEach((s, r) => { if (s === ch) L.push(c * 5 + r); })); return L; };
+      return { D: cnt('D'), H: cnt('H') };
+    },
+    run(rnd, buy) {
+      const T = this, o = tape(T.cap), z = T.spin(o, rnd, 0, null, buy === 'duel' ? 'D' : buy === 'heist' ? 'H' : 0);
+      const b = z.D.length >= 3 ? 'duel' : z.H.length >= 3 ? 'heist' : '';
+      if (b) {
+        const S = { left: T.fs, keep: b === 'heist' ? z.H.slice() : [] }, f = b === 'duel' ? 1 : 2, from = o.x; o.fl.bonus = 1;
+        o.st.push({ k: 'scat', c: b === 'duel' ? z.D : z.H, x: 0, t: o.x }, { k: 'intro', n: T.fs, b });
+        while (S.left > 0 && !o.full) { S.left--; T.spin(o, rnd, f, S); }
+        o.st.push({ k: 'outro', x: r2(o.x - from) });
+      }
+      return finish(o);
+    }
+  };
+
+  R.dragon = {
+    cols: 5, rows: 4, cap: 5000, buys: { hold: 53, fs: 60 },
+    w: [['a', 7], ['b', 8], ['c', 9], ['d', 10], ['A', 14], ['K', 14], ['Q', 15], ['J', 15]],
+    pay: { a: [0.4, 1, 3], b: [0.3, 0.7, 2], c: [0.25, 0.6, 1.5], d: [0.2, 0.5, 1.2], A: [0.07, 0.2, 0.5], K: [0.07, 0.2, 0.5], Q: [0.05, 0.15, 0.4], J: [0.05, 0.15, 0.4] },
+    pw: [0.03, 0.107], pc: 0.085, ps: 0.18,
+    cv: [[1, 30], [2, 30], [3, 16], [4, 10], [5, 7], [8, 4], [10, 2], [20, 1]],
+    jp: { mini: 15, minor: 50, major: 200, grand: 1000 },
+    special: [['coin', 900], ['mini', 14], ['minor', 4], ['major', 0.8], ['coll', 22], ['dbl', 14]],
+    need: 6, fs: 8, ph: 0.07,
+    ways(g) {
+      const out = [], val = { W: 1, X: 2, Y: 3 };
+      for (const s of 'abcdAKQJ') {
+        let n = 0, ways = 1; const cells = [];
+        for (let c = 0; c < 5; c++) {
+          let k = 0; g[c].forEach((ch, r) => { if (ch === s) { k++; cells.push(c * 4 + r); } else if (val[ch]) { k += val[ch]; cells.push(c * 4 + r); } });
+          if (!k) break; n++; ways *= k;
+        }
+        if (n >= 3) out.push({ s, c: cells.filter(i => i < n * 4), n, ways, x: r2(this.pay[s][n - 3] * ways) });
+      }
+      return out;
+    },
+    spin(o, rnd, f, S, force) {
+      const T = this, coin = f ? 0 : T.pc;
+      const g = make(T, rnd, c => { const r = rnd(); if (r < coin) return 'O'; if (c > 0 && c < 4 && r > 1 - T.pw[f]) return f ? (rnd() < 0.7 ? 'X' : 'Y') : 'W'; return wpick(T.w, rnd); });
+      if (!f && !force) [0, 2, 4].forEach(c => { if (rnd() < T.ps) g[c][Math.floor(rnd() * 4)] = '*'; });
+      if (f) [0, 2, 4].forEach(c => { if (rnd() < T.ps * 0.6) g[c][Math.floor(rnd() * 4)] = '*'; });
+      if (force) g.forEach((col, c) => col.forEach((s, r) => { if (s === 'O') g[c][r] = wpick(T.w, rnd); }));
+      if (force === 'fs') put(T, g, 3, '*', rnd, [0, 2, 4]);
+      if (force === 'hold') some(20, 6, rnd).forEach(i => { g[Math.floor(i / 4)][i % 4] = 'O'; });
+      const v = {}, sc = []; g.forEach((col, c) => col.forEach((s, r) => { if (s === 'O') v[c * 4 + r] = wpick(T.cv, rnd); if (s === '*') sc.push(c * 4 + r); }));
+      o.st.push({ k: 'spin', g: pack(g), left: S && S.left, v });
+      const w = T.ways(g), x = r2(w.reduce((a, e) => a + e.x, 0));
+      if (x) { o.st.push({ k: 'win', w, x, run: x }); add(o, x); }
+      o.st.push({ k: 'end', x, t: o.x });
+      return { sc, v };
+    },
+    hold(o, rnd, v) {
+      const T = this, cells = {}; let life = 3;
+      const val = e => e.v;
+      for (const i in v) cells[i] = { t: 'coin', v: v[i] };
+      o.st.push({ k: 'intro', b: 'hold', n: 3, v: JSON.parse(JSON.stringify(cells)) });
+      const from = o.x;
+      while (life > 0 && Object.keys(cells).length < 20) {
+        life--; const got = [];
+        const fill = Object.keys(cells).length, p = T.ph * (fill < 9 ? 1.25 : fill < 13 ? 1 : fill < 17 ? 0.8 : 0.6);
+        for (let i = 0; i < 20; i++) {
+          if (cells[i] || rnd() >= p) continue;
+          const t = wpick(T.special, rnd), sum = r2(Object.values(cells).reduce((a, e) => a + e.v, 0)), q = { i, t };
+          if (t === 'coin') q.v = wpick(T.cv, rnd);
+          else if (t === 'coll') q.v = sum;
+          else if (t === 'dbl') { q.v = 1; for (const j in cells) if (cells[j].t === 'coin') cells[j].v = r2(cells[j].v * 2); }
+          else q.v = T.jp[t];
+          cells[i] = { t, v: q.v }; q.sum = r2(Object.values(cells).reduce((a, e) => a + e.v, 0)); got.push(q);
+        }
+        if (got.length) life = 3;
+        o.st.push({ k: 'resp', got, life });
+      }
+      let x = r2(Object.values(cells).reduce((a, e) => a + val(e), 0));
+      const full = Object.keys(cells).length === 20; if (full) { x = r2(x + T.jp.grand); o.st.push({ k: 'grand', x: T.jp.grand }); }
+      add(o, x); o.st.push({ k: 'collect', x, t: o.x }, { k: 'outro', x: r2(o.x - from) });
+    },
+    run(rnd, buy) {
+      const T = this, o = tape(T.cap), z = T.spin(o, rnd, 0, null, buy);
+      if (z.sc.length >= 3) {
+        o.fl.bonus = 1; o.st.push({ k: 'scat', c: z.sc, x: 0, t: o.x }, { k: 'intro', n: T.fs, b: 'fs' });
+        const S = { left: T.fs }, from = o.x;
+        for (let n = 0; S.left > 0 && n < 100 && !o.full; n++) { S.left--; const q = T.spin(o, rnd, 1, S); if (q.sc.length >= 3) { S.left += 4; o.st.push({ k: 'more', c: q.sc, n: 4, left: S.left }); } }
+        o.st.push({ k: 'outro', x: r2(o.x - from) });
+      }
+      if (Object.keys(z.v).length >= T.need && !o.full) { o.fl.bonus = 1; o.st.push({ k: 'scat', c: Object.keys(z.v).map(Number), x: 0, t: o.x }); T.hold(o, rnd, z.v); }
+      return finish(o);
+    }
+  };
+  M.REEL_IDS = Object.keys(R);
+
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })();

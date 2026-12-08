@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '2.8.4', games: {}, gameOrder: [], NEW_GAMES: ['snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
+const MV = window.MV = { VERSION: '2.9.0', games: {}, gameOrder: [], NEW_GAMES: ['titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -7,7 +7,9 @@ MV.LIVE = ['crash', 'roulette', 'blackjack'];
 MV.isMp = id => !!(MV.games[id] && (MV.games[id].cat || MV.LIVE.includes(id)));
 MV.mpRank = id => MV.games[id].cat === 'duel' ? 1 : 0;
 MV.mpList = () => MV.gameOrder.filter(MV.isMp).sort((a, b) => MV.mpRank(a) - MV.mpRank(b));
-MV.soloList = () => MV.gameOrder.filter(id => !MV.isMp(id));
+MV.isReel = id => !!(MV.games[id] && MV.games[id].reel);
+MV.soloList = () => MV.gameOrder.filter(id => !MV.isMp(id) && !MV.isReel(id));
+MV.reelList = () => MV.gameOrder.filter(MV.isReel);
 MV.isNew = id => (MV.NEW_GAMES || []).includes(id) && !((MV.ls && MV.ls.get('moonvault.seen')) || []).includes(id);
 MV.markSeen = id => { if (!MV.isNew(id)) return; const a = MV.ls.get('moonvault.seen') || []; a.push(id); MV.ls.put('moonvault.seen', a); };
 MV.sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -135,6 +137,16 @@ MV.audio = (() => {
     card: () => noise(0.07, 0, 0.35, 2500),
     chip: () => { tone(2400, 0.04, 'square', 0, 0.12); tone(3100, 0.05, 'square', 0.02, 0.08); },
     coin: () => [1318, 1760].forEach((f, i) => tone(f, 0.12, 'square', i * 0.06, 0.15)),
+    stop: () => { tone(150, 0.09, 'sine', 0, 0.5, 70); noise(0.05, 0, 0.18, 1800); },
+    whoosh: () => noise(0.3, 0, 0.14, 1500),
+    pop: () => { tone(500 + Math.random() * 200, 0.1, 'sine', 0, 0.35, 1400); noise(0.08, 0, 0.12, 3000); },
+    zap: () => { noise(0.35, 0, 0.5, 1800); tone(1800, 0.3, 'sawtooth', 0, 0.14, 120); },
+    shot: () => { noise(0.28, 0, 0.9, 400); tone(220, 0.2, 'square', 0, 0.25, 50); },
+    antic: () => { tone(220, 1, 'sawtooth', 0, 0.07, 880); tone(330, 1, 'triangle', 0, 0.14, 1320); },
+    scatter: () => [784, 1175, 1568].forEach((f, i) => tone(f, 0.3, 'sine', i * 0.05, 0.4)),
+    gong: () => { tone(98, 1.6, 'sine', 0, 0.8); tone(147, 1.3, 'triangle', 0, 0.3); tone(233, 0.9, 'sine', 0, 0.2); noise(0.4, 0, 0.12, 2500); },
+    fanfare: () => [[392, 0], [523, 0.14], [659, 0.28], [784, 0.42], [1047, 0.6], [784, 0.6], [523, 0.6]].forEach(([f, a]) => tone(f, 0.5, 'triangle', a, 0.3)),
+    lock: () => { tone(880, 0.07, 'square', 0, 0.12); tone(1320, 0.14, 'sine', 0.05, 0.3); },
     err: () => tone(160, 0.18, 'square', 0, 0.15),
     lvl: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 'triangle', i * 0.11, 0.35)),
     rise: () => tone(300, 0.4, 'sine', 0, 0.12, 900)

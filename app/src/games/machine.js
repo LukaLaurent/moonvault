@@ -1,0 +1,337 @@
+MV.Machine = (() => {
+  const TAU = Math.PI * 2;
+  const EZ = {
+    lin: k => k, out: k => 1 - Math.pow(1 - k, 3), in: k => k * k, io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
+    back: k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2),
+    reel: k => { const a = 1.04; return k < .85 ? a * (1 - Math.pow(1 - k / .85, 2.2)) : a - .04 * EZ.io((k - .85) / .15); },
+    land: k => k < .7 ? Math.pow(k / .7, 2) : 1 - Math.sin((k - .7) / .3 * Math.PI) * .045
+  };
+  const hex = (c, a) => { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+
+  return (id, D, { panel, stage }) => {
+    const t = MV.t, UI = MV.UI, $ = UI.$, $$ = UI.$$, A = MV.ReelArt, T = MM.REELS[id], opt = () => MV.save.opt;
+    const { cols, rows } = T, N = cols * rows, snd = n => MV.audio.play(n);
+    stage.classList.add('mx-stage');
+    stage.innerHTML = `<div class="mx mx-${id}"><canvas class="mx-c"></canvas><div class="mx-top"><div class="mx-logo">${D.logo}</div><div class="mx-fs num"></div></div><div class="mx-ban"></div><div class="mx-win num"><small>${t('mx.win')}</small><b></b></div><div class="mx-full"></div></div>`;
+    const root = $('.mx', stage), cv = $('.mx-c', stage), x = cv.getContext('2d'), fsEl = $('.mx-fs', stage), ban = $('.mx-ban', stage), winEl = $('.mx-win', stage), full = $('.mx-full', stage);
+    let W = 0, H = 0, cell = 60, gx = 0, gy = 0, dpr = 1, dead = false, raf = 0, lastT = 0, clock = 0, rush = 1, shake = 0, flash = 0, flashC = '#ffffff';
+    let mode = '', base = 100, tot = 0, shown = { v: 0 }, running = false, lines = [], dim = 0, spots = null, sockets = null, rolling = null, reelWild = {}, hold = new Set(), antic = -1;
+    let tws = [], parts = [], texts = [], bolts = [], dust = [];
+    const img = {}, spr = {}, bgs = {};
+    const orbTier = v => v >= 100 ? 'o4' : v >= 25 ? 'o3' : v >= 10 ? 'o2' : v >= 5 ? 'o1' : 'o0';
+    const orbVal = ch => T.orb && ch >= 'A' && ch <= 'O' ? T.orb[ch.charCodeAt(0) - 65] : 0;
+    const key = ch => T.orb && orbVal(ch) ? orbTier(orbVal(ch)) : ch;
+    const C = i => [Math.floor(i / rows), i % rows];
+    const px = c => gx + c * cell + cell / 2, py = r => gy + r * cell + cell / 2;
+    const at = i => { const [c, r] = C(i); return [px(c), py(r)]; };
+
+    const tw = (o, to, ms, ez = 'out', delay = 0) => new Promise(res => {
+      if (dead) { Object.assign(o, to); return res(); }
+      tws.push({ o, to, from: null, ms: Math.max(1, ms), e: EZ[ez], t: -delay, res });
+    });
+    const wait = ms => tw({}, {}, ms);
+    const fly = (txt, X, Y, col = '#fff3a8', size = 26, life = 1100) => texts.push({ txt: String(txt), x: X, y: Y, col, size, life, max: life });
+    const burst = (X, Y, n, col, pow = 4, o = {}) => { if (opt().fast) n = Math.ceil(n / 2); for (let i = 0; i < n && parts.length < 500; i++) { const a = Math.random() * TAU, v = pow * (.3 + Math.random()); parts.push({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), g: o.g == null ? .14 : o.g, s: (o.s || 4) * (.5 + Math.random()), col: Array.isArray(col) ? col[Math.floor(Math.random() * col.length)] : col, life: 500 + Math.random() * 500, max: 1000, k: o.k || 'dot', r: Math.random() * 6, vr: (Math.random() - .5) * .3 }); } };
+    const bolt = (x1, y1, x2, y2, col = '#bfe6ff') => { const L = [], n = 9; for (let i = 0; i <= n; i++) { const k = i / n, j = i && i < n ? (Math.random() - .5) * 46 : 0; L.push([x1 + (x2 - x1) * k + j, y1 + (y2 - y1) * k + j * .6]); } bolts.push({ L, life: 320, max: 320, col }); };
+    const boom = (n = 12, f = 0, c = '#ffffff') => { shake = Math.max(shake, n); if (f) { flash = f; flashC = c; } };
+    const banner = async (html, ms = 1100, cls = '') => { ban.innerHTML = `<div class="mx-b ${cls}">${html}</div>`; await wait(ms); ban.innerHTML = ''; };
+
+    const cellOf = ch => ({ ch, dx: 0, dy: 0, s: 1, a: 1, rot: 0, hl: 0, val: 0 });
+    const rndCh = () => { const L = D.filler; return L[Math.floor(Math.random() * L.length)]; };
+    let G = Array.from({ length: cols }, () => Array.from({ length: rows }, () => cellOf(rndCh())));
+    let R = Array.from({ length: cols }, () => null);
+    const each = f => { for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) f(G[c][r], c, r, c * rows + r); };
+    const g = i => { const [c, r] = C(i); return G[c][r]; };
+
+    const raster = (k, size) => {
+      const id2 = k + '@' + size; if (spr[id2]) return spr[id2];
+      const im = img[k]; if (!im || !im.complete || !im.naturalWidth) return null;
+      const c = document.createElement('canvas'); c.width = c.height = size; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 0, size, size);
+      const b = document.createElement('canvas'); b.width = size; b.height = Math.round(size * 1.5); const z = b.getContext('2d'); z.globalAlpha = .16; for (let i = 0; i < 9; i++) z.drawImage(c, 0, size * .5 * i / 8);
+      return spr[id2] = { c, b };
+    };
+    Promise.all(Object.keys(A[id]).map(k => new Promise(res => { const im = img[k] = new Image(); im.onload = im.onerror = res; im.src = A.uri(id, k); }))).then(() => { for (const k in spr) delete spr[k]; });
+
+    const layout = () => {
+      const w = stage.clientWidth; if (!w) return;
+      const narrow = w < 560, top = narrow ? 92 : 70, bot = narrow ? 66 : 70;
+      const cm = Math.min((w - (narrow ? 20 : 48)) / cols, (narrow ? 560 : Math.max(380, Math.min(innerHeight - 290, 520))) / rows);
+      W = w; cell = Math.floor(Math.min(cm, 150)); H = Math.max(cell * rows + top + bot, stage.clientHeight > 300 ? stage.parentElement.clientHeight && !narrow ? Math.min(stage.parentElement.clientHeight - 2, 760) : 0 : 0);
+      gx = (W - cell * cols) / 2; gy = top + Math.max(0, (H - top - bot - cell * rows) / 2);
+      dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; root.style.height = H + 'px';
+      for (const k in spr) delete spr[k]; for (const k in bgs) delete bgs[k];
+      dust = Array.from({ length: narrow ? 18 : 34 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 1 + Math.random() * 3, v: .2 + Math.random() * .6, p: Math.random() * 6 }));
+    };
+    const bg = () => {
+      if (bgs[mode]) return bgs[mode];
+      const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const q = c.getContext('2d'); q.scale(dpr, dpr); A.bg[id](q, W, H, mode);
+      return bgs[mode] = c;
+    };
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+    const label = (s, X, Y, z, f = '#fff', st = '#2a1000', max = 0) => {
+      x.font = `900 ${z}px "Arial Black",Bahnschrift,Arial,sans-serif`; if (max) { const m = x.measureText(s).width; if (m > max) x.font = `900 ${z * max / m}px "Arial Black",Bahnschrift,Arial,sans-serif`; }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = Math.max(3, z * .18); x.strokeStyle = st; x.strokeText(s, X, Y); x.fillStyle = f; x.fillText(s, X, Y);
+    };
+    const drawSym = (ch, X, Y, o, blur) => {
+      const k = o && o.k || key(ch), z = cell * (D.scale || .88), sp = raster(k, Math.max(8, Math.round(z * dpr))); if (!sp) return;
+      if (blur) { x.drawImage(sp.b, X - z / 2, Y - z * .75, z, z * 1.5); return; }
+      const s = o ? o.s : 1; if (s <= .01) return;
+      x.save(); x.translate(X, Y); if (o && o.rot) x.rotate(o.rot); x.scale(s, s);
+      if (o && o.hl > 0) { const gr = x.createRadialGradient(0, 0, 0, 0, 0, cell * .62); gr.addColorStop(0, hex(D.hl || '#ffe36b', .75 * o.hl)); gr.addColorStop(1, hex(D.hl || '#ffe36b', 0)); x.fillStyle = gr; x.fillRect(-cell * .62, -cell * .62, cell * 1.24, cell * 1.24); const p = 1 + Math.sin(clock / 110) * .07 * o.hl; x.scale(p, p); }
+      x.globalAlpha *= o ? Math.max(0, Math.min(1, o.a)) : 1;
+      x.drawImage(sp.c, -z / 2, -z / 2, z, z);
+      const ov = orbVal(ch); if (ov) label('x' + ov, 0, cell * .04, cell * .27, '#fff', '#2a0a4a', cell * .6);
+      if (o && o.val) { const nm = o.tag && ['mini', 'minor', 'major'].includes(o.tag) ? o.tag.toUpperCase() : 0; if (nm) { label(nm, 0, -cell * .06, cell * .19, '#fff', '#14040a', cell * .66); label(o.val + 'x', 0, cell * .14, cell * .17, '#fff3a8', '#14040a', cell * .6); } else label(+o.val.toFixed(1) + 'x', 0, o.tag === 'coll' ? cell * .24 : 0, cell * .26, '#fff', '#5a2400', cell * .66); }
+      x.restore();
+    };
+
+    const draw = dt => {
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const b = bg(); x.globalAlpha = 1; x.drawImage(b, 0, 0, W, H);
+      x.save(); if (shake > .3) x.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+      dust.forEach(d => { d.y += (D.rise ? -1 : 1) * d.v * dt * .06; d.x += Math.sin(clock / 900 + d.p) * .3; if (d.y < -5) d.y = H + 5; if (d.y > H + 5) d.y = -5; x.globalAlpha = .25 + .25 * Math.sin(clock / 500 + d.p); x.fillStyle = D.dust || '#fff'; x.beginPath(); x.arc(d.x, d.y, d.s, 0, TAU); x.fill(); });
+      x.globalAlpha = 1;
+      const fw = cell * cols, fh = cell * rows, pad = 8;
+      x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 26; x.shadowOffsetY = 8; rr(gx - pad, gy - pad, fw + pad * 2, fh + pad * 2, 16); x.fillStyle = D.frame[mode ? 1 : 0]; x.fill(); x.shadowBlur = 0; x.shadowOffsetY = 0;
+      const lg = x.createLinearGradient(0, gy - pad, 0, gy + fh + pad); D.rim.forEach((c, i) => lg.addColorStop(i / (D.rim.length - 1), c)); x.strokeStyle = lg; x.lineWidth = 5; x.stroke();
+      for (let c = 0; c < cols; c++) { x.fillStyle = c % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.12)'; x.fillRect(gx + c * cell, gy, cell, fh); if (antic === c) { x.fillStyle = hex(D.hl || '#ffe36b', .22 + .16 * Math.sin(clock / 70)); x.fillRect(gx + c * cell, gy, cell, fh); } }
+      x.save(); rr(gx - 2, gy - 2, fw + 4, fh + 4, 8); x.clip();
+      if (spots) spots.forEach((v, i) => { if (!v) return; const [X, Y] = at(i), w = cell * .92; rr(X - w / 2, Y - w / 2, w, w, 10); x.fillStyle = v >= 2 ? hex(v >= 32 ? '#ff3b55' : v >= 8 ? '#ff9c1f' : '#ffd21f', .5) : 'rgba(255,255,255,.16)'; x.fill(); if (v >= 2) { x.strokeStyle = '#fff3a8'; x.lineWidth = 1.5; x.stroke(); } });
+      if (sockets) for (let i = 0; i < N; i++) { const [X, Y] = at(i); x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.arc(X, Y, cell * .41, 0, TAU); x.fill(); x.strokeStyle = 'rgba(255,200,110,.3)'; x.lineWidth = 2; x.stroke(); if (rolling && !sockets.has(i)) { x.globalAlpha = .4; const o = ((clock * .9 + i * 37) % (cell * 1.3)) - cell * .65; x.save(); x.beginPath(); x.arc(X, Y, cell * .41, 0, TAU); x.clip(); drawSym('O', X, Y + o, null, true); x.restore(); x.globalAlpha = 1; } }
+      for (let c = 0; c < cols; c++) {
+        const S = R[c];
+        if (S && !S.done) { const sp = S.v > .012; for (let j = Math.max(0, Math.floor(S.p) - 1); j < Math.min(S.list.length, S.p + rows + 1); j++) drawSym(S.list[j], px(c), gy + (j - S.p) * cell + cell / 2, null, sp); continue; }
+        for (let r = 0; r < rows; r++) { const o = G[c][r]; if (!o || !o.ch) continue; if (o.hl > 0) continue; x.globalAlpha = 1 - dim * .62; drawSym(o.ch, px(c) + o.dx, py(r) + o.dy, o); x.globalAlpha = 1; }
+      }
+      if (hold.size && !sockets) hold.forEach(i => { const [X, Y] = at(i), w = cell * .94; const [c] = C(i); if (R[c] && !R[c].done) { x.fillStyle = D.frame[1]; x.fillRect(X - cell / 2, Y - cell / 2, cell, cell); drawSym('W', X, Y, cellOf('W')); } rr(X - w / 2, Y - w / 2, w, w, 10); x.strokeStyle = hex('#ffd45a', .6 + .3 * Math.sin(clock / 200)); x.lineWidth = 3; x.stroke(); });
+      x.restore();
+      for (const c in reelWild) drawWild(+c, reelWild[c]);
+      each((o, c, r) => { if (o.hl > 0 && o.ch && !(R[c] && !R[c].done)) drawSym(o.ch, px(c) + o.dx, py(r) + o.dy, o); });
+      if (spots) spots.forEach((v, i) => { if (v >= 2) { const [X, Y] = at(i); label('x' + v, X + cell * .2, Y + cell * .32, cell * .21, '#fff', '#b01060'); } });
+      lines.forEach(L => { const k = Math.min(1, L.k); x.strokeStyle = L.col; x.lineWidth = 5; x.lineJoin = x.lineCap = 'round'; x.shadowColor = L.col; x.shadowBlur = 12; x.globalAlpha = .9; x.beginPath(); const n = (L.p.length - 1) * k; L.p.forEach(([X, Y], i) => { if (i <= n) x[i ? 'lineTo' : 'moveTo'](X, Y); else if (i - 1 < n) { const [a, d] = L.p[i - 1], f = n - i + 1; x.lineTo(a + (X - a) * f, d + (Y - d) * f); } }); x.stroke(); x.shadowBlur = 0; x.globalAlpha = 1; });
+      bolts.forEach(B => { x.globalAlpha = B.life / B.max; [[9, hex(B.col, .35)], [3.5, '#fff']].forEach(([w, c]) => { x.strokeStyle = c; x.lineWidth = w; x.lineJoin = 'round'; x.beginPath(); B.L.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.stroke(); }); x.globalAlpha = 1; });
+      parts.forEach(p => { x.globalAlpha = Math.max(0, p.life / p.max); x.fillStyle = p.col; if (p.k === 'coin') { x.beginPath(); x.ellipse(p.x, p.y, p.s * 1.6, p.s * 1.6 * Math.abs(Math.cos(p.r)) + .6, 0, 0, TAU); x.fill(); } else if (p.k === 'shard') { x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.beginPath(); x.moveTo(0, -p.s); x.lineTo(p.s * .8, p.s); x.lineTo(-p.s * .8, p.s * .6); x.fill(); x.restore(); } else { x.beginPath(); x.arc(p.x, p.y, p.s, 0, TAU); x.fill(); } });
+      x.globalAlpha = 1;
+      texts.forEach(f => { const k = f.life / f.max; x.globalAlpha = Math.min(1, k * 3); const s = k > .85 ? 1 + (k - .85) * 3 : 1; const hw = Math.min(W / 2 - 4, 60); label(f.txt, MV.clamp(f.x, hw, W - hw), Math.max(24, f.y - (1 - k) * 34), f.size * s, f.col, '#2a0a10', W - 20); x.globalAlpha = 1; });
+      x.restore();
+      if (flash > .01) { x.globalAlpha = Math.min(1, flash); x.fillStyle = flashC; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+    };
+    const drawWild = (c, w) => {
+      const X = px(c), k = w.k, fh = cell * rows, h = fh * k, cy = gy + (w.r + .5) * cell, y0 = Math.max(gy, cy - h * (w.r + .5) / rows - (k < 1 ? 0 : 0)), y = gy + (y0 - gy) * (1 - k);
+      x.save(); x.beginPath(); x.rect(gx + c * cell, y, cell, Math.max(2, h)); x.clip();
+      const q = x.createLinearGradient(gx + c * cell, 0, gx + c * cell + cell, 0); q.addColorStop(0, '#4a0410'); q.addColorStop(.5, '#d0202a'); q.addColorStop(1, '#4a0410'); x.fillStyle = q; x.fillRect(gx + c * cell, gy, cell, fh);
+      x.fillStyle = 'rgba(255,212,90,.16)'; for (let i = -2; i < 12; i++) { x.save(); x.translate(X, gy + fh / 2); x.rotate(i * TAU / 12 + clock / 4000); x.fillRect(0, -5, fh, 10); x.restore(); }
+      if (w.st < 1) {
+        const z = cell * .8, sp = raster('a', Math.max(8, Math.round(cell * .88 * dpr))), off = w.hit ? w.fall * fh * .5 : 0;
+        if (sp) { x.drawImage(sp.c, X - z / 2, gy + fh * .08, z, z); x.globalAlpha = 1 - (w.fall || 0); x.drawImage(sp.c, X - z / 2, gy + fh * .92 - z + off, z, z); x.globalAlpha = 1; }
+        label('x' + w.m, X, gy + fh * .08 + z + cell * .12, cell * .3, '#fff3a8', '#3a0408', cell * .9); x.globalAlpha = 1 - (w.fall || 0); label('x' + w.o, X, gy + fh * .92 - z - cell * .12 + off, cell * .3, '#fff', '#3a0408', cell * .9); x.globalAlpha = 1;
+      } else { drawSym('W', X, gy + fh * .36, cellOf('W')); label('x' + w.m, X, gy + fh * .36 + cell * .72, cell * (.42 + .03 * Math.sin(clock / 150)), '#fff3a8', '#3a0408', cell * .94); }
+      x.restore(); x.strokeStyle = '#ffd45a'; x.lineWidth = 3; x.strokeRect(gx + c * cell + 1.5, y + 1, cell - 3, Math.max(2, h) - 2);
+    };
+
+    const frame = now => {
+      if (dead) return; raf = requestAnimationFrame(frame);
+      const real = Math.min(50, now - lastT || 16); lastT = now; const dt = real * rush * (opt().fast ? 2.1 : 1);
+      if (!W || (stage.clientWidth && stage.clientWidth !== W)) layout(); if (!W) return;
+      clock += real;
+      const L = tws; tws = [];
+      L.forEach(q => { q.t += dt; if (q.t < 0) { tws.push(q); return; } if (!q.from) { q.from = {}; for (const k in q.to) q.from[k] = q.o[k]; } const k = Math.min(1, q.t / q.ms), e = q.e(k); for (const p in q.to) q.o[p] = q.from[p] + (q.to[p] - q.from[p]) * e; if (k < 1) tws.push(q); else q.res(); });
+      R.forEach(S => { if (S && !S.done) { S.v = Math.abs((S.lp == null ? S.p : S.lp) - S.p) / real; S.lp = S.p; } });
+      const u = real / 16;
+      parts = parts.filter(p => (p.life -= real) > 0); parts.forEach(p => { p.vy += p.g * u; p.x += p.vx * u; p.y += p.vy * u; p.r += p.vr * u; });
+      texts = texts.filter(f => (f.life -= real) > 0); bolts = bolts.filter(b => (b.life -= real) > 0);
+      shake *= Math.pow(.88, u); flash *= Math.pow(.9, u);
+      draw(real);
+    };
+
+    const amt = v => MV.fmt(Math.floor(base * v + 1e-6));
+    const showWin = async (v, ms = 450) => {
+      if (v <= 0) { shown.v = 0; winEl.classList.remove('on'); return; }
+      winEl.classList.add('on'); const el = $('b', winEl), o = shown; let tick = 0;
+      const from = o.v; if (v < from) o.v = 0;
+      const p = tw(o, { v }, ms, 'out'); const iv = setInterval(() => { if (dead) return clearInterval(iv); el.textContent = amt(o.v); if (ms > 600 && ++tick % 2) snd('tick'); }, 40);
+      await p; clearInterval(iv); el.textContent = amt(v);
+    };
+    const fsDraw = o => { if (!mode || !o) { fsEl.innerHTML = ''; return; } fsEl.innerHTML = o; };
+    let left = 0, mult = 0, special = '';
+    const hud = () => { if (!mode) return fsDraw(''); if (mode === 'hold') return fsDraw(`<span>${t('mx.resp')} <b>${left}</b></span>`); fsDraw(`<span>${t('mx.left')} <b>${left}</b></span>${id === 'titan' ? `<span>${t('mx.mult')} <b>x${Math.max(1, mult)}</b></span>` : ''}${special ? `<span class="mx-sp">${A.img(id, special)}</span>` : ''}`); };
+    const clear = () => { lines = []; dim = 0; reelWild = {}; each(o => { o.hl = 0; o.s = 1; o.a = 1; o.rot = 0; }); };
+
+    const put = (gr, v) => gr.map((col, c) => [...col].map((ch, r) => { const o = cellOf(ch); if (v && v[c * rows + r]) o.val = v[c * rows + r]; return o; }));
+    const scatN = (gr, upto) => { let best = 0; for (const s of D.scat) { let n = 0; for (let c = 0; c < upto; c++) if (gr[c].includes(s)) n += D.multi && D.multi.includes(s) ? [...gr[c]].filter(q => q === s).length : 1; if (n >= D.need[s] - 1) best = Math.max(best, n); } return best; };
+    const landed = (gr, c) => { let hit = false; D.scat.forEach(s => { [...gr[c]].forEach((ch, r) => { if (ch === s) { hit = true; const o = G[c][r]; tw(o, { s: 1.22 }, 120).then(() => tw(o, { s: 1 }, 220, 'back')); burst(px(c), py(r), 12, D.cols, 3); } }); }); snd(hit ? 'scatter' : 'stop'); };
+
+    const ST = {
+      async spin(s) {
+        clear(); if (s.left != null) { left = s.left; hud(); }
+        if (!mode) { showWin(0); tot = 0; } else shown.v = tot;
+        if (id === 'candy' && !s.keep) spots = null;
+        hold = new Set(s.hold || []);
+        snd('whoosh');
+        const next = put(s.g, s.v);
+        if (D.kind === 'drop') {
+          await Promise.all(G.map((col, c) => Promise.all(col.map((o, r) => tw(o, { dy: H }, 240, 'in', c * 28 + (rows - r) * 12)))));
+          if (dead) return;
+          let extra = 0; const ps = [];
+          G = next; each((o, c, r) => { o.dy = -(gy + cell * (rows - r + 1)); });
+          for (let c = 0; c < cols; c++) {
+            if (scatN(s.g, c) && c < cols) extra += 380;
+            const d = c * 60 + extra; if (extra) wait(d - 200).then(() => { if (!dead) { antic = c; snd('antic'); } });
+            ps.push(Promise.all(G[c].map((o, r) => tw(o, { dy: 0 }, 380, 'land', d + (rows - 1 - r) * 26))).then(() => { if (!dead) { antic = -1; landed(s.g, c); } }));
+          }
+          await Promise.all(ps);
+        } else {
+          let extra = 0; const ps = [];
+          R = G.map((col, c) => {
+            const want = scatN(s.g, c); if (want) extra += 1050;
+            const n = 9 + c * 3 + Math.round(extra / 55), list = [...s.g[c], ...Array.from({ length: n }, rndCh), ...col.map(o => o.ch && A[id][key(o.ch)] ? o.ch : rndCh())];
+            const S = { list, p: n + rows, v: 0, done: false };
+            if (want) wait(560 + (c - 1) * 170 + extra - 1050).then(() => { if (!dead) { antic = c; snd('antic'); } });
+            ps.push(tw(S, { p: 0 }, 560 + c * 170 + extra, 'reel').then(() => { if (dead) return; S.done = true; G[c] = next[c]; antic = -1; landed(s.g, c); }));
+            return S;
+          });
+          await Promise.all(ps); R = R.map(() => null); G = next;
+        }
+        antic = -1;
+      },
+      async win(s) {
+        const cells = [...new Set(s.w.flatMap(w => w.c))];
+        tw({ get d() { return dim; }, set d(v) { dim = v; } }, { d: 1 }, 160);
+        cells.forEach(i => { const o = g(i); tw(o, { hl: 1 }, 160); });
+        if (T.lines) s.w.forEach((w, i) => { const L = { p: T.lines[w.l].map((y, c) => [px(c), py(y)]).slice(0, w.c.length), col: ['#ffd45a', '#3edb8a', '#4ac8ff', '#ff6fcf', '#b48cff', '#ff8a3d'][w.l % 6], k: 0 }; lines.push(L); tw(L, { k: 1 }, 300, 'out', Math.min(400, i * 60)); });
+        else s.w.forEach(w => { const X = w.c.reduce((a, i) => a + at(i)[0], 0) / w.c.length, Y = w.c.reduce((a, i) => a + at(i)[1], 0) / w.c.length; fly(amt(w.x), X, Y, '#fff3a8', Math.max(18, cell * .3)); if (w.m > 1) fly('x' + w.m, X, Y + cell * .4, '#ff9aff', Math.max(18, cell * .34), 1300); });
+        if (T.lines) fly('+' + amt(s.x), W / 2, gy + cell * rows / 2, '#fff3a8', Math.max(26, cell * .36), 1200);
+        snd(s.x >= 5 ? 'win' : 'coin'); if (s.x >= 10) { boom(10); burst(W / 2, gy + cell * rows / 2, 50, '#ffd45a', 8, { k: 'coin', up: 3 }); }
+        showWin(tot + s.run, 350);
+        await wait(D.kind === 'drop' ? 620 : 850);
+        if (s.sp) spots = s.sp;
+        if (D.kind === 'drop') {
+          snd('pop');
+          cells.forEach(i => { const [X, Y] = at(i), o = g(i); burst(X, Y, 9, D.cols, 4, { k: D.shard || 'shard' }); tw(o, { s: 0, rot: .5 }, 200, 'in'); });
+          if (id === 'titan') { const i = cells[0]; bolt(W / 2, 0, ...at(i)); snd('zap'); }
+          await wait(210); cells.forEach(i => { const [c, r] = C(i); G[c][r] = { ...G[c][r], gone: true, ch: '' }; }); lines = []; dim = 0;
+        } else { await wait(150); }
+      },
+      async fall(s) {
+        const next = put(s.g);
+        for (let c = 0; c < cols; c++) {
+          const keep = []; G[c].forEach((o, r) => { if (!o.gone) keep.push([o, r]); });
+          const n = rows - keep.length; for (let r = 0; r < rows; r++) { const o = next[c][r]; o.dy = r < n ? -(n + .6) * cell - gy * .2 : (keep[r - n][1] - r) * cell; }
+        }
+        G = next; const ps = []; each((o, c, r) => { if (o.dy) ps.push(tw(o, { dy: 0 }, 300, 'land', c * 14 + (rows - r) * 10)); });
+        await Promise.all(ps); snd('stop');
+      },
+      async orb(s) {
+        dim = .6;
+        for (const [i, v] of s.o) { const [X, Y] = at(i), o = g(i); o.hl = 1; snd('zap'); bolt(X, Y, W / 2, H - 30, '#ffe36b'); burst(X, Y, 18, ['#ffe36b', '#fff'], 5); fly('x' + v, X, Y - cell * .3, '#fff', 34); boom(6); await wait(430); }
+        if (mode) { mult = s.m; hud(); }
+        await banner(`<b>x${s.m}</b>`, 750, 'mult'); snd('rise'); boom(14, .4, '#ffe9a0'); await showWin(tot + s.x, 700); await wait(250);
+      },
+      async end(s) {
+        tot = s.t; if (s.x > 0) await showWin(tot, 250);
+        if (s.x >= 15 && mode) { snd('big'); boom(10); burst(W / 2, H / 2, 70, ['#ffd45a', '#ffe9a0'], 9, { k: 'coin', up: 4 }); await banner(`<span>${t(s.x >= 100 ? 'fx.mega' : s.x >= 40 ? 'fx.huge' : 'fx.big')}</span><b>${amt(s.x)}</b>`, 1500, 'big'); }
+        else if (mode) await wait(s.x ? 350 : 220);
+        if (D.kind !== 'drop' && s.x) { lines = []; }
+      },
+      async scat(s) {
+        dim = .7; s.c.forEach(i => { g(i).hl = 1; }); snd('fanfare'); boom(8);
+        for (let k = 0; k < 3; k++) { s.c.forEach(i => burst(...at(i), 10, D.cols, 4)); await wait(330); }
+        if (s.x) { tot = s.t; fly('+' + amt(s.x), W / 2, H / 2, '#fff3a8', 40); showWin(tot, 400); await wait(500); }
+      },
+      async more(s) { left = s.left; hud(); snd('lvl'); boom(8, .3, '#ffe9a0'); await banner(`<b>+${s.n}</b><span>${t('mx.fs')}</span>`, 1400, 'big'); dim = 0; clear(); },
+      async spots(s) { spots = s.sp; },
+      async intro(s) {
+        const ids = Object.keys(A[id]).filter(k => D.reveal && D.reveal.includes(k));
+        full.className = 'mx-full on'; full.innerHTML = `<div class="mx-card"><div class="mx-ci">${A.img(id, s.s ? D.reveal[0] : D.icon[s.b])}</div><h3>${t(`mx.${id}.${s.b}`)}</h3>${s.b === 'hold' ? '' : `<div class="mx-n num">${s.n}</div><em>${t('mx.fs')}</em>`}<p>${t(`mx.${id}.${s.b}D`)}</p><small>${t('mx.go')}</small></div>`;
+        snd('gong'); boom(16, .7, D.rim[0]);
+        if (s.s) { const im = $('.mx-ci img', full); for (let k = 0; k < 16 && !dead; k++) { im.src = A.uri(id, ids[k % ids.length]); snd('tick'); await wait(60 + k * 14); } if (!dead) { im.src = A.uri(id, s.s); $('.mx-ci', full).classList.add('got'); snd('gem'); } }
+        await tap(opt().fast || bp.auto() ? 1700 : 4200);
+        full.className = 'mx-full'; full.innerHTML = '';
+        mode = s.b; left = s.n; mult = 0; special = s.s || ''; stage.classList.add('mx-bonus'); clear(); if (id !== 'candy') spots = null; flash = 1; flashC = '#ffffff';
+        if (s.b === 'hold') { sockets = new Map(); each((o, c, r, i) => { const v = s.v[i]; if (v) { o.ch = 'O'; o.val = v.v; o.tag = v.t; sockets.set(i, v); } else o.ch = ''; }); }
+        hud(); await wait(300);
+      },
+      async outro(s) {
+        if (s.x > 0) { snd('big'); UI.fx.rain(s.x >= 50 ? 160 : 70); }
+        full.className = 'mx-full on out'; full.innerHTML = `<div class="mx-card"><h3>${t('mx.total')}</h3><div class="mx-n num sm">0.00</div><em class="num">${MV.fmtX(s.x)}</em><small>${t('mx.go')}</small></div>`;
+        const o = { v: 0 }, el = $('.mx-n', full), iv = setInterval(() => { if (dead) return clearInterval(iv); el.textContent = amt(o.v); if (o.v < s.x) snd('tick'); }, 50);
+        tw(o, { v: s.x }, s.x >= 50 ? 2200 : 1200, 'out').then(() => { clearInterval(iv); if (dead) return; el.textContent = amt(s.x); snd('lvl'); boom(8); });
+        await tap(opt().fast || bp.auto() ? 3600 : 6000, 900);
+        clearInterval(iv);
+        full.className = 'mx-full'; full.innerHTML = ''; mode = ''; special = ''; spots = null; hold = new Set(); stage.classList.remove('mx-bonus'); clear(); flash = .8; flashC = '#ffffff';
+        if (sockets) { sockets = null; each(q => { q.ch = rndCh(); q.val = 0; q.tag = ''; q.k = ''; }); }
+        hud();
+      },
+      async cap() { snd('big'); UI.fx.rain(200); await banner(`<span>${t('mx.cap')}</span><b>${MV.fmtX(T.cap)}</b>`, 2600, 'big'); },
+      async stick(s) { s.c.forEach(i => { hold.add(i); const o = g(i); o.s = 1.4; tw(o, { s: 1 }, 320, 'back'); burst(...at(i), 14, ['#ffd45a', '#fff'], 4); }); snd('lock'); await wait(380); },
+      async duel(s) {
+        for (const d of s.v) {
+          const w = reelWild[d.c] = { r: d.r, m: d.m, o: d.o, k: 0, st: 0, fall: 0 };
+          snd('rise'); await tw(w, { k: 1 }, 380, 'out'); await wait(600);
+          snd('shot'); w.hit = 1; boom(16, .5, '#ffe9a0'); burst(px(d.c), gy + cell * rows * .8, 26, ['#ff5a3a', '#ffd45a'], 6); await tw(w, { fall: 1 }, 420, 'in'); w.st = 1; await wait(320);
+        }
+      },
+      async exp(s) {
+        lines = []; dim = .5; special = s.s; snd('rise');
+        for (const c of s.cols) { const r0 = G[c].findIndex(o => o.ch === s.s); G[c].forEach((o, r) => { if (r !== r0) { o.ch = s.s; o.s = 0; o.hl = 1; tw(o, { s: 1 }, 320, 'back', Math.abs(r - r0) * 90); } else o.hl = 1; }); burst(px(c), gy + cell * rows / 2, 20, D.cols, 5); snd('gem'); await wait(300); }
+        boom(10); fly('+' + amt(s.x), W / 2, gy + cell * rows / 2, '#fff3a8', 44, 1500); snd(s.x >= 10 ? 'big' : 'win'); burst(W / 2, H / 2, 40, '#ffd45a', 7, { k: 'coin', up: 3 }); await showWin(tot + s.run, 800); await wait(500);
+      },
+      async resp(s) {
+        rolling = true; snd('whoosh'); left = Math.max(0, left - 1); hud(); await wait(750); rolling = null;
+        for (const q of s.got) {
+          const o = g(q.i); o.ch = 'O'; o.k = q.t === 'coin' ? '' : q.t; o.tag = q.t; o.val = q.v; o.s = 0; sockets.set(q.i, q); tw(o, { s: 1 }, 320, 'back'); burst(...at(q.i), 16, ['#ffd45a', '#ff8a1f'], 5); snd(q.t === 'coin' ? 'coin' : 'gem');
+          if (q.t === 'coll') { o.hl = 1; sockets.forEach((_, i) => { if (i !== q.i) bolt(...at(i), ...at(q.i), '#c88aff'); }); snd('zap'); boom(10); await wait(600); o.hl = 0; }
+          else if (q.t === 'dbl') { snd('zap'); boom(12, .3, '#ff8a1f'); sockets.forEach((_, i) => { const z = g(i); if (i !== q.i && z.tag === 'coin') { z.val *= 2; z.s = 1.3; tw(z, { s: 1 }, 320, 'back'); burst(...at(i), 8, '#ff8a1f', 4); } }); await wait(700); }
+          else if (q.t !== 'coin') { snd('lvl'); boom(12, .4, '#ffe9a0'); await banner(`<b>${q.t.toUpperCase()}</b><span>${amt(q.v)}</span>`, 1300, 'big'); }
+          showWin(tot + q.sum, 200); await wait(240);
+        }
+        if (s.got.length) { left = s.life; hud(); await wait(150); }
+      },
+      async grand(s) { snd('big'); boom(26, 1, '#fff3a8'); UI.fx.rain(220); await banner(`<b>GRAND</b><span>${amt(s.x)}</span>`, 3000, 'big'); },
+      async collect(s) {
+        const ids = [...sockets.keys()].sort((a, b) => a - b);
+        for (const i of ids) { const o = g(i); o.hl = 1; snd('coin'); burst(...at(i), 6, '#ffd45a', 4, { k: 'coin', up: 2 }); await wait(90); }
+        tot = s.t; await showWin(tot, 500); await wait(300);
+      }
+    };
+    let tapF = null;
+    const tap = async (ms, min = 500) => { let go = false; tapF = () => { go = true; }; let n = 0; while (!dead && n < ms && !(go && n >= min)) { await MV.sleep(60); n += 60; } tapF = null; };
+    root.addEventListener('click', () => { if (tapF) tapF(); else if (running) rush = 3; });
+
+    let doneF = null;
+    const go = async (bet, buy) => {
+      if (running || dead) return null;
+      running = true; rush = 1;
+      try {
+        const cost = buy ? T.buys[buy] : 1;
+        const res = await MV.B.play(id, bet * cost, buy ? { buy } : {}, 420000); if (!res) return null;
+        if (dead) { res.done(); return null; }
+        doneF = res.done; base = res.out.base; tot = 0; shown.v = 0; winEl.classList.remove('on'); snd('bet');
+        let bonus = false;
+        for (const s of res.out.st) { if (dead) break; if (s.k === 'intro') bonus = true; if (s.k === 'spin') rush = 1; if (ST[s.k]) await ST[s.k](s); }
+        doneF = null; res.done();
+        const row = res.row; if (dead) return { win: row.p > 0, profit: row.p };
+        dim = 0; if (res.out.x > 0) { await showWin(res.out.x, 200); if (bonus) { if (row.p > 0) UI.fly('+' + MV.fmt(row.p), 'pos'); } else UI.celebrate(row, root); }
+        return { win: row.p > 0, profit: row.p };
+      } finally { running = false; rush = 1; buyState(); }
+    };
+
+    const bp = UI.betPanel(panel, { game: id, auto: true, label: t('slots.spin'), onBet: a => go(a), onAmt: () => buyState() });
+    const buys = Object.keys(T.buys);
+    bp.extra.innerHTML = `<div class="fld"><label>${t('mx.buy')}</label><div class="mx-buys">${buys.map(b => `<button class="mx-buy" data-buy="${b}" style="--ba:${D.col[0]};--bb:${D.col[1]}">${A.img(id, D.icon[b])}<span><b>${t(`mx.${id}.${b}`)}</b><i class="num"></i></span></button>`).join('')}</div></div><button class="btn pt" style="width:100%">${MV.icon('stack')}${t('slots.paytable')}</button><div class="mut s-note">${t(`mx.${id}.note`)}</div>`;
+    function buyState() { if (!bp) return; $$('[data-buy]', panel).forEach(b => { const c = bp.amt() * T.buys[b.dataset.buy]; $('i', b).innerHTML = MV.coinSvg() + MV.fmtShort(c); b.classList.toggle('poor', c > MV.bal()); }); }
+    const offBal = MV.on('bal', buyState); buyState();
+    bp.extra.addEventListener('click', e => {
+      const b = e.target.closest('[data-buy]');
+      if (b && !b.disabled && !running) {
+        const k = b.dataset.buy, bet = bp.amt(), c = bet * T.buys[k]; snd('click');
+        if (bet < 1 || c > MV.bal()) { MV.emit('nofunds'); snd('err'); return; }
+        const m = UI.modal(`<div class="mhead">${MV.icon('slots')}<h3>${t('mx.buy')}</h3><button class="ibtn" data-close aria-label="${t('close')}">${MV.icon('close')}</button></div><div class="mbody mx-conf">${A.img(id, D.icon[k])}<h2>${t(`mx.${id}.${k}`)}</h2><p class="mut">${t(`mx.${id}.${k}D`)}</p><div class="mx-cost num">${MV.coinSvg()}${MV.fmt(c)}</div><button class="btn gold big mx-ok">${t('mx.buyOk')}</button></div>`);
+        $('.mx-ok', m).onclick = async () => { UI.closeModal(); if (running || dead) return; bp.lock(true); bp.btn.disabled = true; try { await go(bet, k); } finally { if (!dead) { bp.lock(false); bp.btn.disabled = false; buyState(); } } };
+      }
+      if (e.target.closest('.pt')) { snd('click'); UI.modal(`<div class="mhead">${MV.icon('slots')}<h3>${t('slots.paytable')}</h3><button class="ibtn" data-close aria-label="${t('close')}">${MV.icon('close')}</button></div><div class="mbody">${MV.Machines.paytable(id)}</div>`, 'wide'); }
+    });
+    layout(); raf = requestAnimationFrame(frame);
+    return { destroy() { dead = true; cancelAnimationFrame(raf); tws.forEach(q => q.res()); tws = []; if (doneF) doneF(); offBal(); bp.destroy(); } };
+  };
+})();
