@@ -1,0 +1,62 @@
+(() => {
+  const A = MV.ReelArt, { svg, lg, rg, tag, GOLD, royals, grad, glow, seed, poly, disc, stars, cloud } = A.kit;
+  A.vamp = Object.assign(royals('#2a0410', 'Georgia,serif'), {
+    a: svg(`<path d="M8 96L4 30l26 22h40l26-22-4 66z" fill="url(#c)" stroke="#12020a" stroke-width="3" stroke-linejoin="round"/><path d="M22 40c0-24 12-34 28-34s28 10 28 34l-6 4H28z" fill="#14101c"/><path d="M26 36l12-8 12 14 12-14 12 8v22c0 18-12 30-24 34-12-4-24-16-24-34z" fill="#e8dce8"/><path d="M34 46l13 4-2 5c-5 1-9-2-11-9zM66 46l-13 4 2 5c5 1 9-2 11-9z" fill="#ff2a3a" stroke="#3a0410" stroke-width="1.500"/><path d="M32 41l15 5M68 41l-15 5" stroke="#14101c" stroke-width="4" stroke-linecap="round"/><path d="M47 60h6" stroke="#a890a8" stroke-width="3" stroke-linecap="round"/><path d="M36 69c9 5 19 5 28 0-4 7-8 9-14 9s-10-2-14-9z" fill="#7a0c1f"/><path d="M41 71l3 9 3-8zM59 71l-3 9-3-8z" fill="#fff"/><path d="M44 90l6 5 6-5 4 8H40z" fill="#e0202f"/>`, lg('c', '#a00c2a', '#4a0414', '#1c020a')),
+    b: svg(`<path d="M50 34C42 18 26 14 4 22c8 6 10 14 8 26 8-6 14-4 18 4 5-5 10-4 14 4l6 22 6-22c4-8 9-9 14-4 4-8 10-10 18-4-2-12 0-20 8-26-22-8-38-4-46 12z" fill="url(#m)" stroke="#12061c" stroke-width="3" stroke-linejoin="round"/><path d="M36 24l4-16 10 10 10-10 4 16c2 16-4 26-14 28-10-2-16-12-14-28z" fill="#4a2a6a" stroke="#12061c" stroke-width="2.500"/><path d="M40 30l8 3-3 4c-3 0-5-3-5-7zM60 30l-8 3 3 4c3 0 5-3 5-7z" fill="#ffe36b"/><path d="M45 43h10l-2 6-3-4-3 4z" fill="#fff"/>`, lg('m', '#8a5ab0', '#4a2270', '#220c3c')),
+    c: svg(`<path d="M22 10h56c2 26-8 42-22 46v22c10 2 16 6 18 14H26c2-8 8-12 18-14V56C30 52 20 36 22 10z" fill="url(#g)" stroke="#6a3a05" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="13" rx="27" ry="8" fill="#e00c24" stroke="#6a3a05" stroke-width="3"/><path d="M66 14c10 2 8 14 8 26 0 6-6 6-6 0 0-8-4-16-4-24z" fill="#e00c24"/><circle cx="50" cy="38" r="8" fill="#e0203a" stroke="#6a0410" stroke-width="2"/><circle cx="47" cy="35" r="2.500" fill="#fff" opacity=".8"/>`, GOLD),
+    d: svg(`<path d="M34 4h32l20 28-14 64H28L14 32z" fill="url(#m)" stroke="#1c0a04" stroke-width="4" stroke-linejoin="round"/><path d="M37 12h26l14 21-12 55H35L23 33z" fill="none" stroke="#c9820f" stroke-width="2.500"/><path d="M46 24h8v12h12v8H54v32h-8V44H34v-8h12z" fill="url(#g)" stroke="#6a3a05" stroke-width="2"/>`, GOLD + lg('m', '#8a4a2a', '#5a2814', '#2c1008')),
+    W: svg(`<circle cx="50" cy="48" r="48" fill="#ff1f3a" opacity=".3"/><circle cx="50" cy="46" r="40" fill="url(#m)" stroke="#ffb0a0" stroke-width="2"/><g fill="#7a0410" opacity=".45"><circle cx="34" cy="32" r="8"/><circle cx="64" cy="26" r="5"/><circle cx="70" cy="48" r="9"/><circle cx="30" cy="56" r="5"/></g>${tag('WILD', '#ffe9c0', '#3a0410', 66, 33)}<path d="M32 78c0 8-6 10-6 16h12c0-6-6-8-6-16zM66 80c0 6-4 8-4 13h9c0-5-5-7-5-13z" fill="#e0102a"/>`, rg('m', '#ffb09a', '#ff2a3a', '#7a0412')),
+    '*': svg(`<circle cx="50" cy="46" r="45" fill="url(#h)"/><circle cx="66" cy="26" r="14" fill="#ffe0c0"/><path d="M12 78V46l6-14 6 14v10h8V34l8-18 8 18v10h6V30l7-16 7 16v26h6V46l6-12 6 12v32z" fill="#160616" stroke="#5a1a3a" stroke-width="2"/><g fill="#ffcf5a"><rect x="37" y="42" width="5" height="9"/><rect x="59" y="36" width="5" height="9"/><rect x="59" y="54" width="5" height="9"/><rect x="16" y="50" width="4" height="8"/><path d="M44 78V66c0-6 10-6 10 0v12z"/></g>${tag('BONUS', '#ffe36b', '#4a0410', 94, 24)}`, rg('h', '#ffa0a0', '#c01a3a', '#3a0418'))
+  });
+
+  const flame = 'M50 2c4 18 26 24 30 48 4 24-10 46-30 46S16 74 20 50c2-10 8-14 10-24 6 4 8 8 9 14 6-10 10-22 11-38z';
+  A.hell = {
+    '.': svg(`<g opacity=".16"><path d="M50 26l22 24-22 24-22-24z" fill="none" stroke="#ffb08a" stroke-width="5"/></g>`),
+    a: svg(`<path d="${flame}" fill="url(#f)" opacity=".85"/><path d="M22 18h60v16L56 92H34l24-54H38v10H22z" fill="url(#m)" stroke="#5a0408" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/><path d="M27 23h50" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>`, lg('m', '#fff3a8', '#ff3b2a', '#a0040f') + lg('f', '#ffe36b', '#ff8a1f', '#e0200f')),
+    b: svg(`${[8, 38, 68].map(y => `<rect x="8" y="${y}" width="84" height="25" rx="6" fill="url(#m)" stroke="url(#g)" stroke-width="3.500"/><text x="50" y="${y + 20}" text-anchor="middle" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="20" fill="#fff0c0">BAR</text>`).join('')}`, GOLD + lg('m', '#4a4a5a', '#1c1c28')),
+    c: svg(`<path d="M50 6c22 4 26 22 28 46 1 12 6 16 12 22H10c6-6 11-10 12-22C24 28 28 10 50 6z" fill="url(#g)" stroke="#7a4a05" stroke-width="3" stroke-linejoin="round"/><rect x="6" y="72" width="88" height="11" rx="5" fill="url(#g)" stroke="#7a4a05" stroke-width="3"/><circle cx="50" cy="88" r="9" fill="#c9820f" stroke="#7a4a05" stroke-width="3"/><path d="M34 26c-4 8-4 18-5 28" stroke="#fff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round" fill="none"/>`, GOLD),
+    d: svg(`<path d="M50 8C22 8 10 30 14 56c2 14 6 26 12 36h16c-8-12-12-24-12-38 0-16 8-26 20-26s20 10 20 26c0 14-4 26-12 38h16c6-10 10-22 12-36 4-26-8-48-36-48z" fill="url(#m)" stroke="#3a4050" stroke-width="3"/><g fill="#2a2e3a">${[[24, 40], [22, 58], [27, 76], [76, 40], [78, 58], [73, 76], [36, 22], [64, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.500"/>`).join('')}</g>`, lg('m', '#ffffff', '#b8c4d8', '#6a7890')),
+    e: svg(`<path d="M30 62C34 36 50 18 78 8M68 66C70 44 74 24 78 8" stroke="#2f8a2a" stroke-width="5" fill="none"/><path d="M78 8C64 2 48 8 44 20c14 4 28 0 34-12z" fill="#4ac83a" stroke="#1f6a1a" stroke-width="2"/><circle cx="28" cy="72" r="21" fill="url(#m)" stroke="#7a0412" stroke-width="3"/><circle cx="70" cy="76" r="20" fill="url(#m)" stroke="#7a0412" stroke-width="3"/><ellipse cx="20" cy="64" rx="6" ry="4" fill="#fff" opacity=".8" transform="rotate(-35 20 64)"/><ellipse cx="63" cy="69" rx="6" ry="4" fill="#fff" opacity=".8" transform="rotate(-35 63 69)"/>`, rg('m', '#ff9a9a', '#f0202f', '#8a0414')),
+    W: svg(`<path d="${flame}" fill="url(#f)" stroke="#a0200a" stroke-width="3"/><path d="M50 36c3 12 16 18 16 34 0 14-8 22-16 22s-16-8-16-22c0-16 13-22 16-34z" fill="#fff3a8"/>${tag('WILD', '#fff', '#8a0c04', 80, 33)}`, lg('f', '#ffe36b', '#ff7a1f', '#d0140f')),
+    '*': svg(`<circle cx="50" cy="48" r="46" fill="url(#h)"/><path d="M24 30C10 24 8 10 12 2c4 10 12 14 22 16zM76 30c14-6 16-20 12-28-4 10-12 14-22 16z" fill="#fff0d0" stroke="#5a0408" stroke-width="2.500"/><path d="M50 12c24 0 32 16 30 36-2 24-14 38-30 40-16-2-28-16-30-40-2-20 6-36 30-36z" fill="url(#m)" stroke="#5a0408" stroke-width="3"/><path d="M28 40l16 6-4 7c-7 0-11-5-12-13zM72 40l-16 6 4 7c7 0 11-5 12-13z" fill="#ffe36b" stroke="#3a0404" stroke-width="2"/><path d="M32 62c12 8 24 8 36 0-4 10-10 13-18 13s-14-3-18-13z" fill="#3a0404"/><path d="M38 65l3 5 3-4zM62 65l-3 5-3-4z" fill="#fff"/>${tag('BONUS', '#ffe36b', '#5a0408', 95, 24)}`, rg('m', '#ff8a6a', '#e0202a', '#7a0410') + rg('h', '#ffe36b', '#ff6a1f', '#4a0408'))
+  };
+
+  const planet = (a, b, c, extra = '') => svg(`<circle cx="50" cy="50" r="38" fill="url(#m)" stroke="${c}" stroke-width="2.500"/>${extra}<ellipse cx="38" cy="30" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 38 30)"/>`, rg('m', a, b, c));
+  const ringed = (a, b, c, r, extra = '') => svg(`<g transform="rotate(-22 50 50)"><path d="M4 50a46 14 0 0 1 92 0" fill="none" stroke="${r}" stroke-width="7" opacity=".6"/><circle cx="50" cy="50" r="30" fill="url(#m)" stroke="${c}" stroke-width="2.500"/>${extra}<path d="M4 50a46 14 0 0 0 92 0" fill="none" stroke="${r}" stroke-width="7"/></g><ellipse cx="40" cy="33" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 40 33)"/>`, rg('m', a, b, c));
+  A.hole = {
+    a: planet('#f0f0f8', '#a8acc0', '#4a4e66', '<g fill="#6a6e88" opacity=".6"><circle cx="62" cy="38" r="8"/><circle cx="40" cy="62" r="10"/><circle cx="68" cy="64" r="5"/></g>'),
+    b: planet('#ffd8b0', '#e0703a', '#8a2c14', '<path d="M16 44c22 8 46 6 68-2M15 60c24 8 46 6 70 0" stroke="#a0401c" stroke-width="5" fill="none" opacity=".7"/>'),
+    c: planet('#d0fff0', '#3ad0b0', '#0a6a6a', '<path d="M15 48c14-8 24 8 36 0s24-6 34 0M20 66c12-6 24 6 34 0s18-4 26 0" stroke="#fff" stroke-width="5" fill="none" opacity=".5"/>'),
+    d: planet('#d8ecff', '#3a8aff', '#123a9a', '<path d="M34 20c12 4 8 16 18 18s18 12 8 20-20 2-22-8-14-14-4-30zM66 62c8-2 14 4 8 12s-16-8-8-12z" fill="#3edb6a"/>'),
+    e: ringed('#ffe0fa', '#e05ad0', '#7a1a8a', '#ffd0f8'),
+    f: ringed('#fff6c8', '#ffc23a', '#b3640a', '#fff0b0', '<path d="M23 40h54M21 52h58M25 64h50" stroke="#c9780f" stroke-width="4" opacity=".6"/>'),
+    g: svg(`${Array.from({ length: 12 }, (_, i) => `<path d="M50 1l7 20H43z" fill="#ffb02a" transform="rotate(${i * 30} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="34" fill="url(#m)"/><ellipse cx="40" cy="38" rx="12" ry="7" fill="#fff" opacity=".7" transform="rotate(-30 40 38)"/>`, rg('m', '#fffbe0', '#ffd23a', '#ff6a1f')),
+    h: svg(`<path d="M50 2l10 38 38 10-38 10-10 38-10-38L2 50l38-10z" fill="url(#m)" stroke="#e0ffff" stroke-width="2" stroke-linejoin="round"/><path d="M50 20l5 24 24 6-24 6-5 24-5-24-24-6 24-6z" fill="#fff" opacity=".85"/><g fill="#bff0ff"><circle cx="20" cy="20" r="4"/><circle cx="82" cy="80" r="4"/><circle cx="82" cy="20" r="3"/><circle cx="20" cy="80" r="3"/></g>`, rg('m', '#ffffff', '#59e0ff', '#6a3aff')),
+    '*': svg(`<circle cx="50" cy="46" r="46" fill="url(#h)"/><g transform="rotate(-18 50 46)"><path d="M6 46a44 16 0 0 1 88 0" fill="none" stroke="url(#m)" stroke-width="8"/><circle cx="50" cy="46" r="25" fill="#05020c" stroke="#ffd08a" stroke-width="3"/><path d="M6 46a44 16 0 0 0 88 0" fill="none" stroke="url(#m)" stroke-width="8"/></g>${tag('BONUS', '#ffe36b', '#2a0a4a', 95, 24)}`, '<linearGradient id="m"><stop offset="0" stop-color="#ff5a2a"/><stop offset=".5" stop-color="#fff0b0"/><stop offset="1" stop-color="#ff8a2a"/></linearGradient><radialGradient id="h"><stop offset="0" stop-color="#8a3aff"/><stop offset=".6" stop-color="#4a1aa0"/><stop offset="1" stop-color="#1a0644"/></radialGradient>')
+  };
+
+  const spire = (x, px, y, s, c) => poly(x, c, [[px - 16 * s, y + 800 * s], [px - 16 * s, y], [px, y - 46 * s], [px + 16 * s, y], [px + 16 * s, y + 800 * s]]);
+  Object.assign(A.bg, {
+    vamp(x, W, H, b) {
+      if (b) grad(x, W, H, '#1a0208', '#6a0414', '#d01a2a'); else grad(x, W, H, '#0c0618', '#2a1034', '#6a1430');
+      stars(x, W, H * .5, 60, 29);
+      const mx = W * .5, my = H * .24; glow(x, mx, my, Math.min(W, H) * .5, 'rgba(255,50,60,.55)'); disc(x, mx, my, Math.min(90, W * .13), b ? '#ff5a4a' : '#e0404a');
+      for (let i = 0; i < 5; i++) cloud(x, W * (.06 + i * .23), H * (.2 + (i % 2) * .16), 26, 'rgba(30,4,24,.45)');
+      const s = Math.min(1.2, W / 700); [[.03, .34], [.08, .5], [.13, .62], [.87, .62], [.92, .48], [.97, .32]].forEach(([a, y]) => spire(x, a * W, y * H, s, '#0c020e'));
+      x.fillStyle = '#ffb84a'; [[.03, .4], [.08, .56], [.92, .55], [.97, .39]].forEach(([a, y]) => x.fillRect(a * W - 3, y * H, 6, 12));
+      poly(x, '#08010a', [[0, H * .84], [W * .3, H * .9], [W * .7, H * .88], [W, H * .82], [W, H], [0, H]]);
+    },
+    hell(x, W, H, b) {
+      if (b) grad(x, W, H, '#1a0202', '#8a0c04', '#ff9a1f'); else grad(x, W, H, '#140406', '#5a0a08', '#e04a0f');
+      glow(x, W / 2, H, W * .6, 'rgba(255,150,30,.7)');
+      const r = seed(37); for (let i = 0; i < 14; i++) { const px = r() * W, l = 30 + r() * 110; poly(x, 'rgba(10,0,2,.7)', [[px - 24, 0], [px + 24, 0], [px, l]]); }
+      for (let k = 0; k < 3; k++) { x.fillStyle = ['rgba(255,60,10,.5)', 'rgba(255,130,20,.55)', 'rgba(255,210,70,.6)'][k]; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= 26; i++) x.lineTo(W * i / 26, H * (.84 + k * .05) - (i % 2 ? 30 + r() * 70 : 0) * (1 - k * .2)); x.lineTo(W, H); x.fill(); }
+    },
+    hole(x, W, H, b) {
+      grad(x, W, H, b ? '#10022c' : '#03020e', b ? '#4a0c7a' : '#140a34', b ? '#e0508a' : '#3a1a6a'); stars(x, W, H, 190, 43);
+      const cx = W / 2, cy = H * .44, R = Math.min(W * .56, H * .62); glow(x, cx, cy, R * 1.2, 'rgba(255,140,60,.4)');
+      x.save(); x.translate(cx, cy); x.rotate(-.3); for (let i = 0; i < 16; i++) { x.strokeStyle = `rgba(255,${110 + i * 8},${60 + i * 8},${(.05 + i * .02).toFixed(2)})`; x.lineWidth = 8; x.beginPath(); x.ellipse(0, 0, R * (1.1 - i * .035), R * (.4 - i * .014), 0, 0, 7); x.stroke(); } x.restore();
+      disc(x, cx, cy, R * .34, '#020108');
+    }
+  });
+})();

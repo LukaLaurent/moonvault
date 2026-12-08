@@ -77,3 +77,6 @@
   .mx-ph, .mx-pr { padding: 4px 6px; font-size: 12px; grid-template-columns: 40px repeat(var(--n), minmax(0, 1fr)); }
   .mx-pr img { width: 36px; height: 36px; }
 }
+
+.mx-v4 { color: #ffb03a; }
+.mx-v5 { color: #ff5a6a; }

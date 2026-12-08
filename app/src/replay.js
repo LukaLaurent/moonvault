@@ -91,19 +91,22 @@ MV.Replay = (() => {
   };
 
   MV.Pages.replay = (box, id) => {
-    let eng = null, dead = false;
+    let eng = null, dead = false, pace = +MV.ls.get('moonvault.pace') || 1; if (![1, 2, 4, 8].includes(pace)) pace = 1;
     const own = /^my-/.test(id || ''), e = own && list.find(q => 'my-' + q.k === id);
     const fail = () => { if (!dead) box.innerHTML = `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('rp.gone')}</div>`; };
     const open = d => {
       if (dead) return; if (!d || !real(d.game) || !d.out || !Array.isArray(d.out.st)) return fail();
       const g = d.game, win = Math.floor(d.out.base * d.out.x + 1e-6);
-      box.innerHTML = `<div class="rp-page"><div class="rp-top">${pic(g)}<div class="rp-i"><h1>${t('g.' + g)}</h1><span class="mut">${d.name ? t('rp.by', { n: `<b>${UI.esc(d.name)}</b>` }) : t('rp.you')}</span></div><div class="rp-st"><span><small>${t('rp.bet')}</small><b class="num">${MV.fmt(d.a)}</b></span><span class="rp-won"><small>${t('rp.won')}</small><b class="num">?</b></span></div></div><div class="card rp-stage"><div class="gstage"></div><button class="rp-cover"><i>${MV.icon('replay')}</i><b>${t('rp.watch')}</b></button></div><div class="rp-act"><button class="btn pri big rp-again" disabled>${MV.icon('refresh')}${t('rp.again')}</button><button class="btn big rp-fwd">${MV.icon('send')}${t('rp.send')}</button><button class="btn gold big" data-go="g/${g}">${MV.icon('slots')}${t('rp.play')}</button></div></div>`;
+      box.innerHTML = `<div class="rp-page"><div class="rp-top">${pic(g)}<div class="rp-i"><h1>${t('g.' + g)}</h1><span class="mut">${d.name ? t('rp.by', { n: `<b>${UI.esc(d.name)}</b>` }) : t('rp.you')}</span></div><div class="rp-st"><span><small>${t('rp.bet')}</small><b class="num">${MV.fmt(d.a)}</b></span><span class="rp-won"><small>${t('rp.won')}</small><b class="num">?</b></span></div></div><div class="card rp-stage"><div class="gstage"></div><button class="rp-cover"><i>${MV.icon('replay')}</i><b>${t('rp.watch')}</b></button></div><div class="rp-bar"><span class="mut">${t('rp.speed')}</span><div class="rp-seg" role="group" aria-label="${t('rp.speed')}">${[1, 2, 4, 8].map(v => `<button class="num ${v === pace ? 'on' : ''}" data-pace="${v}" aria-pressed="${v === pace}">${v}×</button>`).join('')}</div><button class="btn rp-skip" disabled>${MV.icon('bolt')}${t('rp.skip')}</button></div><div class="rp-act"><button class="btn pri big rp-again" disabled>${MV.icon('refresh')}${t('rp.again')}</button><button class="btn big rp-fwd">${MV.icon('send')}${t('rp.send')}</button><button class="btn gold big" data-go="g/${g}">${MV.icon('slots')}${t('rp.play')}</button></div></div>`;
       const stage = $('.gstage', box), cover = $('.rp-cover', box), again = $('.rp-again', box);
       eng = MV.Machine(g, MV.Machines.DEF[g], { stage, panel: null, replay: true });
+      const skip = $('.rp-skip', box); eng.speed(pace);
+      $('.rp-seg', box).onclick = ev => { const b = ev.target.closest('[data-pace]'); if (!b) return; MV.audio.play('click'); pace = +b.dataset.pace; MV.ls.put('moonvault.pace', pace); eng.speed(pace); UI.$$('[data-pace]', box).forEach(q => { const on = q === b; q.classList.toggle('on', on); q.setAttribute('aria-pressed', on); }); };
+      skip.onclick = () => { MV.audio.play('click'); eng.skip(); };
       const run = async () => {
-        MV.audio.play('click'); cover.style.display = 'none'; again.disabled = true;
+        MV.audio.play('click'); cover.style.display = 'none'; again.disabled = true; skip.disabled = false; const w = $('.rp-won', box); w.classList.remove('on', 'pos'); $('b', w).textContent = '?';
         const ok = await eng.play(d.out).catch(x => { MV.log('error', x.stack); return true; }); if (!ok || dead) return;
-        again.disabled = false; const w = $('.rp-won', box); $('b', w).textContent = MV.fmt(win); w.classList.add('on'); w.classList.toggle('pos', win > d.a);
+        again.disabled = false; skip.disabled = true; $('b', w).textContent = MV.fmt(win); w.classList.add('on'); w.classList.toggle('pos', win > d.a);
       };
       cover.onclick = run; again.onclick = run;
       $('.rp-fwd', box).onclick = () => { MV.audio.play('click'); if (e) P.send(e); else P.send(null, id); };

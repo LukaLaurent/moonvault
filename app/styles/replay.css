@@ -46,3 +46,11 @@
   .rp-pic { width: 40px; height: 40px; } .rp-pic img { width: 32px; height: 32px; }
   .rp-st { width: 100%; } .rp-st > span { flex: 1; }
 }
+
+.rp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.rp-bar > .mut { font-size: 14px; font-weight: 600; }
+.rp-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel2); }
+.rp-seg button { min-width: 48px; min-height: 40px; padding: 0 12px; border-radius: 11px; color: inherit; font-weight: 800; font-size: 15px; }
+.rp-seg button.on { background: #7a55f0; color: #fff; }
+.rp-skip { margin-left: auto; }
+@media (max-width: 560px) { .rp-seg { flex: 1; } .rp-seg button { flex: 1; min-width: 0; padding: 0; } .rp-skip { width: 100%; margin: 0; } }

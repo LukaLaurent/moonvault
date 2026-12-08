@@ -1,0 +1,38 @@
+Object.assign(MV.L.en, {
+  "mx.vol": "Volatility", "mx.vol.3": "Medium", "mx.vol.4": "High", "mx.vol.5": "Extreme", "achd.reelAll": "Play every slot machine with a bonus.",
+  "rp.speed": "Speed", "rp.skip": "Skip to result",
+  "g.vamp": "Blood Moon", "gd.vamp": "Wilds multiply each other", "gi.vamp": "Wild moons carry multipliers up to 100× that multiply together. Rare wins, but huge ones.",
+  "gs.vamp.1": "Spin|Match symbols on reels side by side, from the left, in 1,024 ways.", "gs.vamp.2": "Multiply|Wild moons carry 2× to 100×. Several in one win multiply each other.", "gs.vamp.3": "Free spins|3 castles start 8 spins where every wild moon stays.",
+  "gt.vamp.1": "Most bonuses pay little. A few pay thousands.", "gt.vamp.2": "Keep your bets small: wins are far apart.",
+  "mx.vamp.note": "Wild moons multiply each other. 3 castles start the free spins.", "mx.vamp.fs": "The Long Night", "mx.vamp.fsD": "Every wild moon stays with its multiplier until the end, and they all multiply each other.",
+  "mx.vamp.how": "Match symbols on reels side by side, from the left. The amount shown is paid for each way. A spin worth less than 0.2× pays nothing.", "mx.vamp.x.wild": "Wild on the three middle reels, with a 2× to 100× multiplier.", "mx.vamp.x.bonus": "3, 4 or 5 castles start 8, 10 or 12 free spins.",
+  "g.hell": "Inferno 7", "gd.hell": "All or nothing", "gi.hell": "Three reels, five lines, and a wheel with 5,000×. Most spins lose, but any win can catch fire up to 500×.",
+  "gs.hell.1": "Spin|Match three symbols on one of five lines.", "gs.hell.2": "Catch fire|About one win in four is multiplied by 2× to 500×.", "gs.hell.3": "Wheel|3 devils open the wheel of fire.",
+  "gt.hell.1": "Only about 6 spins in 100 win.", "gt.hell.2": "GOLD on the wheel brings prizes of up to 5,000×.",
+  "mx.hell.note": "About 6 spins in 100 win. 3 devils open the wheel.", "mx.hell.wheel": "Wheel of Fire", "mx.hell.wheelD": "Two spins. Multipliers and GOLD do not use one up.",
+  "mx.hell.how": "Match three symbols on one of five lines. A win can be multiplied by up to 500×. On the wheel, small prizes come up more often than big ones.", "mx.hell.x.wild": "The flame is wild. Three of them pay 100×.", "mx.hell.x.bonus": "3 devils open the wheel of fire.",
+  "g.hole": "Black Hole", "gd.hole": "Doubles with every win", "gi.hole": "Every tumble doubles the multiplier, and in free spins it never stops growing. Up to 50,000×.",
+  "gs.hole.1": "Spin|Get 8 or more of the same symbol, anywhere on the screen.", "gs.hole.2": "Double|Winners are swallowed, new ones fall and the multiplier doubles each time.", "gs.hole.3": "Free spins|4 black holes give 10 spins. Each winning spin doubles the multiplier for good.",
+  "gt.hole.1": "The last free spins are where the big wins are.", "gt.hole.2": "The Singularity bonus starts at 16× instead of 4×.",
+  "mx.hole.note": "Each tumble doubles the multiplier. 4 black holes start the free spins.", "mx.hole.fs": "Event Horizon", "mx.hole.fsD": "Starts at 4×. Each winning spin doubles the multiplier, up to 4,096×, and it never goes down.", "mx.hole.mega": "Singularity", "mx.hole.megaD": "Starts at 16×. Each winning spin doubles the multiplier, up to 4,096×, and it never goes down.",
+  "mx.hole.how": "8 or more identical symbols pay anywhere. The multiplier doubles with each tumble. Symbols pay almost twice these amounts in free spins.", "mx.hole.x.bonus": "4 or more black holes start 10 free spins. 4 more give 5 extra spins."
+});
+Object.assign(MV.L.fr, {
+  "mx.vol": "Volatilité", "mx.vol.3": "Moyenne", "mx.vol.4": "Forte", "mx.vol.5": "Extrême", "achd.reelAll": "Jouez à toutes les machines à sous à bonus.",
+  "rp.speed": "Vitesse", "rp.skip": "Voir le résultat",
+  "g.vamp": "Blood Moon", "gd.vamp": "Des jokers qui se multiplient", "gi.vamp": "Les lunes jokers portent jusqu'à 100× et se multiplient entre elles. Des gains rares, mais énormes.",
+  "gs.vamp.1": "Lancez|Alignez des symboles sur des rouleaux voisins depuis la gauche, de 1 024 façons.", "gs.vamp.2": "Multipliez|Les lunes jokers portent 2× à 100×. Dans un même gain, elles se multiplient.", "gs.vamp.3": "Tours gratuits|3 châteaux lancent 8 tours où chaque lune joker reste.",
+  "gt.vamp.1": "La plupart des bonus paient peu. Quelques-uns paient des milliers de fois la mise.", "gt.vamp.2": "Misez petit : les gains sont espacés.",
+  "mx.vamp.note": "Les lunes jokers se multiplient entre elles. 3 châteaux lancent les tours gratuits.", "mx.vamp.fs": "La longue nuit", "mx.vamp.fsD": "Chaque lune joker reste avec son multiplicateur jusqu'à la fin, et elles se multiplient entre elles.",
+  "mx.vamp.how": "Alignez des symboles sur des rouleaux voisins depuis la gauche. Le montant affiché est payé pour chaque façon. Un tour qui vaut moins de 0,2× ne paie rien.", "mx.vamp.x.wild": "Joker sur les trois rouleaux du milieu, avec un multiplicateur de 2× à 100×.", "mx.vamp.x.bonus": "3, 4 ou 5 châteaux lancent 8, 10 ou 12 tours gratuits.",
+  "g.hell": "Inferno 7", "gd.hell": "Tout ou rien", "gi.hell": "Trois rouleaux, cinq lignes et une roue à 5 000×. La plupart des tours perdent, mais un gain peut s'enflammer jusqu'à 500×.",
+  "gs.hell.1": "Lancez|Alignez trois symboles sur une des cinq lignes.", "gs.hell.2": "Enflammez|Environ un gain sur quatre est multiplié de 2× à 500×.", "gs.hell.3": "Roue|3 diables ouvrent la roue de feu.",
+  "gt.hell.1": "Environ 6 tours sur 100 seulement sont gagnants.", "gt.hell.2": "OR sur la roue amène des prix jusqu'à 5 000×.",
+  "mx.hell.note": "Environ 6 tours gagnants sur 100. 3 diables ouvrent la roue.", "mx.hell.wheel": "La roue de feu", "mx.hell.wheelD": "Deux tours de roue. Les multiplicateurs et OR n'en consomment pas.",
+  "mx.hell.how": "Alignez trois symboles sur une des cinq lignes. Un gain peut être multiplié jusqu'à 500×. Sur la roue, les petits prix sortent plus souvent que les gros.", "mx.hell.x.wild": "La flamme est joker. Trois flammes paient 100×.", "mx.hell.x.bonus": "3 diables ouvrent la roue de feu.",
+  "g.hole": "Black Hole", "gd.hole": "Double à chaque gain", "gi.hole": "Chaque cascade double le multiplicateur, et en tours gratuits il ne s'arrête jamais de grandir. Jusqu'à 50 000×.",
+  "gs.hole.1": "Lancez|Obtenez 8 symboles identiques ou plus, n'importe où à l'écran.", "gs.hole.2": "Doublez|Les gagnants sont avalés, d'autres tombent et le multiplicateur double à chaque fois.", "gs.hole.3": "Tours gratuits|4 trous noirs donnent 10 tours. Chaque tour gagnant double le multiplicateur pour de bon.",
+  "gt.hole.1": "Les gros gains arrivent dans les derniers tours gratuits.", "gt.hole.2": "Le bonus Singularité démarre à 16× au lieu de 4×.",
+  "mx.hole.note": "Chaque cascade double le multiplicateur. 4 trous noirs lancent les tours gratuits.", "mx.hole.fs": "L'horizon", "mx.hole.fsD": "Démarre à 4×. Chaque tour gagnant double le multiplicateur, jusqu'à 4 096×, et il ne redescend jamais.", "mx.hole.mega": "Singularité", "mx.hole.megaD": "Démarre à 16×. Chaque tour gagnant double le multiplicateur, jusqu'à 4 096×, et il ne redescend jamais.",
+  "mx.hole.how": "8 symboles identiques ou plus paient partout. Le multiplicateur double à chaque cascade. Les symboles paient presque le double en tours gratuits.", "mx.hole.x.bonus": "4 trous noirs ou plus lancent 10 tours gratuits. 4 de plus donnent 5 tours."
+});

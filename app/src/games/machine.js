@@ -10,12 +10,12 @@ MV.Machine = (() => {
 
   return (id, D, { panel, stage, replay }) => {
     const t = MV.t, UI = MV.UI, $ = UI.$, $$ = UI.$$, A = MV.ReelArt, T = MM.REELS[id], opt = () => MV.save.opt;
-    const { cols, rows } = T, N = cols * rows, VIEW = T.view || rows, TALL = VIEW + (T.deep ? T.deep + 1 : 0), snd = n => MV.audio.play(n);
+    const { cols, rows } = T, N = cols * rows, VIEW = T.view || rows, TALL = VIEW + (T.deep ? T.deep + 1 : 0), snd = n => { if (!halt) MV.audio.play(n); };
     stage.classList.add('mx-stage');
     stage.innerHTML = `<div class="mx mx-${id}"><canvas class="mx-c"></canvas><div class="mx-top"><div class="mx-logo">${D.logo}</div><div class="mx-fs num"></div></div><div class="mx-ban"></div><div class="mx-win num"><small>${t('mx.win')}</small><b></b></div><div class="mx-full"></div></div>`;
     const root = $('.mx', stage), cv = $('.mx-c', stage), x = cv.getContext('2d'), fsEl = $('.mx-fs', stage), ban = $('.mx-ban', stage), winEl = $('.mx-win', stage), full = $('.mx-full', stage);
     let W = 0, H = 0, cell = 60, gx = 0, gy = 0, dpr = 1, dead = false, raf = 0, lastT = 0, clock = 0, rush = 1, shake = 0, flash = 0, flashC = '#ffffff';
-    let mode = '', base = 100, tot = 0, shown = { v: 0 }, running = false, lines = [], dim = 0, spots = null, sockets = null, rolling = null, reelWild = {}, hold = new Set(), antic = -1, wheel = null, blocks = null, chests = {}, tools = [], digSum = 0, got = 0, lvlX = 1;
+    let mode = '', base = 100, tot = 0, shown = { v: 0 }, running = false, lines = [], dim = 0, spots = null, sockets = null, rolling = null, reelWild = {}, hold = new Set(), antic = -1, wheel = null, blocks = null, chests = {}, tools = [], digSum = 0, holdV = {}, pace = 1, halt = false, got = 0, lvlX = 1;
     let tws = [], parts = [], texts = [], bolts = [], dust = [];
     const img = {}, spr = {}, bgs = {};
     const orbTier = v => v >= 100 ? 'o4' : v >= 25 ? 'o3' : v >= 10 ? 'o2' : v >= 5 ? 'o1' : 'o0';
@@ -26,7 +26,7 @@ MV.Machine = (() => {
     const at = i => { const [c, r] = C(i); return [px(c), py(r, c)]; };
 
     const tw = (o, to, ms, ez = 'out', delay = 0) => new Promise(res => {
-      if (dead) { Object.assign(o, to); return res(); }
+      if (dead || halt) { Object.assign(o, to); return res(); }
       tws.push({ o, to, from: null, ms: Math.max(1, ms), e: EZ[ez], t: -delay, res });
     });
     const wait = ms => tw({}, {}, ms);
@@ -105,7 +105,7 @@ MV.Machine = (() => {
         for (let r = 0; r < G[c].length; r++) { const o = G[c][r]; if (!o || !o.ch) continue; if (o.hl > 0) continue; x.globalAlpha = 1 - dim * .62; drawSym(o.ch, px(c) + o.dx, py(r, c) + o.dy, o, false, sz(c)); x.globalAlpha = 1; }
       }
       if (blocks) drawMine();
-      if (hold.size && !sockets) hold.forEach(i => { const [X, Y] = at(i), w = cell * .94; const [c] = C(i); if (R[c] && !R[c].done) { x.fillStyle = D.frame[1]; x.fillRect(X - cell / 2, Y - cell / 2, cell, cell); drawSym('W', X, Y, cellOf('W')); } rr(X - w / 2, Y - w / 2, w, w, 10); x.strokeStyle = hex('#ffd45a', .6 + .3 * Math.sin(clock / 200)); x.lineWidth = 3; x.stroke(); });
+      if (hold.size && !sockets) hold.forEach(i => { const [X, Y] = at(i), w = cell * .94; const [c] = C(i); if (R[c] && !R[c].done) { x.fillStyle = D.frame[1]; x.fillRect(X - cell / 2, Y - cell / 2, cell, cell); const q = cellOf('W'); q.val = holdV[i] > 1 ? holdV[i] : 0; drawSym('W', X, Y, q); } rr(X - w / 2, Y - w / 2, w, w, 10); x.strokeStyle = hex('#ffd45a', .6 + .3 * Math.sin(clock / 200)); x.lineWidth = 3; x.stroke(); });
       x.restore();
       for (const c in reelWild) drawWild(+c, reelWild[c]);
       each((o, c, r) => { if (o.hl > 0 && o.ch && !(R[c] && !R[c].done)) drawSym(o.ch, px(c) + o.dx, py(r, c) + o.dy, o, false, sz(c)); });
@@ -173,7 +173,7 @@ MV.Machine = (() => {
 
     const frame = now => {
       if (dead) return; raf = requestAnimationFrame(frame);
-      const real = Math.min(50, now - lastT || 16); lastT = now; const dt = real * rush * (opt().fast ? 2.1 : 1);
+      const real = Math.min(50, now - lastT || 16); lastT = now; const dt = real * rush * pace * (opt().fast ? 2.1 : 1);
       if (!W || (stage.clientWidth && stage.clientWidth !== W)) layout(); if (!W) return;
       clock += real;
       const L = tws; tws = [];
@@ -196,7 +196,7 @@ MV.Machine = (() => {
     };
     const fsDraw = o => { if (!mode || !o) { fsEl.innerHTML = ''; return; } fsEl.innerHTML = o; };
     let left = 0, mult = 0, special = '';
-    const hud = () => { if (!mode) return fsDraw(''); if (mode === 'hold') return fsDraw(`<span>${t('mx.resp')} <b>${left}</b></span>`); fsDraw(`<span>${t('mx.left')} <b>${left}</b></span>${['titan', 'temple', 'frost'].includes(id) ? `<span>${t('mx.mult')} <b>x${Math.max(1, mult)}</b></span>` : ''}${id === 'lagoon' ? `<span>${A.img(id, 'M')}<b>${got}</b>${lvlX > 1 ? `<b>x${lvlX}</b>` : ''}</span>` : ''}${special ? `<span class="mx-sp">${A.img(id, special)}</span>` : ''}`); };
+    const hud = () => { if (!mode) return fsDraw(''); if (mode === 'hold') return fsDraw(`<span>${t('mx.resp')} <b>${left}</b></span>`); fsDraw(`<span>${t('mx.left')} <b>${left}</b></span>${['titan', 'temple', 'frost', 'hole'].includes(id) ? `<span>${t('mx.mult')} <b>x${Math.max(1, mult)}</b></span>` : ''}${id === 'lagoon' ? `<span>${A.img(id, 'M')}<b>${got}</b>${lvlX > 1 ? `<b>x${lvlX}</b>` : ''}</span>` : ''}${special ? `<span class="mx-sp">${A.img(id, special)}</span>` : ''}`); };
     const clear = () => { lines = []; dim = 0; reelWild = {}; each(o => { o.hl = 0; o.s = 1; o.a = 1; o.rot = 0; }); };
 
     const put = (gr, v) => gr.map((col, c) => [...col].map((ch, r) => { const o = cellOf(ch); const q = v && v[c * rows + r]; if (q && !(ch === 'W' && q < 2)) o.val = q; return o; }));
@@ -210,7 +210,7 @@ MV.Machine = (() => {
         if (!mode && !s.re) { showWin(0); tot = 0; } else shown.v = tot;
         if (s.hp) { blocks = mine(); chests = {}; digSum = 0; }
         if (id === 'candy' && !s.keep) spots = null;
-        hold = new Set(s.hold || []);
+        hold = new Set(s.hold || []); holdV = s.v || {};
         snd('whoosh');
         const next = put(s.g, s.v);
         if (D.kind === 'drop') {
@@ -296,7 +296,7 @@ MV.Machine = (() => {
         mode = s.b; left = s.n; mult = 0; special = s.s || ''; stage.classList.add('mx-bonus'); clear(); if (id !== 'candy') spots = null; flash = 1; flashC = '#ffffff';
         if (s.b === 'hold') { sockets = new Map(); each((o, c, r, i) => { const v = s.v[i]; if (v) { o.ch = 'O'; o.val = v.v; o.tag = v.t; sockets.set(i, v); } else o.ch = ''; }); }
         if (s.hp) { blocks = mine(); chests = {}; digSum = 0; }
-        got = 0; lvlX = 1; if (s.m == null) mult = 1;
+        got = 0; lvlX = 1; mult = s.m || 1;
         if (s.b === 'wheel') { wheel = { g: 0, a: -Math.PI / 2, s: 0, m: 1, hit: -1 }; hud(); await tw(wheel, { s: 1 }, 600, 'back'); }
         hud(); await wait(300);
       },
@@ -395,19 +395,22 @@ MV.Machine = (() => {
     const mine = () => Array.from({ length: cols }, () => T.hp.map(hp => ({ hp, sh: 0 })));
     if (T.deep) blocks = mine();
     let tapF = null;
-    const tap = async (ms, min = 500) => { let go = false; tapF = () => { go = true; }; let n = 0; while (!dead && n < ms && !(go && n >= min)) { await MV.sleep(60); n += 60; } tapF = null; };
+    const tap = async (ms, min = 500) => { let go = false; tapF = () => { go = true; }; let n = 0; while (!dead && !halt && n < ms && !(go && n >= min)) { await MV.sleep(60); n += 60 * pace; } tapF = null; };
     root.addEventListener('click', () => { if (tapF) tapF(); else if (running) rush = 3; });
 
     let doneF = null;
     const tell = async out => {
       base = out.base; tot = 0; shown.v = 0; winEl.classList.remove('on'); let bonus = false;
-      for (const s of out.st) { if (dead) break; if (s.k === 'intro') bonus = true; if (s.k === 'spin') rush = 1; if (Object.prototype.hasOwnProperty.call(ST, s.k)) await ST[s.k](s); }
+      for (const s of out.st) { if (dead || halt) break; if (s.k === 'intro') bonus = true; if (s.k === 'spin') rush = 1; if (Object.prototype.hasOwnProperty.call(ST, s.k)) await ST[s.k](s); }
       return bonus;
     };
+    const settle = () => { full.className = 'mx-full'; full.innerHTML = ''; ban.innerHTML = ''; mode = ''; special = ''; spots = null; wheel = null; tools = []; hold = new Set(); antic = -1; rolling = null; R = R.map(() => null); texts = []; bolts = []; shake = 0; flash = 0; stage.classList.remove('mx-bonus'); sockets = null; G = G.map(col => col.map(q => cellOf(q.ch || rndCh()))); clear(); hud(); };
     if (replay) {
       full.className = 'mx-full'; layout(); raf = requestAnimationFrame(frame);
       return {
-        async play(out) { if (running || dead) return false; running = true; rush = 1; mode = ''; try { snd('bet'); await tell(out); dim = 0; if (!dead && out.x > 0) await showWin(out.x, 200); } finally { running = false; rush = 1; } return !dead; },
+        async play(out) { if (running || dead) return false; running = true; rush = 1; mode = ''; try { snd('bet'); await tell(out); if (halt) { settle(); halt = false; } dim = 0; if (!dead && out.x > 0) await showWin(out.x, 200); } finally { running = false; rush = 1; halt = false; } return !dead; },
+        speed(v) { pace = v; },
+        skip() { if (!running || halt || dead) return; halt = true; const L = tws; tws = []; L.forEach(q => { Object.assign(q.o, q.to); q.res(); }); },
         destroy() { dead = true; cancelAnimationFrame(raf); tws.forEach(q => q.res()); tws = []; }
       };
     }

@@ -120,7 +120,7 @@
     const g = MV.games[id], steps = [1, 2, 3].map(i => t(`gs.${id}.${i}`).split('|')), tips = [1, 2].map(i => t(`gt.${id}.${i}`));
     const pay = g.payouts ? g.payouts() : PAY[id] ? PAY[id]() : g.cat === 'duel' ? duelPay(id) : '';
     return `<div class="gd" style="--ga:${g.col[0]};--gb:${g.col[1]}">
-      <div class="gd-hero" style="background:${g.bg || UI.grad(g)}"><div class="gd-art">${g.art()}</div><div class="gd-ht"><span class="gd-k">${MV.icon('book')}${t('gd.k')}</span><h2>${t('g.' + id)}</h2><p>${t('gi.' + id)}</p><div class="gd-chips"><span>${t('gb.edge')} <b>${g.edge}</b></span><span>${t('gb.max')} <b>${g.max}</b></span></div></div></div>
+      <div class="gd-hero" style="background:${g.bg || UI.grad(g)}"><div class="gd-art">${g.art()}</div><div class="gd-ht"><span class="gd-k">${MV.icon('book')}${t('gd.k')}</span><h2>${t('g.' + id)}</h2><p>${t('gi.' + id)}</p><div class="gd-chips"><span>${t('gb.edge')} <b>${g.edge}</b></span><span>${t('gb.max')} <b>${g.max}</b></span>${g.vol ? `<span>${t('mx.vol')} <b>${t('mx.vol.' + g.vol)}</b></span>` : ''}</div></div></div>
       <div class="gd-steps">${steps.map((s2, i) => `<div class="gd-step"><i class="num">${i + 1}</i><b>${s2[0]}</b><span>${s2[1] || ''}</span></div>`).join('')}</div>
       <div class="gd-cols"><div class="gd-card"><h4>${MV.icon('stack')}${t('gd.pay')}</h4>${pay}</div><div class="gd-card tips"><h4>${MV.icon('bulb')}${t('gd.tips')}</h4><ul>${tips.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
     </div>`;

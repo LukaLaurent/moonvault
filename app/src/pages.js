@@ -54,7 +54,7 @@ MV.Pages = {};
     box.innerHTML = `
       <div class="gpage g-${id}">
         <div class="gwrap"><div class="gpanel"></div><div class="gstage" style="--ga:${g.col[0]};--gb:${g.col[1]}"></div></div>
-        <div class="gbar"><span class="gb-n"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + id)}</span><span class="chip">${t('gb.edge')} <b>${g.edge}</b></span><span class="chip">${t('gb.max')} <b>${g.max}</b></span><span class="sp"></span><button class="chip btn-chip ${MV.save.opt.fast ? 'on' : ''}" data-fast>${MV.icon('bolt')}${t('gb.fast')}</button><button class="chip btn-chip" data-rules>${MV.icon('book')}${t('gb.rules')}</button></div>
+        <div class="gbar"><span class="gb-n"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + id)}</span><span class="chip">${t('gb.edge')} <b>${g.edge}</b></span><span class="chip">${t('gb.max')} <b>${g.max}</b></span>${g.vol ? `<span class="chip">${t('mx.vol')} <b class="mx-v${g.vol}">${t('mx.vol.' + g.vol)}</b></span>` : ''}<span class="sp"></span><button class="chip btn-chip ${MV.save.opt.fast ? 'on' : ''}" data-fast>${MV.icon('bolt')}${t('gb.fast')}</button><button class="chip btn-chip" data-rules>${MV.icon('book')}${t('gb.rules')}</button></div>
         <div id="lb"></div>
       </div>`;
     const inst = g.mount({ panel: $('.gpanel', box), stage: $('.gstage', box), box }) || {};

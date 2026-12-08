@@ -54,16 +54,34 @@ MV.Machines = (() => {
       rows: T => T.val.map((v, i) => ['b' + i, [T.hp[i], num(v)]]), head: ['', ''], extra: ['w', 'i', 'g', 'd', 'T', 'c0', '*']
     }
   });
+  Object.assign(DEF, {
+    vamp: {
+      vol: 5, kind: 'reel', logo: 'Blood <b>Moon</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#ff6a6a', col: ['#b00c2a', '#2a0414'], cols: ['#ff3b4f', '#ffd0a0', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(30,8,28,.86)', 'rgba(30,2,8,.88)'], rim: ['#ffb0a0', '#8a0c1f', '#ffb0a0'], dust: '#ff8a8a', max: '25,000×', bg: 'radial-gradient(circle at 50% 30%, #ff8a7a, transparent 60%), linear-gradient(160deg, #b00c2a, #1c0418)', card: ['a', 'c', 'b'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', '*']
+    },
+    hell: {
+      vol: 5, kind: 'reel', logo: 'Inferno <b>7</b>', filler: '.abcde.d.e.', scat: ['*'], need: { '*': 3 }, hl: '#ffb03a', col: ['#e0400f', '#4a0408'], cols: ['#ff5a1f', '#ffd45a', '#fff3a8'], icon: { wheel: '*' },
+      frame: ['rgba(34,6,6,.86)', 'rgba(24,2,2,.9)'], rim: ['#ffe36b', '#e0400f', '#ffe36b'], dust: '#ffb03a', rise: true, max: '25,000×', bg: 'radial-gradient(circle at 50% 30%, #ffd06a, transparent 60%), linear-gradient(160deg, #f0500f, #4a0408)', card: ['a', 'e', 'c'],
+      pay: ['W', 'a', 'b', 'c', 'd', 'e'], pick: [0], head: ['3'], extra: ['W', '*']
+    },
+    hole: {
+      vol: 5, kind: 'drop', logo: 'Black <b>Hole</b>', filler: 'abcdefgh', scat: ['*'], need: { '*': 4 }, hl: '#ffd08a', col: ['#6a2ae0', '#14063c'], cols: ['#ff9a4a', '#8a5aff', '#fff'], icon: { fs: '*', mega: 'h' },
+      frame: ['rgba(10,6,32,.8)', 'rgba(20,2,44,.84)'], rim: ['#ffd08a', '#6a2ae0', '#ffd08a'], dust: '#ffe0c0', rise: true, max: '50,000×', bg: 'radial-gradient(circle at 50% 30%, #ffb07a, transparent 55%), linear-gradient(160deg, #6a2ae0, #080420)', card: ['f', 'd', 'g'],
+      pay: ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'], head: ['8+', '10+', '12+'], extra: ['*']
+    }
+  });
+  const VOL = { dragon: 3, temple: 3, frost: 3, carnival: 3 };
   const KEY = { '*': 'bonus', W: 'wild', B: 'book', V: 'vs', D: 'duel', H: 'heist', O: 'coin', F: 'fish', M: 'man' };
   P.table = id => {
     const D = DEF[id], T = MM.REELS[id];
     if (D.rows) return `<div class="mx-pt" style="--n:2"><div class="mx-ph"><span></span><span>${t('mx.hits')}</span><span>${t('mx.pays')}</span></div>${D.rows(T).map(([k, v]) => `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z}</span>`).join('')}</div>`).join('')}</div>`;
-    return `<div class="mx-pt" style="--n:${D.head.length}"><div class="mx-ph"><span></span>${D.head.map(h => `<span>${h}</span>`).join('')}</div>${D.pay.map(k => { const L = T.pay[k].map(q => q * (T.k || 1)), v = D.pick ? D.pick.map(i => L[i]) : L.length < D.head.length ? [null, ...L] : L; return `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z ? num(z) : '-'}</span>`).join('')}</div>`; }).join('')}</div>`;
+    return `<div class="mx-pt" style="--n:${D.head.length}"><div class="mx-ph"><span></span>${D.head.map(h => `<span>${h}</span>`).join('')}</div>${D.pay.map(k => { const L = T.pay[k].map(q => q * (Array.isArray(T.k) ? T.k[0] : T.k || 1)), v = D.pick ? D.pick.map(i => L[i]) : L.length < D.head.length ? [null, ...L] : L; return `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z ? num(z) : '-'}</span>`).join('')}</div>`; }).join('')}</div>`;
   };
   P.paytable = id => `<p class="mut" style="margin-top:0">${t(`mx.${id}.how`)}</p><div class="mx-ex">${DEF[id].extra.map(k => `<div>${A.img(id, k)}<span>${t(`mx.${id}.x.${KEY[k] || k}`)}</span></div>`).join('')}</div>${P.table(id)}<p class="mut">${t('mx.rtp', { x: DEF[id].max })}</p>`;
   P.DEF = DEF;
   Object.entries(DEF).forEach(([id, D]) => MV.register({
-    id, reel: true, icon: 'slots', col: D.col, edge: '4%', max: D.max, bg: D.bg,
+    id, reel: true, icon: 'slots', col: D.col, edge: '4%', max: D.max, vol: D.vol || VOL[id] || 4, bg: D.bg,
     art: () => `<div class="mx-art">${D.card.map((k, i) => A.img(id, k, 'a' + i)).join('')}</div>`,
     payouts: () => P.table(id),
     mount: o => MV.Machine(id, D, o)
