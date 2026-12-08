@@ -345,6 +345,13 @@
     };
   });
 
+  E.gift = (x, id, buy, base) => {
+    const T = M.REELS[id]; if (!T || !Object.prototype.hasOwnProperty.call(T.buys, buy)) throw err('game');
+    const worth = Math.round(base * T.buys[buy]), o = T.run(x.rnd, buy), tok = { id: ++x.s.n, g: id, amt: 0 };
+    const row = E.settle(x, tok, Math.floor(base * o.x + 1e-6), o.x / T.buys[buy], { reelTop: Math.floor(o.x) });
+    return { out: { st: o.st, x: o.x, base, buy, worth }, row, pay: row.p };
+  };
+
   E.SESS = {
     mines: {
       start(x, tok, p) { const n = Math.floor(num(p.n, 1, 24, 3)); return { pub: { n, open: [], picks: 0 }, sec: { mines: shuffle([...Array(25).keys()], x.rnd).slice(0, n) } }; },

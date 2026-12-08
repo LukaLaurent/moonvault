@@ -75,6 +75,11 @@ MV.B = (() => {
     if (j.error) { MV.emit('bal'); B.fail(j.error); return null; }
     return held(j, ms);
   };
+  B.gift = async id => {
+    const j = await run('gift', { id });
+    if (j.error) { MV.emit('bal'); if (j.error === 'gone') MV.Bonus.poll(); else B.fail(j.error); return null; }
+    return held(j, 420000);
+  };
   B.start = async (game, amt, p) => {
     amt = funds(amt); if (!amt) return null;
     B.pre += amt; MV.emit('bal');

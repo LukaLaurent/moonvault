@@ -1,0 +1,26 @@
+.bn-form { display: flex; flex-direction: column; gap: 14px; }
+.bn-f { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.bn-f input, .bn-f select { width: 100%; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(140, 107, 255, .35); background: var(--panel2); color: var(--text); font: inherit; font-size: 16px; }
+.bn-f select option { background: #16123a; color: #fff; }
+.bn-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.bn-pick .mx-buy { opacity: .6; }
+.bn-pick .mx-buy.on { opacity: 1; box-shadow: 0 0 0 3px #ffcb52; }
+.bn-free { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
+.bn-free input { width: 20px; height: 20px; flex: none; accent-color: #7a55f0; }
+.bn-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--panel2); }
+.bn-sum b { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.bn-sum .coin { width: 20px; height: 20px; }
+.bn-err:empty { display: none; }
+.bn-two { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
+.bn-two .btn { flex: 1 1 140px; }
+.bn-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.bn-res { font-weight: 700; text-align: right; font-size: 14px; }
+.bn-slot { display: grid; gap: 8px; }
+.bn-slot:empty { display: none; }
+.bn-play { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; text-align: left; color: #3a2300; background: linear-gradient(135deg, #ffe08a, #f5b02e); transition: filter .15s; }
+.bn-play:hover:not(:disabled) { filter: brightness(1.08); }
+.bn-play:disabled { opacity: .5; cursor: not-allowed; }
+.bn-play img { width: 46px; height: 46px; flex: none; }
+.bn-play span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bn-play b { font-size: 15px; line-height: 1.2; }
+.bn-play small, .bn-play i { font-size: 13px; font-style: normal; overflow-wrap: anywhere; }

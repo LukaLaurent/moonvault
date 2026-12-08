@@ -9,7 +9,7 @@ MV.Replay = (() => {
   const err = j => t('rp.e.' + (j && MV.L.en['rp.e.' + j.error] ? j.error : 'net'));
 
   P.keep = (g, res) => {
-    list.unshift({ k: res.row.id, g, out: res.out, a: res.row.a, p: res.row.p, t: Date.now(), on: MV.mode === 'multi' ? (N.user() || {}).id : '' });
+    list.unshift({ k: res.row.id, g, out: res.out, a: res.out.worth || res.row.a, p: res.row.p - (res.out.worth || 0), t: Date.now(), on: MV.mode === 'multi' ? (N.user() || {}).id : '' });
     list = list.slice(0, 20);
     for (let n = list.length; n > 0; n = Math.floor(n / 2)) { try { sessionStorage.setItem(SK, JSON.stringify(list.slice(0, n))); break; } catch (e) { } }
   };

@@ -65,6 +65,7 @@
           <div class="adm-num"><span class="money">${MV.coinSvg()}<span class="num">${MV.fmtShort(r.bal)}</span></span><span class="adm-vip">${UI.medal(r.vip || 0)}</span></div>
           <div class="adm-act">
             <button class="ibtn" data-a="give" title="${t('adm.give')}" aria-label="${t('adm.give')}">${MV.icon('gift')}</button>
+            ${r.name ? `<button class="ibtn" data-a="bonus" title="${t('bn.offer')}" aria-label="${t('bn.offer')}">${MV.icon('slots')}</button>` : ''}
             ${self ? '' : banned(r) ? `<button class="ibtn" data-a="unban" title="${t('adm.unban')}" aria-label="${t('adm.unban')}">${MV.icon('check')}</button>` : `<button class="ibtn" data-a="kick" title="${t('adm.kick')}" aria-label="${t('adm.kick')}">${MV.icon('clock')}</button><button class="ibtn" data-a="ban" title="${t('adm.ban')}" aria-label="${t('adm.ban')}">${MV.icon('ban')}</button>`}
             ${self ? '' : `<button class="ibtn danger" data-a="del" title="${t('adm.del')}" aria-label="${t('adm.del')}">${MV.icon('trash')}</button>`}
           </div></div>`;
@@ -83,7 +84,8 @@
     const head = (ic, title, r) => `<div class="mhead">${MV.icon(ic)}<h3>${title}</h3><button class="ibtn" data-close aria-label="${t('close')}">${MV.icon('close')}</button></div><div class="adm-tgt"><span class="av" style="background:${UI.avCol(r.name || '?')}">${UI.esc((r.name || '?')[0].toUpperCase())}</span><b>${UI.esc(r.name || t('adm.noname'))}</b><span class="money">${MV.coinSvg()}<span class="num">${MV.fmt(r.bal)}</span></span></div>`;
     const why = `<label class="adm-in"><small class="mut">${t('adm.why')}</small><input type="text" maxlength="120" class="admWhy" placeholder="${t('adm.whyP')}"></label>`;
     const act = (a, r) => {
-      if (a === 'give') {
+      if (a === 'bonus') MV.Bonus.offer({ to: r.name, free: true });
+      else if (a === 'give') {
         const m = UI.modal(`${head('gift', t('adm.give'), r)}<div class="mbody adm-m"><label class="adm-in"><small class="mut">${t('adm.amt')}</small><input type="number" step="1" class="admAmt num" value="1000" inputmode="numeric"></label><div class="adm-chips">${[100, 1000, 10000, 100000, -1000].map(v => `<button class="chip btn-chip" data-v="${v}">${v > 0 ? '+' : ''}${v.toLocaleString(MV.save.opt.lang === 'fr' ? 'fr-FR' : 'en-US')}</button>`).join('')}</div><small class="mut">${t('adm.giveD')}</small><button class="btn gold big admGo">${MV.icon('gift')}${t('adm.giveB')}</button></div>`, 'adm-modal');
         const inp = $('.admAmt', m);
         m.addEventListener('click', async e => {

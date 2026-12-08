@@ -414,12 +414,13 @@ MV.Machine = (() => {
         destroy() { dead = true; cancelAnimationFrame(raf); tws.forEach(q => q.res()); tws = []; }
       };
     }
-    const go = async (bet, buy) => {
+    const go = async (bet, buy, gift) => {
       if (running || dead) return null;
       running = true; rush = 1;
       try {
         const cost = buy ? T.buys[buy] : 1;
-        const res = await MV.B.play(id, bet * cost, buy ? { buy } : {}, 420000); if (!res) return null;
+        const res = gift ? await MV.B.gift(gift) : await MV.B.play(id, bet * cost, buy ? { buy } : {}, 420000); if (!res) return null;
+        if (gift) MV.Bonus.used(gift);
         if (dead) { res.done(); return null; }
         doneF = res.done; snd('bet'); 
         const bonus = await tell(res.out); MV.Replay.keep(id, res);
@@ -432,9 +433,13 @@ MV.Machine = (() => {
 
     const bp = UI.betPanel(panel, { game: id, auto: true, label: t('slots.spin'), onBet: a => go(a), onAmt: () => buyState() });
     const buys = Object.keys(T.buys);
-    bp.extra.innerHTML = `<div class="fld"><label>${t('mx.buy')}</label><div class="mx-buys">${buys.map(b => `<button class="mx-buy" data-buy="${b}" style="--ba:${D.col[0]};--bb:${D.col[1]}">${A.img(id, D.icon[b])}<span><b>${t(`mx.${id}.${b}`)}</b><i class="num"></i></span></button>`).join('')}</div></div><button class="btn pt" style="width:100%">${MV.icon('stack')}${t('slots.paytable')}</button><button class="btn rp-open" style="width:100%">${MV.icon('replay')}${t('rp.nav')}</button><div class="mut s-note">${t(`mx.${id}.note`)}</div>`;
+    bp.extra.innerHTML = `<div class="bn-slot"></div><div class="fld"><label>${t('mx.buy')}</label><div class="mx-buys">${buys.map(b => `<button class="mx-buy" data-buy="${b}" style="--ba:${D.col[0]};--bb:${D.col[1]}">${A.img(id, D.icon[b])}<span><b>${t(`mx.${id}.${b}`)}</b><i class="num"></i></span></button>`).join('')}</div></div><button class="btn bn-open" style="width:100%">${MV.icon('gift')}${t('bn.offer')}</button><button class="btn pt" style="width:100%">${MV.icon('stack')}${t('slots.paytable')}</button><button class="btn rp-open" style="width:100%">${MV.icon('replay')}${t('rp.nav')}</button><div class="mut s-note">${t(`mx.${id}.note`)}</div>`;
     function buyState() { if (!bp) return; $$('[data-buy]', panel).forEach(b => { const c = bp.amt() * T.buys[b.dataset.buy]; $('i', b).innerHTML = MV.coinSvg() + MV.fmtShort(c); b.classList.toggle('poor', c > MV.bal()); }); }
     const offBal = MV.on('bal', buyState); buyState();
+    const giftState = () => { const el = $('.bn-slot', panel); if (el) el.innerHTML = MV.Bonus.strip(id); };
+    const runGift = async n => { if (running || dead || bp.btn.disabled) return; bp.lock(true); bp.btn.disabled = true; try { await go(0, '', n); } finally { if (!dead) { bp.lock(false); bp.btn.disabled = false; buyState(); giftState(); } } };
+    const offGift = MV.on('bonus', giftState); giftState();
+    const want = MV.Bonus.take(id); if (want) setTimeout(() => runGift(want), 700);
     bp.extra.addEventListener('click', e => {
       const b = e.target.closest('[data-buy]');
       if (b && !b.disabled && !running) {
@@ -443,10 +448,12 @@ MV.Machine = (() => {
         const m = UI.modal(`<div class="mhead">${MV.icon('slots')}<h3>${t('mx.buy')}</h3><button class="ibtn" data-close aria-label="${t('close')}">${MV.icon('close')}</button></div><div class="mbody mx-conf">${A.img(id, D.icon[k])}<h2>${t(`mx.${id}.${k}`)}</h2><p class="mut">${t(`mx.${id}.${k}D`)}</p><div class="mx-cost num">${MV.coinSvg()}${MV.fmt(c)}</div><button class="btn gold big mx-ok">${t('mx.buyOk')}</button></div>`);
         $('.mx-ok', m).onclick = async () => { UI.closeModal(); if (running || dead) return; bp.lock(true); bp.btn.disabled = true; try { await go(bet, k); } finally { if (!dead) { bp.lock(false); bp.btn.disabled = false; buyState(); } } };
       }
+      const bg = e.target.closest('[data-bonus]'); if (bg) { snd('click'); runGift(+bg.dataset.bonus); }
+      if (e.target.closest('.bn-open')) { snd('click'); MV.Bonus.offer({ game: id, bet: bp.amt() }); }
       if (e.target.closest('.rp-open')) { snd('click'); MV.Replay.recent(id); }
       if (e.target.closest('.pt')) { snd('click'); UI.modal(`<div class="mhead">${MV.icon('slots')}<h3>${t('slots.paytable')}</h3><button class="ibtn" data-close aria-label="${t('close')}">${MV.icon('close')}</button></div><div class="mbody">${MV.Machines.paytable(id)}</div>`, 'wide'); }
     });
     layout(); raf = requestAnimationFrame(frame);
-    return { destroy() { dead = true; cancelAnimationFrame(raf); tws.forEach(q => q.res()); tws = []; if (doneF) doneF(); offBal(); bp.destroy(); } };
+    return { destroy() { dead = true; cancelAnimationFrame(raf); tws.forEach(q => q.res()); tws = []; if (doneF) doneF(); offBal(); offGift(); bp.destroy(); } };
   };
 })();
