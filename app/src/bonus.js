@@ -20,45 +20,35 @@ MV.Bonus = (() => {
   };
 
   P.offer = (o = {}) => {
-    if (MV.mode !== 'multi' || !N.user()) {
-      const m = UI.modal(head(t('bn.offer')) + `<div class="mbody rp-send"><p>${t('bn.login')}</p><button class="btn pri big bn-in">${MV.icon('globe')}${t('rp.signin')}</button></div>`);
-      $('.bn-in', m).onclick = () => { UI.closeModal(); MV.Gate.show(true); };
-      return;
-    }
+    if (!MV.admin) return;
     let game = o.game || MV.reelList().filter(id => R(id))[0], buy = Object.keys(R(game).buys)[0];
     const m = UI.modal(head(t('bn.offer')) + `<div class="mbody bn-form">
       <label class="bn-f"><span>${t('bn.to')}</span><input class="bn-to" maxlength="16" list="bnNames" placeholder="${t('rp.name')}" autocomplete="off" value="${UI.esc(o.to || '')}"></label><datalist id="bnNames"></datalist>
       <label class="bn-f"><span>${t('bn.machine')}</span><select class="bn-g">${MV.reelList().filter(id => R(id)).map(id => `<option value="${id}" ${id === game ? 'selected' : ''}>${t('g.' + id)}</option>`).join('')}</select></label>
       <div class="bn-f"><span>${t('bn.which')}</span><div class="bn-pick"></div></div>
       <label class="bn-f"><span>${t('bn.bet')}</span><input class="bn-bet num" inputmode="decimal" value="${((o.bet >= 1 ? o.bet : 100) / 100).toFixed(2)}"></label>
-      ${MV.admin ? `<label class="bn-free"><input type="checkbox" ${o.free ? 'checked' : ''}><span>${t('bn.free')}</span></label>` : ''}
-      <div class="bn-sum"><span>${t('bn.cost')}</span><b class="num"></b></div>
       <small class="bn-err neg" role="alert"></small>
       <button class="btn gold big bn-go">${MV.icon('gift')}${t('bn.send')}</button></div>`);
-    const to = $('.bn-to', m), bet = $('.bn-bet', m), fr = $('.bn-free input', m), go = $('.bn-go', m), er = $('.bn-err', m);
-    const base = () => UI.parseAmt(bet.value), cost = () => fr && fr.checked ? 0 : Math.round(base() * R(game).buys[buy]);
-    const sum = () => { const c = cost(), el = $('.bn-sum b', m); el.innerHTML = c ? MV.coinSvg() + MV.fmt(c) : t('bn.nothing'); el.classList.toggle('neg', c > MV.bal()); };
+    const to = $('.bn-to', m), bet = $('.bn-bet', m), go = $('.bn-go', m), er = $('.bn-err', m);
+    const base = () => UI.parseAmt(bet.value);
     const draw = () => {
       $('.bn-pick', m).innerHTML = Object.keys(R(game).buys).map(b => `<button type="button" class="mx-buy ${b === buy ? 'on' : ''}" data-b="${b}" aria-pressed="${b === buy}" style="--ba:${MV.Machines.DEF[game].col[0]};--bb:${MV.Machines.DEF[game].col[1]}">${MV.ReelArt.img(game, MV.Machines.DEF[game].icon[b])}<span><b>${t(`mx.${game}.${b}`)}</b><i class="num">${R(game).buys[b]}×</i></span></button>`).join('');
-      sum();
     };
     draw();
     $('.bn-g', m).onchange = e => { game = e.target.value; buy = Object.keys(R(game).buys)[0]; draw(); };
     $('.bn-pick', m).onclick = e => { const b = e.target.closest('[data-b]'); if (b) { MV.audio.play('click'); buy = b.dataset.b; draw(); } };
-    bet.oninput = sum; if (fr) fr.onchange = sum;
     N.pub('mv_top', { p_limit: 100 }).then(j => { const d = $('#bnNames', m); if (d && j && Array.isArray(j.rows)) d.innerHTML = j.rows.filter(r => r.name !== N.name).map(r => `<option value="${UI.esc(r.name)}">`).join(''); });
     go.onclick = async () => {
       er.textContent = '';
       if (!to.value.trim()) return to.focus();
       if (base() < 1) return bet.focus();
-      if (cost() > MV.bal()) { er.textContent = t('bn.e.funds'); MV.audio.play('err'); return; }
       go.disabled = true;
-      const j = await N.call('bonus/send', { game, buy, bet: base(), to: to.value.trim(), free: !!(fr && fr.checked) });
+      const j = await N.call('bonus/send', { game, buy, bet: base(), to: to.value.trim() });
       go.disabled = false;
       if (!j || j.error) { er.textContent = err(j); MV.audio.play('err'); return; }
       MV.audio.play('lvl'); if (m.isConnected) UI.closeModal();
       UI.toast(t('bn.sent', { n: UI.esc(j.to) }), `${t('g.' + game)} · ${t(`mx.${game}.${buy}`)}`, 'good', 'gift', 4000);
-      MV.B.sync(); P.poll();
+      P.poll();
     };
   };
 
@@ -87,7 +77,7 @@ MV.Bonus = (() => {
   const sentRow = e => `<div class="rp-row">${pic(e.game, icon(e))}<div class="rp-i"><b>${UI.esc(e.name)}</b><small class="mut">${t('g.' + e.game)} · ${bname(e)} · ${t('bn.at')} ${MV.fmtShort(e.base)}</small></div><span class="bn-res ${e.used ? 'num' : 'mut'}">${e.used ? `${t('bn.won')} ${MV.fmtShort(e.win || 0)}` : t('bn.wait')}</span></div>`;
   MV.Pages.bonus = box => {
     paint = () => {
-      box.innerHTML = `<div class="page-h bn-top"><h1>${t('bn.nav')}</h1><button class="btn gold big bn-new">${MV.icon('gift')}${t('bn.offer')}</button></div><div class="rp-cols"><div class="card rp-card"><h3>${MV.icon('gift')}${t('bn.got')}</h3><div class="rp-list">${got.map(gotRow).join('') || none('bn.noneGot')}</div></div><div class="card rp-card"><h3>${MV.icon('send')}${t('bn.mine')}</h3><div class="rp-list">${sent.map(sentRow).join('') || none('bn.noneSent')}</div></div></div>`;
+      box.innerHTML = `<div class="page-h bn-top"><h1>${t('bn.nav')}</h1>${MV.admin ? `<button class="btn gold big bn-new">${MV.icon('gift')}${t('bn.offer')}</button>` : ''}</div><div class="rp-cols"><div class="card rp-card"><h3>${MV.icon('gift')}${t('bn.got')}</h3><div class="rp-list">${got.map(gotRow).join('') || none('bn.noneGot')}</div></div>${MV.admin ? `<div class="card rp-card"><h3>${MV.icon('send')}${t('bn.mine')}</h3><div class="rp-list">${sent.map(sentRow).join('') || none('bn.noneSent')}</div></div>` : ''}</div>`;
     };
     paint(); P.poll();
     const click = e => { const b = e.target.closest('[data-bp]'); if (b) { MV.audio.play('click'); play(got.find(q => q.id === +b.dataset.bp)); } if (e.target.closest('.bn-new')) { MV.audio.play('click'); P.offer(); } };

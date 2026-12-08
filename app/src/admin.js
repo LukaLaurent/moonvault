@@ -45,7 +45,7 @@
     if (!MV.admin) { box.innerHTML = `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('adm.no')}</div>`; return; }
     let data = null, q = '', f = 'all', qT = 0, alive = true;
     box.innerHTML = `<div class="adm">
-      <div class="lb-head"><div><h1 class="h1">${t('adm.title')}</h1><p class="sub">${t('adm.sub')}</p></div><button class="btn admRef">${MV.icon('refresh')}${t('lb2.refresh')}</button></div>
+      <div class="lb-head"><div><h1 class="h1">${t('adm.title')}</h1><p class="sub">${t('adm.sub')}</p></div><div class="adm-top"><button class="btn" data-go="bonus">${MV.icon('gift')}${t('bn.mine')}</button><button class="btn admRef">${MV.icon('refresh')}${t('lb2.refresh')}</button></div></div>
       <div class="adm-stats"></div>
       <div class="adm-bar"><label class="adm-q">${MV.icon('search')}<input type="search" placeholder="${t('adm.search')}" aria-label="${t('adm.search')}"></label><div class="seg adm-f">${['all', 'on', 'ban'].map(k => `<button data-f="${k}" class="${k === f ? 'on' : ''}">${t('adm.f.' + k)}</button>`).join('')}</div></div>
       <div class="adm-list"><div class="empty"><div class="spin"></div></div></div>
@@ -84,7 +84,7 @@
     const head = (ic, title, r) => `<div class="mhead">${MV.icon(ic)}<h3>${title}</h3><button class="ibtn" data-close aria-label="${t('close')}">${MV.icon('close')}</button></div><div class="adm-tgt"><span class="av" style="background:${UI.avCol(r.name || '?')}">${UI.esc((r.name || '?')[0].toUpperCase())}</span><b>${UI.esc(r.name || t('adm.noname'))}</b><span class="money">${MV.coinSvg()}<span class="num">${MV.fmt(r.bal)}</span></span></div>`;
     const why = `<label class="adm-in"><small class="mut">${t('adm.why')}</small><input type="text" maxlength="120" class="admWhy" placeholder="${t('adm.whyP')}"></label>`;
     const act = (a, r) => {
-      if (a === 'bonus') MV.Bonus.offer({ to: r.name, free: true });
+      if (a === 'bonus') MV.Bonus.offer({ to: r.name });
       else if (a === 'give') {
         const m = UI.modal(`${head('gift', t('adm.give'), r)}<div class="mbody adm-m"><label class="adm-in"><small class="mut">${t('adm.amt')}</small><input type="number" step="1" class="admAmt num" value="1000" inputmode="numeric"></label><div class="adm-chips">${[100, 1000, 10000, 100000, -1000].map(v => `<button class="chip btn-chip" data-v="${v}">${v > 0 ? '+' : ''}${v.toLocaleString(MV.save.opt.lang === 'fr' ? 'fr-FR' : 'en-US')}</button>`).join('')}</div><small class="mut">${t('adm.giveD')}</small><button class="btn gold big admGo">${MV.icon('gift')}${t('adm.giveB')}</button></div>`, 'adm-modal');
         const inp = $('.admAmt', m);

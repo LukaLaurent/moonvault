@@ -135,7 +135,7 @@ UI.renderSide = () => {
       ${a('points', MV.mpIcon(), t('nav.points'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.fmtMp(s.mp)}</span>`, r === 'points')}
       ${a('board', MV.icon('podium'), t('nav.board'), '', r === 'board')}
       ${a('replays', MV.icon('replay'), t('rp.nav'), MV.Replay && MV.Replay.unseen() ? `<span class="badge">${MV.Replay.unseen()}</span>` : '', r === 'replays')}
-      ${a('bonus', MV.icon('gift'), t('bn.nav'), MV.Bonus && MV.Bonus.count() ? `<span class="badge">${MV.Bonus.count()}</span>` : '', r === 'bonus')}
+      ${MV.Bonus && MV.Bonus.count() ? a('bonus', MV.icon('gift'), t('bn.nav'), `<span class="badge">${MV.Bonus.count()}</span>`, r === 'bonus') : ''}
       ${a('guide', MV.icon('book'), t('nav.guide'), '', r.startsWith('guide'))}
       ${a('stats', MV.icon('chart'), t('nav.stats'), '', r === 'stats')}
       ${a('settings', MV.icon('gear'), t('nav.settings'), '', r === 'settings')}

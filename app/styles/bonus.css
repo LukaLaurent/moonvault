@@ -5,11 +5,6 @@
 .bn-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .bn-pick .mx-buy { opacity: .6; }
 .bn-pick .mx-buy.on { opacity: 1; box-shadow: 0 0 0 3px #ffcb52; }
-.bn-free { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
-.bn-free input { width: 20px; height: 20px; flex: none; accent-color: #7a55f0; }
-.bn-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--panel2); }
-.bn-sum b { display: flex; align-items: center; gap: 8px; font-size: 18px; }
-.bn-sum .coin { width: 20px; height: 20px; }
 .bn-err:empty { display: none; }
 .bn-two { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
 .bn-two .btn { flex: 1 1 140px; }
@@ -24,3 +19,4 @@
 .bn-play span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bn-play b { font-size: 15px; line-height: 1.2; }
 .bn-play small, .bn-play i { font-size: 13px; font-style: normal; overflow-wrap: anywhere; }
+.adm-top { display: flex; flex-wrap: wrap; gap: 8px; }
