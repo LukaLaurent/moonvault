@@ -1,0 +1,41 @@
+.vb { position: fixed; inset: 0; z-index: 96; color: #fff; overflow: auto; background: #070616; animation: vbIn .5s ease-out both; transition: opacity .4s; }
+.vb.out { opacity: 0; }
+.vb-sky { position: fixed; inset: 0; background: radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 82% 14%, #cfd4ff, transparent), radial-gradient(2px 2px at 68% 72%, #fff, transparent), radial-gradient(1.5px 1.5px at 24% 78%, #cfd4ff, transparent), radial-gradient(2px 2px at 91% 48%, #ffe9a6, transparent), radial-gradient(1.5px 1.5px at 40% 10%, #fff, transparent), radial-gradient(1.5px 1.5px at 6% 54%, #fff, transparent), radial-gradient(circle at 50% 36%, #33216f 0, #150f38 45%, #070616 80%); }
+.vb canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.vb-in { position: relative; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 28px 18px; }
+.vb-art { position: relative; width: min(300px, 62vw, 42vh); aspect-ratio: 1; transition: width .6s cubic-bezier(.3, .9, .3, 1); animation: vbPop .8s cubic-bezier(.2, 1.4, .4, 1) both; flex: none; }
+.vb.told .vb-art { width: min(170px, 40vw, 24vh); }
+.vb-svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+.vb-glow { position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 190, 70, .55), rgba(140, 107, 255, .2) 45%, transparent 68%); opacity: .35; transition: opacity .6s; }
+.vb.open .vb-glow { opacity: 1; animation: vbPulse .7s ease-in-out infinite alternate; }
+.vb-door { transition: transform .75s cubic-bezier(.6, 0, .3, 1); }
+.vb.open .vb-door.l { transform: translateX(-96px); }
+.vb.open .vb-door.r { transform: translateX(96px); }
+.vb.shut .vb-door { transition: transform .45s cubic-bezier(.7, 0, 1, .6); }
+.vb-wheel { transform-origin: 160px 160px; transition: transform .7s cubic-bezier(.6, 0, .3, 1), opacity .35s; }
+.vb.open .vb-wheel { transform: rotate(-240deg) scale(.6); opacity: 0; }
+.vb.shut .vb-wheel { transform: rotate(300deg); transition: transform 1s cubic-bezier(.2, .9, .3, 1) .4s, opacity .2s .4s; }
+.vb.shut .vb-svg { animation: vbSlam .45s .42s both; }
+.vb-cnt { text-align: center; display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+.vb-cnt small { color: #b3b0e6; font-size: 14px; }
+.vb-num { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 800; font-size: clamp(26px, 7vw, 56px); line-height: 1.1; color: #ffdf8a; text-shadow: 0 0 28px rgba(255, 190, 70, .45); white-space: nowrap; }
+.vb-num .coin { width: .85em; height: .85em; }
+.vb.told .vb-cnt { display: none; }
+.vb-card { display: none; position: relative; z-index: 3; width: min(480px, 100%); padding: 26px; border-radius: 20px; background: rgba(24, 18, 62, .88); border: 1px solid rgba(179, 156, 255, .35); box-shadow: 0 24px 70px rgba(0, 0, 0, .5); text-align: center; }
+.vb.told .vb-card { display: block; animation: vbUp .6s cubic-bezier(.2, 1.1, .3, 1) both; }
+.vb-k { display: inline-flex; align-items: center; gap: 8px; color: #b3b0e6; font-size: 14px; }
+.vb-k img { width: 24px; height: 24px; }
+.vb-card h2 { margin: 8px 0; font-size: clamp(21px, 5vw, 27px); text-wrap: balance; color: #fff; }
+.vb-card p { margin: 0 0 18px; line-height: 1.55; color: #d5d3f5; text-wrap: pretty; }
+.vb-card p b { color: #ffdf8a; white-space: nowrap; }
+.vb-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.vb-rows div { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.vb-rows small { color: #b3b0e6; }
+.vb-rows b { font-size: 19px; }
+.vb-neg { color: #ff8099; } .vb-pos { color: #2ef2a6; }
+.vb-ok { width: 100%; justify-content: center; }
+@keyframes vbIn { from { opacity: 0; } }
+@keyframes vbPop { from { opacity: 0; transform: translateY(30px) scale(.7); } }
+@keyframes vbPulse { from { transform: scale(.96); } to { transform: scale(1.08); } }
+@keyframes vbSlam { 0%, 100% { transform: none; } 20% { transform: scale(.94); } 45% { transform: translate(5px, -3px) scale(1.03); } 70% { transform: translate(-4px, 2px); } }
+@keyframes vbUp { from { opacity: 0; transform: translateY(40px); } }

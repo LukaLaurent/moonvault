@@ -1,6 +1,6 @@
 (function () {
   const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 5 };
+  const E = { API: 6 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
   E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw'];

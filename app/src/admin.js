@@ -29,6 +29,7 @@
     if (!j || j.error) return;
     if (!!j.admin !== MV.admin) { MV.admin = !!j.admin; UI.renderSide(); }
     if (j.ban) banShow(j); else banHide();
+    if (j.notice && !j.ban) UI.vaultBack(j.notice);
     if (j.gift) {
       MV.B.sync();
       if (j.gift > 0) { MV.audio.play('win'); UI.toast(t('adm.gotT'), t('adm.gotD', { n: MV.fmt(j.gift) }), 'good', 'gift', 6000); UI.fx.rain(80); }
