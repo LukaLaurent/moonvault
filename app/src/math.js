@@ -295,36 +295,51 @@
   };
   M.trFin = s => { s.end = { win: s.sc[0] > s.sc[1] ? 0 : s.sc[1] > s.sc[0] ? 1 : -1, why: s.f >= M.TR.n ? 'time' : 'score' }; };
   M.trBot = (s, i) => {
-    const T = M.TR, D = M.AR.D, W = T.w, H = T.h, q = s.p[i], o = s.p[1 - i], r = s.br[i];
+    const T = M.TR, D = M.AR.D, W = T.w, H = T.h, q = s.p[i], o = s.p[1 - i], r = s.br[i], g = s.g;
     if (s.pause > 0 || q.dead) return 0;
-    const free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !s.g[y * W + x];
-    const reach = (sx, sy, ox, oy) => {
-      const dm = new Int16Array(W * H).fill(-1), dn = new Int16Array(W * H).fill(-1);
-      const bfs = (x0, y0, d) => { if (!free(x0, y0)) return; const qq = [y0 * W + x0]; d[qq[0]] = 0; for (let h = 0; h < qq.length; h++) { const c = qq[h], x = c % W, y = (c - x) / W; for (const v of D) { const nx = x + v[0], ny = y + v[1]; if (!free(nx, ny)) continue; const j = ny * W + nx; if (d[j] >= 0) continue; d[j] = d[c] + 1; qq.push(j); } } };
-      bfs(sx, sy, dm); bfs(ox, oy, dn);
-      let mine = 0, all = 0; for (let j = 0; j < W * H; j++) { if (dm[j] < 0) continue; all++; if (dn[j] < 0 || dm[j] < dn[j]) mine++; }
-      return mine * 2 + all * 0.15;
+    const free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !g[y * W + x];
+    const who = new Uint8Array(W * H), dist = new Uint16Array(W * H), line = new Int16Array(W * H);
+    const land = (ax, ay, bx, by) => {
+      who.fill(0);
+      let n = 0, mine = 0, his = 0, met = false;
+      const a = ay * W + ax, b = by * W + bx;
+      who[a] = 1; dist[a] = 0; line[n++] = a; who[b] = 2; dist[b] = 0; line[n++] = b;
+      for (let h = 0; h < n; h++) {
+        const c = line[h], w = who[c], x = c % W, y = (c - x) / W;
+        if (w === 1) mine++; else if (w === 2) his++;
+        if (w === 3) continue;
+        for (let k = 0; k < 4; k++) {
+          const nx = x + D[k][0], ny = y + D[k][1];
+          if (!free(nx, ny)) continue;
+          const j = ny * W + nx;
+          if (!who[j]) { who[j] = w; dist[j] = dist[c] + 1; line[n++] = j; }
+          else if (who[j] !== w) { met = true; if (who[j] !== 3 && dist[j] === dist[c] + 1) who[j] = 3; }
+        }
+      }
+      return met ? mine - his : (mine - his) * 3;
     };
-    const opts = [q.dir, (q.dir + 1) % 4, (q.dir + 3) % 4];
+    const room = (x, y) => D.reduce((n, d) => n + (free(x + d[0], y + d[1]) ? 1 : 0), 0);
+    const ways = z => [z.dir, (z.dir + 1) % 4, (z.dir + 3) % 4];
     let best = q.dir, bs = -1e9;
-    const sep = Math.abs(q.x - o.x) + Math.abs(q.y - o.y) < 18;
-    for (const d of opts) {
-      const nx = q.x + D[d][0], ny = q.y + D[d][1];
-      let sc;
-      if (!free(nx, ny)) sc = -1e8;
-      else {
-        s.g[ny * W + nx] = 9;
-        const ox = o.x + D[o.dir][0], oy = o.y + D[o.dir][1];
-        sc = sep ? reach(nx, ny, ox, oy) : 0;
-        if (!sep) { let k = 0, x = nx, y = ny; while (k < 12 && free(x + D[d][0], y + D[d][1])) { x += D[d][0]; y += D[d][1]; k++; } sc = k * 3; const fl = (() => { const seen = new Uint8Array(W * H), qq = [ny * W + nx]; seen[qq[0]] = 1; for (let h = 0; h < qq.length && qq.length < 200; h++) { const c = qq[h], x2 = c % W, y2 = (c - x2) / W; for (const v of D) { const a = x2 + v[0], b = y2 + v[1]; if (!free(a, b)) continue; const j = b * W + a; if (seen[j]) continue; seen[j] = 1; qq.push(j); } } return qq.length; })(); sc += Math.min(fl, 200); }
-        if (ox === nx && oy === ny) sc -= 500;
-        s.g[ny * W + nx] = 0;
-        sc += r() * 6 + (d === q.dir ? 1.5 : 0);
+    for (const d of ways(q)) {
+      const nx = q.x + D[d][0], ny = q.y + D[d][1], at = ny * W + nx;
+      let sc = -1e8;
+      if (free(nx, ny)) {
+        let low = 1e9;
+        g[at] = 9;
+        for (const e of ways(o)) {
+          const ox = o.x + D[e][0], oy = o.y + D[e][1];
+          if (ox === nx && oy === ny) { low = Math.min(low, -60); continue; }
+          if (!free(ox, oy)) continue;
+          const b = oy * W + ox;
+          g[b] = 9; low = Math.min(low, land(nx, ny, ox, oy)); g[b] = 0;
+        }
+        sc = (low > 1e8 ? 900 : low) * 2 - room(nx, ny) * 1.5 + (d === q.dir ? 1 : 0) + r() * 3;
+        g[at] = 0;
       }
       if (sc > bs) { bs = sc; best = d; }
     }
-    if (bs > -1e8 && r() < 0.03) { const safe = opts.filter(d => free(q.x + D[d][0], q.y + D[d][1])); if (safe.length) best = safe[Math.floor(r() * safe.length)]; }
-    const bo = q.fuel > 0 && free(q.x + D[best][0] * 2, q.y + D[best][1] * 2) && free(q.x + D[best][0], q.y + D[best][1]) && r() < 0.12;
+    const bo = q.fuel > 0 && Math.abs(q.x - o.x) + Math.abs(q.y - o.y) > 6 && free(q.x + D[best][0] * 2, q.y + D[best][1] * 2) && free(q.x + D[best][0], q.y + D[best][1]) && r() < 0.12;
     return (best === q.dir ? 0 : best + 1) | (bo ? 8 : 0);
   };
   M.trRun = (seed, ea, eb) => {

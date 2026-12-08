@@ -18,7 +18,7 @@
     const bp = UI.betPanel(panel, { game: G.id, auto: false, label: `${MV.icon('swords')}${t('dl.create')}`, custom: () => create() });
     bp.extra.innerHTML = `${G.opts ? G.opts.html(st) : ''}
       ${G.cost ? UI.field(t('dl.cost'), `<div class="amt ro dlCost"></div>`) : ''}
-      <div class="mut s-note">${t(multi() ? 'dl.botAsk' : 'dl.soloBot')}</div>
+      <div class="mut s-note">${t(multi() ? 'dl.botAsk' : 'dl.soloBot')}${multi() && D.CAPPED.includes(G.id) ? ' ' + t('dl.botCap') : ''}</div>
       <div class="dl-fee mut">${MV.icon('info')}<span>${t(G.feeKey || 'dl.fee')}</span></div>`;
     const costEl = $('.dlCost', panel);
     const amt = () => G.cost ? G.cost(bp.amt(), st) : bp.amt();
@@ -31,7 +31,7 @@
     const err = e => {
       if (!e || e === 'quiet') return;
       if (e === 'name') return MV.Gate.name();
-      if (['gone', 'many', 'self'].includes(e)) { MV.audio.play('err'); UI.toast(t('dl.e.' + e), '', 'bad', 'swords', 3000); return; }
+      if (['gone', 'many', 'self', 'botmax', 'botday'].includes(e)) { MV.audio.play('err'); UI.toast(t('dl.e.' + e), '', 'bad', 'swords', 3000); return; }
       MV.B.fail(e);
     };
 

@@ -1,6 +1,6 @@
 (function () {
   const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 4 };
+  const E = { API: 5 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
   E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw'];
@@ -63,11 +63,11 @@
       E.checkAch(x);
     }
   };
-  E.place = (x, game, amt) => {
+  E.place = (x, game, amt, later) => {
     const s = x.s; amt = Math.round(+amt);
     if (!(amt >= 1) || amt > s.bal) throw err('funds');
     s.bal -= amt;
-    E.wager(x, game, amt);
+    if (!later) E.wager(x, game, amt);
     return { id: ++s.n, g: game, amt, t: x.now };
   };
   E.raise = (x, tok, extra) => {
@@ -77,6 +77,8 @@
   };
   E.flag = (x, k, v) => { const c = x.s.c; if (k[0] === '+') { k = k.slice(1); c[k] = (c[k] || 0) + (+v || 0); return; } c[k] = Math.max(c[k] || 0, v === true ? 1 : +v || 0); };
   E.hour = x => new Date(x.now + x.tz * 60000).getUTCHours();
+  E.refund = (x, tok) => { x.s.bal += tok.amt; return { id: tok.id, g: tok.g, a: tok.amt, m: 1, p: 0, t: x.now }; };
+  E.STREAK = 1.5;
   E.settle = (x, tok, payout, mult, flags) => {
     const s = x.s; payout = Math.max(0, Math.floor(payout));
     s.bal += payout;
@@ -87,7 +89,7 @@
     const g = s.g[tok.g] = s.g[tok.g] || { bets: 0, wager: 0, profit: 0, best: 0, bigWin: 0 };
     g.bets++; g.profit += profit;
     if (win) {
-      s.st.wins++; s.st.streak++; s.st.bestStreak = Math.max(s.st.bestStreak, s.st.streak);
+      s.st.wins++; if (mult >= E.STREAK) s.st.streak++; s.st.bestStreak = Math.max(s.st.bestStreak, s.st.streak);
       s.st.bestMult = Math.max(s.st.bestMult, mult); s.st.bigWin = Math.max(s.st.bigWin, profit);
       g.best = Math.max(g.best, mult); g.bigWin = Math.max(g.bigWin, profit);
     } else if (payout < tok.amt) s.st.streak = 0;
@@ -334,7 +336,7 @@
       act(x, L, p) {
         const P = L.pub;
         if (p.cash || p.end) {
-          if (!P.picks) { if (p.cash) throw err('none'); return { done: true, refund: true, mines: L.sec.mines, row: E.settle(x, L.tok, L.tok.amt, 1) }; }
+          if (!P.picks) { if (p.cash) throw err('none'); return { done: true, refund: true, mines: L.sec.mines, row: E.refund(x, L.tok) }; }
           const m = M.minesMult(P.n, P.picks), f = { minesPicks: P.picks }; if (P.n === 24) f.mines24 = 1;
           return { done: true, m, mines: L.sec.mines, row: E.settle(x, L.tok, Math.floor(L.tok.amt * m), m, f) };
         }
@@ -356,7 +358,7 @@
       act(x, L, p) {
         const P = L.pub, d = M.TOWER[P.lvl];
         if (p.cash || p.end) {
-          if (!P.row) { if (p.cash) throw err('none'); return { done: true, refund: true, traps: L.sec.traps, row: E.settle(x, L.tok, L.tok.amt, 1) }; }
+          if (!P.row) { if (p.cash) throw err('none'); return { done: true, refund: true, traps: L.sec.traps, row: E.refund(x, L.tok) }; }
           const m = M.towerMult(P.lvl, P.row);
           return { done: true, m, traps: L.sec.traps, row: E.settle(x, L.tok, Math.floor(L.tok.amt * m), m) };
         }
@@ -375,7 +377,7 @@
       act(x, L, p) {
         const P = L.pub;
         if (p.cash || p.end) {
-          if (!P.n) { if (p.cash) throw err('none'); return { done: true, refund: true, row: E.settle(x, L.tok, L.tok.amt, 1) }; }
+          if (!P.n) { if (p.cash) throw err('none'); return { done: true, refund: true, row: E.refund(x, L.tok) }; }
           return { done: true, m: P.m, row: E.settle(x, L.tok, Math.floor(L.tok.amt * P.m), P.m, { hiloRun: P.n }) };
         }
         if (p.g === 'skip') { P.cur = M.card(x.rnd); return { card: P.cur, skip: true }; }
@@ -398,7 +400,7 @@
   E.start = (x, game, amt, p) => {
     const S = E.SESS[game]; if (!S) throw err('game');
     if (x.s.live[game]) E.act(x, game, { end: 1 });
-    const tok = E.place(x, game, amt), o = S.start(x, tok, p || {});
+    const tok = E.place(x, game, amt, true), o = S.start(x, tok, p || {});
     x.s.live[game] = { tok, pub: o.pub, sec: o.sec };
     return { pub: o.pub };
   };
@@ -406,12 +408,12 @@
     const S = E.SESS[game], L = x.s.live[game];
     if (!S || !L) throw err('none');
     const r = S.act(x, L, p || {});
-    if (r.done) { delete x.s.live[game]; r.pay = r.row.a + r.row.p; } else { r.pay = 0; r.pub = L.pub; }
+    if (r.done) { delete x.s.live[game]; if (!r.refund) E.wager(x, game, L.tok.amt); r.pay = r.row.a + r.row.p; } else { r.pay = 0; r.pub = L.pub; }
     return r;
   };
   E.applyShared = (x, items) => (items || []).map(it => {
     const tok = { id: ++x.s.n, g: it.game, amt: +it.bet };
-    E.wager(x, it.game, tok.amt);
+    if (+it.pay !== tok.amt) E.wager(x, it.game, tok.amt);
     return E.settle(x, tok, +it.pay, it.bet > 0 ? +it.m : 0, it.flags || null);
   });
 

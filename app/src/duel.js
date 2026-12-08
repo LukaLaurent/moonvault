@@ -419,6 +419,7 @@ MV.Duel = (() => {
     };
   })();
 
+  D.CAPPED = ['snake', 'trails', 'four', 'comet', 'boxes', 'memory', 'draw', 'duel21'];
   D.api = () => MV.mode === 'multi' ? Online : Local;
   D.boot = () => { if (MV.mode === 'solo') Local.boot(); };
   D.isMe = s => !!s && (MV.mode === 'multi' ? !!s.u && s.u === (MV.Net.user() || {}).id : !!s.me);
