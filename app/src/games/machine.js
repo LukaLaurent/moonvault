@@ -82,7 +82,7 @@ MV.Machine = (() => {
       x.globalAlpha *= o ? Math.max(0, Math.min(1, o.a)) : 1;
       x.drawImage(sp.c, -z / 2, -z / 2, z, z);
       const ov = orbVal(ch); if (ov) label('x' + ov, 0, cell * .04, cell * .27, '#fff', '#2a0a4a', cell * .6);
-      if (o && o.val && ch === 'W') label('x' + o.val, cell * .22, -cell * .3, cell * .28, '#fff', '#b01060', cell * .5); else if (o && o.val) { const nm = o.tag && ['mini', 'minor', 'major'].includes(o.tag) ? o.tag.toUpperCase() : 0; if (nm) { label(nm, 0, -cell * .06, cell * .19, '#fff', '#14040a', cell * .66); label(o.val + 'x', 0, cell * .14, cell * .17, '#fff3a8', '#14040a', cell * .6); } else label(+o.val.toFixed(1) + 'x', 0, o.tag === 'coll' ? cell * .24 : 0, cell * .26, '#fff', '#5a2400', cell * .66); }
+      if (o && o.val && ch === 'W') label('x' + o.val, cell * .22, -cell * .3, cell * .28, '#fff', '#b01060', cell * .5); else if (o && o.val && o.tag !== 'dbl') { const nm = o.tag && ['mini', 'minor', 'major'].includes(o.tag) ? o.tag.toUpperCase() : 0; if (nm) { label(nm, 0, -cell * .06, cell * .19, '#fff', '#14040a', cell * .66); label(o.val + 'x', 0, cell * .14, cell * .17, '#fff3a8', '#14040a', cell * .6); } else label(+o.val.toFixed(1) + 'x', 0, o.tag === 'coll' ? cell * .24 : 0, cell * .26, '#fff', '#5a2400', cell * .66); }
       x.restore();
     };
 
@@ -196,7 +196,7 @@ MV.Machine = (() => {
     };
     const fsDraw = o => { if (!mode || !o) { fsEl.innerHTML = ''; return; } fsEl.innerHTML = o; };
     let left = 0, mult = 0, special = '';
-    const hud = () => { if (!mode) return fsDraw(''); if (mode === 'hold') return fsDraw(`<span>${t('mx.resp')} <b>${left}</b></span>`); fsDraw(`<span>${t('mx.left')} <b>${left}</b></span>${['titan', 'temple', 'frost', 'hole'].includes(id) ? `<span>${t('mx.mult')} <b>x${Math.max(1, mult)}</b></span>` : ''}${id === 'lagoon' ? `<span>${A.img(id, 'M')}<b>${got}</b>${lvlX > 1 ? `<b>x${lvlX}</b>` : ''}</span>` : ''}${special ? `<span class="mx-sp">${A.img(id, special)}</span>` : ''}`); };
+    const hud = () => { if (!mode) return fsDraw(''); if (mode === 'hold') return fsDraw(`<span>${t('mx.resp')} <b>${left}</b></span>`); fsDraw(`<span>${t('mx.left')} <b>${left}</b></span>${['titan', 'temple', 'frost', 'hole'].includes(id) || D.mult ? `<span>${t('mx.mult')} <b>x${Math.max(1, mult)}</b></span>` : ''}${id === 'lagoon' ? `<span>${A.img(id, 'M')}<b>${got}</b>${lvlX > 1 ? `<b>x${lvlX}</b>` : ''}</span>` : ''}${special ? `<span class="mx-sp">${A.img(id, special)}</span>` : ''}`); };
     const clear = () => { lines = []; dim = 0; reelWild = {}; each(o => { o.hl = 0; o.s = 1; o.a = 1; o.rot = 0; }); };
 
     const put = (gr, v) => gr.map((col, c) => [...col].map((ch, r) => { const o = cellOf(ch); const q = v && v[c * rows + r]; if (q && !(ch === 'W' && q < 2)) o.val = q; return o; }));
@@ -254,7 +254,7 @@ MV.Machine = (() => {
         if (D.kind === 'drop') {
           snd('pop');
           cells.forEach(i => { const [X, Y] = at(i), o = g(i); burst(X, Y, 9, D.cols, 4, { k: D.shard || 'shard' }); tw(o, { s: 0, rot: .5 }, 200, 'in'); });
-          if (id === 'titan') { const i = cells[0]; bolt(W / 2, 0, ...at(i)); snd('zap'); }
+          if (id === 'titan' || D.bolt) { const i = cells[0]; bolt(W / 2, 0, ...at(i)); snd('zap'); }
           await wait(210); cells.forEach(i => { const [c, r] = C(i); G[c][r] = { ...G[c][r], gone: true, ch: '' }; }); lines = []; dim = 0;
         } else { await wait(150); }
       },
@@ -286,6 +286,12 @@ MV.Machine = (() => {
       },
       async more(s) { left = s.left; hud(); snd('lvl'); boom(8, .3, '#ffe9a0'); await banner(`<b>+${s.n}</b><span>${t('mx.fs')}</span>`, 1400, 'big'); dim = 0; clear(); },
       async spots(s) { spots = s.sp; },
+      async myst(s) {
+        lines = []; snd('rise'); const L = s.c.map(i => g(i)); L.forEach(o => { o.hl = 1; });
+        await Promise.all(L.map((o, k) => tw(o, { s: 0, rot: .4 }, 180, 'in', k * 40))); if (dead) return;
+        L.forEach(o => { o.ch = s.s; o.rot = 0; }); s.c.forEach(i => burst(...at(i), 10, D.cols, 4)); snd('gem');
+        await Promise.all(L.map((o, k) => tw(o, { s: 1 }, 300, 'back', k * 40))); L.forEach(o => { o.hl = 0; }); await wait(220);
+      },
       async intro(s) {
         const ids = Object.keys(A[id]).filter(k => D.reveal && D.reveal.includes(k));
         full.className = 'mx-full on'; full.innerHTML = `<div class="mx-card"><div class="mx-ci">${A.img(id, s.s ? D.reveal[0] : D.icon[s.b])}</div><h3>${t(`mx.${id}.${s.b}`)}</h3>${s.b === 'hold' ? '' : `<div class="mx-n num">${s.n}</div><em>${t(s.b === 'wheel' ? 'mx.wspins' : 'mx.fs')}</em>`}<p>${t(`mx.${id}.${s.b}D`)}</p><small>${t('mx.go')}</small></div>`;

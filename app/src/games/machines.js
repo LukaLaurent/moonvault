@@ -71,6 +71,48 @@ MV.Machines = (() => {
       pay: ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'], head: ['8+', '10+', '12+'], extra: ['*']
     }
   });
+  Object.assign(DEF, {
+    cherry: {
+      kind: 'reel', mult: true, logo: 'Cherry <b>Pop</b>', filler: 'abcdefg', scat: ['*'], need: { '*': 3 }, hl: '#fff3a8', col: ['#ff3a6a', '#a0104a'], cols: ['#ff2a3a', '#ffe36b', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(120,10,50,.78)', 'rgba(90,4,40,.86)'], rim: ['#fff3c0', '#ff5a8a', '#fff3c0'], dust: '#ffffff', rise: true, max: '1,000×', bg: 'radial-gradient(circle at 50% 30%, #ffe0ea, transparent 60%), linear-gradient(160deg, #ff7aa0, #b0104a)', card: ['g', 'a', 'd'],
+      pay: ['W', 'a', 'b', 'c', 'd', 'e', 'f', 'g'], head: ['2', '3', '4', '5'], extra: ['W', '*']
+    },
+    koi: {
+      kind: 'drop', mult: true, logo: 'Koi <b>Garden</b>', filler: 'abcdefg', scat: ['*'], need: { '*': 4 }, hl: '#fff3a8', col: ['#2ac0a0', '#0a5a6a'], cols: ['#ffb0d0', '#ffd45a', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(4,60,70,.72)', 'rgba(2,40,50,.84)'], rim: ['#ffe9c0', '#e0605a', '#ffe9c0'], dust: '#e8fff8', rise: true, max: '2,500×', bg: 'radial-gradient(circle at 50% 30%, #d0fff4, transparent 60%), linear-gradient(160deg, #3ac8b0, #0a4a5a)', card: ['g', 'f', 'd'],
+      pay: ['g', 'f', 'e', 'd', 'c', 'b', 'a'], head: ['8+', '10+', '12+'], extra: ['*']
+    },
+    magic: {
+      kind: 'reel', logo: 'Magic <b>Hat</b>', filler: 'abcdAKQJT', scat: ['*'], need: { '*': 3 }, hl: '#ffe36b', col: ['#8a3ae0', '#2a0a5a'], cols: ['#c88aff', '#ffe36b', '#fff'], icon: { fs: '*' }, keys: { M: 'hat' },
+      frame: ['rgba(30,8,60,.84)', 'rgba(50,6,60,.88)'], rim: ['#ffe36b', '#8a3ae0', '#ffe36b'], dust: '#fff3a8', max: '2,000×', bg: 'radial-gradient(circle at 50% 30%, #e0c0ff, transparent 60%), linear-gradient(160deg, #8a3ae0, #24064a)', card: ['M', 'W', 'a'],
+      pay: ['W', 'a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J', 'T'], head: ['3', '4', '5'], extra: ['M', 'W', '*']
+    },
+    pirate: {
+      kind: 'reel', logo: 'Pirate <b>Plunder</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#ffd45a', col: ['#c0702a', '#3a1a08'], cols: ['#ffd45a', '#fff', '#3a8ac0'], icon: { fs: '*' },
+      frame: ['rgba(40,20,10,.84)', 'rgba(10,16,40,.88)'], rim: ['#ffe9a0', '#8a4a1c', '#ffe9a0'], dust: '#fff4d8', max: '5,000×', bg: 'radial-gradient(circle at 50% 30%, #ffe0b0, transparent 60%), linear-gradient(160deg, #e0904a, #1a3a6a)', card: ['b', 'a', 'd'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', '*']
+    },
+    panda: {
+      kind: 'reel', logo: 'Lucky <b>Panda</b>', filler: 'abcdAKQJ', scat: ['*', 'O'], multi: ['O'], need: { '*': 3, O: 6 }, hl: '#ffd45a', col: ['#2fae6a', '#0a3a2a'], cols: ['#ffd45a', '#ff3a2a', '#fff'], icon: { hold: 'O', fs: '*' },
+      frame: ['rgba(8,40,28,.84)', 'rgba(40,4,8,.88)'], rim: ['#ffe9a0', '#c0102a', '#ffe9a0'], dust: '#fff8d0', rise: true, max: '2,500×', bg: 'radial-gradient(circle at 50% 30%, #e0ffd0, transparent 60%), linear-gradient(160deg, #3ab870, #0a4a3a)', card: ['a', 'O', 'c'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', 'O', 'mini', 'minor', 'major', 'coll', 'dbl', '*']
+    },
+    neon: {
+      kind: 'drop', mult: true, bolt: true, logo: 'Neon <b>Tokyo</b>', filler: 'abcdefghi', scat: ['*'], need: { '*': 4 }, hl: '#3af0ff', col: ['#ff3a8a', '#2a0a5a'], cols: ['#3af0ff', '#ff5ad0', '#ffe03a'], icon: { fs: '*' },
+      frame: ['rgba(10,4,30,.8)', 'rgba(30,2,40,.86)'], rim: ['#3af0ff', '#ff3a8a', '#3af0ff'], dust: '#3af0ff', max: '10,000×', bg: 'radial-gradient(circle at 50% 30%, #ff9ad8, transparent 55%), linear-gradient(160deg, #3a1a9a, #0a0420)', card: ['i', 'o4', 'g'],
+      pay: ['i', 'h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'], head: ['8+', '10+', '12+'], extra: ['o2', '*']
+    },
+    viking: {
+      kind: 'reel', logo: 'Viking <b>Runes</b>', filler: 'hpesAKQJT', scat: ['B'], need: { B: 3 }, hl: '#7af0ff', col: ['#3a6aa0', '#0a1a3a'], cols: ['#7af0ff', '#fff', '#ffd45a'], icon: { fs: 'B' }, reveal: ['B', 'h', 'p', 'e', 's', 'A', 'K', 'Q', 'J', 'T'],
+      frame: ['rgba(10,20,36,.86)', 'rgba(4,16,30,.9)'], rim: ['#e8eef8', '#4a6a8a', '#e8eef8'], dust: '#ffffff', max: '10,000×', bg: 'radial-gradient(circle at 50% 30%, #d0e8ff, transparent 60%), linear-gradient(160deg, #4a6a9a, #0a1a30)', card: ['h', 'B', 'p'],
+      pay: ['h', 'p', 'e', 's', 'A', 'K', 'Q', 'J', 'T'], head: ['2', '3', '4', '5'], extra: ['B']
+    },
+    kraken: {
+      kind: 'reel', logo: 'Kraken <b>Deep</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#7af0ff', col: ['#0a8aa0', '#04202a'], cols: ['#7af0ff', '#ff9ac8', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(2,20,30,.84)', 'rgba(20,2,24,.88)'], rim: ['#c0fff8', '#2a6a8a', '#c0fff8'], dust: '#c8f4ff', rise: true, max: '25,000×', bg: 'radial-gradient(circle at 50% 30%, #a0f0ff, transparent 55%), linear-gradient(160deg, #0a6a8a, #04101a)', card: ['a', 'c', 'b'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', '*']
+    }
+  });
   const VOL = { dragon: 3, temple: 3, frost: 3, carnival: 3 };
   const KEY = { '*': 'bonus', W: 'wild', B: 'book', V: 'vs', D: 'duel', H: 'heist', O: 'coin', F: 'fish', M: 'man' };
   P.table = id => {
@@ -78,10 +120,10 @@ MV.Machines = (() => {
     if (D.rows) return `<div class="mx-pt" style="--n:2"><div class="mx-ph"><span></span><span>${t('mx.hits')}</span><span>${t('mx.pays')}</span></div>${D.rows(T).map(([k, v]) => `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z}</span>`).join('')}</div>`).join('')}</div>`;
     return `<div class="mx-pt" style="--n:${D.head.length}"><div class="mx-ph"><span></span>${D.head.map(h => `<span>${h}</span>`).join('')}</div>${D.pay.map(k => { const L = T.pay[k].map(q => q * (Array.isArray(T.k) ? T.k[0] : T.k || 1)), v = D.pick ? D.pick.map(i => L[i]) : L.length < D.head.length ? [null, ...L] : L; return `<div class="mx-pr">${A.img(id, k)}${v.map(z => `<span class="num">${z ? num(z) : '-'}</span>`).join('')}</div>`; }).join('')}</div>`;
   };
-  P.paytable = id => `<p class="mut" style="margin-top:0">${t(`mx.${id}.how`)}</p><div class="mx-ex">${DEF[id].extra.map(k => `<div>${A.img(id, k)}<span>${t(`mx.${id}.x.${KEY[k] || k}`)}</span></div>`).join('')}</div>${P.table(id)}<p class="mut">${t('mx.rtp', { x: DEF[id].max })}</p>`;
+  P.paytable = id => `<p class="mut" style="margin-top:0">${t(`mx.${id}.how`)}</p><div class="mx-ex">${DEF[id].extra.map(k => `<div>${A.img(id, k)}<span>${t(`mx.${id}.x.${(DEF[id].keys && DEF[id].keys[k]) || KEY[k] || k}`)}</span></div>`).join('')}</div>${P.table(id)}<p class="mut">${t('mx.rtp', { x: DEF[id].max })}</p>`;
   P.DEF = DEF;
   Object.entries(DEF).forEach(([id, D]) => MV.register({
-    id, reel: true, icon: 'slots', col: D.col, edge: '4%', max: D.max, vol: D.vol || VOL[id] || 4, bg: D.bg,
+    id, reel: true, icon: 'slots', col: D.col, edge: '4%', max: D.max, vol: D.vol || MM.REELS[id].vol || VOL[id] || 4, bg: D.bg,
     art: () => `<div class="mx-art">${D.card.map((k, i) => A.img(id, k, 'a' + i)).join('')}</div>`,
     payouts: () => P.table(id),
     mount: o => MV.Machine(id, D, o)

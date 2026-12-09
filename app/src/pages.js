@@ -10,7 +10,7 @@ MV.Pages = {};
     MV.NEW_GAMES.forEach(id => { if (MV.isNew(id)) tags[id] = 'new'; });
     const card = id => {
       const g = MV.games[id], tg = tags[id];
-      return `<div class="gcard" data-go="g/${id}" tabindex="0"><div class="gbg" style="background:${g.bg || UI.grad(g)}"></div><div class="gart">${g.art()}</div>${tg ? `<span class="gtag ${tg}">${t('tag.' + tg)}</span>` : ''}<span class="gplay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><div class="gname"><div class="gplayers"><i></i><span class="num">${players(id).toLocaleString()}</span>&nbsp;${t('lobby.playing')}</div><b>${t('g.' + id)}</b><span>${t('gd.' + id)}</span></div></div>`;
+      return `<div class="gcard" data-go="g/${id}" tabindex="0"><div class="gbg" style="background:${g.bg || UI.grad(g)}"></div><div class="gart">${g.art()}</div>${tg ? `<span class="gtag ${tg}">${t('tag.' + tg)}</span>` : ''}<span class="gplay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><div class="gname"><div class="gplayers"><i></i><span class="num">${players(id).toLocaleString()}</span>&nbsp;${t('lobby.playing')}${g.vol ? `<span class="gvol v${g.vol}" title="${t('mx.vol')}: ${t('mx.vol.' + g.vol)}" aria-label="${t('mx.vol')}: ${t('mx.vol.' + g.vol)}">${[1, 2, 3, 4, 5].map(k => `<b class="${k <= g.vol ? 'on' : ''}"></b>`).join('')}</span>` : ''}</div><b>${t('g.' + id)}</b><span>${t('gd.' + id)}</span></div></div>`;
     };
     const rcards = MV.reelList().map(card).join(''), cards = MV.soloList().map(card).join(''), dcards = MV.mpList().map(card).join('');
     const tick = () => {

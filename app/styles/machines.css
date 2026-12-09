@@ -78,5 +78,13 @@
   .mx-pr img { width: 36px; height: 36px; }
 }
 
+.mx-v1 { color: #6af0b0; }
+.mx-v2 { color: #9ae86a; }
+.mx-v3 { color: #ffe36b; }
 .mx-v4 { color: #ffb03a; }
 .mx-v5 { color: #ff5a6a; }
+
+.gcard .gvol { margin-left: auto; display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; padding: 0 2px; }
+.gcard .gvol b { width: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); }
+.gcard .gvol b:nth-child(1) { height: 4px; } .gcard .gvol b:nth-child(2) { height: 6px; } .gcard .gvol b:nth-child(3) { height: 8px; } .gcard .gvol b:nth-child(4) { height: 10px; } .gcard .gvol b:nth-child(5) { height: 12px; }
+.gcard .gvol.v1 b.on { background: #6af0b0; } .gcard .gvol.v2 b.on { background: #9ae86a; } .gcard .gvol.v3 b.on { background: #ffe36b; } .gcard .gvol.v4 b.on { background: #ffb03a; } .gcard .gvol.v5 b.on { background: #ff5a6a; }

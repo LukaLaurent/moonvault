@@ -33,7 +33,7 @@ Object.assign(MV.L.en, {
 Object.assign(MV.L.fr, {
   "mx.wspins": "tours de roue", "mx.gold": "OR", "mx.catch": "Les prises valent", "mx.hits": "Coups", "mx.pays": "Gain",
   "achd.reelAll": "Jouez aux dix machines à sous à bonus.",
-  "g.temple": "Jade Temple", "gd.temple": "Jusqu'à 117 649 façons", "gi.temple": "Des rouleaux qui changent de taille à chaque tour, et un multiplicateur qui ne redescend jamais en tours gratuits.",
+  "g.temple": "Jade Temple", "gd.temple": "Jusqu'à 117 649 façons", "gi.temple": "Des rouleaux qui changent de taille à chaque tour, et un multiplicateur qui ne redescend jamais en tours gratuits.",
   "gs.temple.1": "Lancez|Chaque rouleau montre 2 à 7 symboles. Alignez-les sur des rouleaux voisins depuis la gauche.", "gs.temple.2": "Cascades|Les symboles gagnants explosent et d'autres tombent tant qu'il y a un gain.", "gs.temple.3": "Tours gratuits|4 temples donnent 12 tours. Chaque cascade ajoute 1 au multiplicateur.",
   "gt.temple.1": "Le multiplicateur reste d'un tour gratuit à l'autre.", "gt.temple.2": "Chaque temple de plus au départ donne 3 tours de plus.",
   "mx.temple.note": "Alignez des symboles sur des rouleaux voisins. 4 temples lancent les tours gratuits.", "mx.temple.fs": "L'éveil du temple", "mx.temple.fsD": "Chaque cascade gagnante ajoute 1 au multiplicateur, qui ne redescend jamais.",
@@ -49,7 +49,7 @@ Object.assign(MV.L.fr, {
   "mx.carnival.note": "Les étoiles jokers portent des multiplicateurs. 3 symboles roue lancent la roue des prix.", "mx.carnival.wheel": "La grande roue", "mx.carnival.wheelD": "Les multiplicateurs s'appliquent aux prix suivants. OR amène une roue plus riche.",
   "mx.carnival.how": "Alignez des symboles depuis la gauche sur dix lignes. Sur la roue, les petits prix sortent plus souvent que les gros.", "mx.carnival.x.wild": "Joker. Peut porter 2×, 3× ou 5×, multipliés entre eux sur la même ligne.", "mx.carnival.x.bonus": "3, 4 ou 5 lancent la roue des prix avec 3, 4 ou 5 tours.",
   "g.frost": "Frost Howl", "gd.frost": "Des loups qui marchent", "gi.frost": "Des loups jokers traversent les rouleaux, avec une relance gratuite à chaque pas.",
-  "gs.frost.1": "Lancez|Alignez des symboles sur des rouleaux voisins depuis la gauche, de 1 024 façons.", "gs.frost.2": "La marche|Chaque loup avance d'un rouleau vers la gauche et offre une relance jusqu'à sa sortie.", "gs.frost.3": "Tours gratuits|3 runes lancent 8 tours où chaque nouveau loup ajoute 1 au multiplicateur.",
+  "gs.frost.1": "Lancez|Alignez des symboles sur des rouleaux voisins depuis la gauche, de 1 024 façons.", "gs.frost.2": "La marche|Chaque loup avance d'un rouleau vers la gauche et offre une relance jusqu'à sa sortie.", "gs.frost.3": "Tours gratuits|3 runes lancent 8 tours où chaque nouveau loup ajoute 1 au multiplicateur.",
   "gt.frost.1": "Un loup sur le dernier rouleau donne quatre relances.", "gt.frost.2": "Les relances ne consomment pas vos tours gratuits.",
   "mx.frost.note": "Les loups sont jokers et marchent vers la gauche avec des relances. 3 runes lancent les tours gratuits.", "mx.frost.fs": "La nuit de la meute", "mx.frost.fsD": "Plus de loups, et chaque nouveau loup ajoute 1 à un multiplicateur gardé jusqu'à la fin.",
   "mx.frost.how": "Alignez des symboles sur des rouleaux voisins depuis la gauche. Le montant affiché est payé pour chaque façon.", "mx.frost.x.wild": "Joker. Avance d'un rouleau vers la gauche, avec une relance à chaque fois.", "mx.frost.x.bonus": "3, 4 ou 5 runes lancent 8, 10 ou 12 tours gratuits.",
