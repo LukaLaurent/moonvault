@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '2.15.1', games: {}, gameOrder: [], NEW_GAMES: ['express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
+const MV = window.MV = { VERSION: '2.16.0', games: {}, gameOrder: [], NEW_GAMES: ['express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -44,7 +44,6 @@ const E = MV.E = window.MVE;
 MV.TIERS = E.TIERS;
 MV.tierOf = E.tierOf;
 MV.ACH = E.ACH;
-MV.UPG = E.UPG;
 MV.SHARED = E.SHARED;
 
 MV.defOpt = () => ({ lang: (navigator.language || 'en').startsWith('fr') ? 'fr' : 'en', theme: 'system', sound: true, fast: false, vol: 0.6 });
@@ -87,9 +86,8 @@ MV.rewards = {
   rb() { return E.rb(MV.save); },
   dailyIn() { return E.dailyIn(MV.x()); },
   dailyStreakNext() { return E.dailyStreakNext(MV.x()); },
-  giftMult() { return E.giftMult(MV.save); },
   dailyAmt(k) { return E.dailyAmt(MV.x(), k); },
-  refillAmt(l) { return E.refillAmt(MV.x(), l); },
+  refillAmt() { return E.refillAmt(MV.x()); },
   refillIn() { return E.refillIn(MV.x()); },
   canRefill() { return E.canRefill(MV.x()); },
   pending() { return E.pending(MV.x()); }
@@ -97,8 +95,7 @@ MV.rewards = {
 
 MV.points = {
   rate() { return E.mpRate(MV.save); },
-  maxBuy() { return Math.floor(MV.bal() / E.mpRate(MV.save)); },
-  cost(u) { return E.upCost(MV.save, u); }
+  maxBuy() { return Math.floor(MV.bal() / E.mpRate(MV.save)); }
 };
 
 MV.audio = (() => {

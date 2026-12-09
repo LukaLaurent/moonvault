@@ -1,6 +1,6 @@
 (function () {
   const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 11 };
+  const E = { API: 12 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
   E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'express'];
@@ -9,14 +9,14 @@
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
 
   E.TIERS = [
-    { id: 'stardust', need: 0, rb: 0.05, bonus: 0, daily: 25000, col: '#9aa3d6' },
-    { id: 'bronze', need: 100000, rb: 0.075, bonus: 2500, daily: 50000, col: '#d08b5b' },
-    { id: 'silver', need: 500000, rb: 0.10, bonus: 10000, daily: 100000, col: '#c9d3e6' },
-    { id: 'gold', need: 2500000, rb: 0.125, bonus: 40000, daily: 250000, col: '#ffcb52' },
-    { id: 'platinum', need: 10000000, rb: 0.15, bonus: 150000, daily: 750000, col: '#7fe7e0' },
-    { id: 'diamond', need: 50000000, rb: 0.18, bonus: 600000, daily: 2500000, col: '#7cc4ff' },
-    { id: 'obsidian', need: 200000000, rb: 0.21, bonus: 2000000, daily: 7500000, col: '#b48cff' },
-    { id: 'celestial', need: 1000000000, rb: 0.25, bonus: 8000000, daily: 25000000, col: '#ff8fd8' }
+    { id: 'stardust', need: 0, rb: 0.05, bonus: 0, daily: 10000, col: '#9aa3d6' },
+    { id: 'bronze', need: 100000, rb: 0.055, bonus: 2500, daily: 15000, col: '#d08b5b' },
+    { id: 'silver', need: 500000, rb: 0.06, bonus: 10000, daily: 25000, col: '#c9d3e6' },
+    { id: 'gold', need: 2500000, rb: 0.065, bonus: 40000, daily: 40000, col: '#ffcb52' },
+    { id: 'platinum', need: 10000000, rb: 0.07, bonus: 150000, daily: 70000, col: '#7fe7e0' },
+    { id: 'diamond', need: 50000000, rb: 0.08, bonus: 600000, daily: 120000, col: '#7cc4ff' },
+    { id: 'obsidian', need: 200000000, rb: 0.09, bonus: 2000000, daily: 200000, col: '#b48cff' },
+    { id: 'celestial', need: 1000000000, rb: 0.1, bonus: 8000000, daily: 300000, col: '#ff8fd8' }
   ];
   E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, express: 0.04, cases: 0.05, battle: 0.05, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
@@ -25,12 +25,13 @@
     v: 1, created: now, bal: 100000,
     st: { bets: 0, wins: 0, wager: 0, profit: 0, bestMult: 0, bigWin: 0, streak: 0, bestStreak: 0, low: false, peak: 100000, wDay: 0, claimed: 0 },
     g: {}, hist: [], curve: [100000], vip: 0, rb: 0, rbTot: 0, refill: 0, ach: {}, c: {}, n: 0, mp: 0, mpTot: 0,
-    up: { gift: 0, rb: 0, refill: 0, ex: 0 }, gift: { day: '', streak: 0 }, live: {}, col: {}, sh: 0, capN: {}
+    gift: { day: '', streak: 0 }, tk: { n: 25, t: now }, tkN: 0, tkWon: 0, live: {}, col: {}, sh: 0, capN: {}
   });
   E.norm = (s, now) => {
     const f = E.fresh(now || Date.now());
     for (const k in f) if (s[k] == null) s[k] = f[k];
-    for (const k of ['st', 'up', 'gift']) for (const j in f[k]) if (s[k][j] == null) s[k][j] = f[k][j];
+    delete s.up;
+    for (const k of ['st', 'gift', 'tk']) for (const j in f[k]) if (s[k][j] == null) s[k][j] = f[k][j];
     return s;
   };
   E.pub = s => {
@@ -54,7 +55,7 @@
   E.wager = (x, game, amt) => {
     const s = x.s, before = E.tierOf(s.st.wager);
     s.st.wager += amt; s.st.wDay += amt;
-    s.rb += amt * (E.EDGE[game] || 0.02) * E.TIERS[before].rb * (1 + 0.1 * s.up.rb);
+    s.rb += amt * (E.EDGE[game] || 0.02) * E.TIERS[before].rb;
     const g = s.g[game] = s.g[game] || { bets: 0, wager: 0, profit: 0, best: 0, bigWin: 0 };
     g.wager += amt;
     const after = E.tierOf(s.st.wager);
@@ -144,7 +145,7 @@
     { id: 'mp1', ic: 'star', r: 10000, go: s => [s.mpTot, 1] },
     { id: 'mp100', ic: 'star', r: 200000, go: s => [s.mpTot, 100] },
     { id: 'mp1k', ic: 'star', r: 2000000, go: s => [s.mpTot, 1000] },
-    { id: 'upgrade', ic: 'gift', r: 20000, go: s => [Object.values(s.up).reduce((a, b) => a + b, 0) > 0 ? 1 : 0, 1] },
+    { id: 'scratch', ic: 'ticket', r: 5000, go: s => [s.tkN || 0, 100] },
     { id: 'board', ic: 'trophy', r: 20000, go: s => [s.c.board || 0, 1] },
     { id: 'hilo10', ic: 'cards', r: 50000, go: s => [s.c.hiloRun || 0, 10] },
     { id: 'keno7', ic: 'keno', r: 60000, go: s => [s.c.kenoHits || 0, 7] },
@@ -218,7 +219,7 @@
 
   const pad = n => String(n).padStart(2, '0');
   E.day = (x, add = 0) => { const d = new Date(x.now + x.tz * 60000 + add * 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
-  E.rbRate = s => E.TIERS[s.vip].rb * (1 + 0.1 * s.up.rb);
+  E.rbRate = s => E.TIERS[s.vip].rb;
   E.rb = s => Math.floor(s.rb);
   E.claimRb = x => {
     const s = x.s, v = E.rb(s); if (v < 1) return 0;
@@ -231,8 +232,7 @@
     return Math.max(1000, next - x.now);
   };
   E.dailyStreakNext = x => { const g = x.s.gift; if (g.day === E.day(x)) return g.streak + 1; return g.day === E.day(x, -1) ? g.streak + 1 : 1; };
-  E.giftMult = s => 1 + 0.25 * s.up.gift;
-  E.dailyAmt = (x, k) => { const s = x.s, t = E.TIERS[s.vip]; k = Math.min(k || E.dailyStreakNext(x), 8); return Math.floor(t.daily * E.giftMult(s) * (1 + (k - 1) * 0.1)); };
+  E.dailyAmt = (x, k) => { const s = x.s, t = E.TIERS[s.vip]; k = Math.min(k || E.dailyStreakNext(x), 8); return Math.floor(t.daily * (1 + (k - 1) * 0.1)); };
   E.claimDaily = x => {
     if (E.dailyIn(x) > 0) return 0;
     const v = E.dailyAmt(x), g = x.s.gift;
@@ -242,7 +242,7 @@
   };
   E.REFILL = { solo: { base: 100000, step: 50000, cd: 3 * 60e3, under: 1000 }, multi: { base: 50000, step: 25000, cd: 15 * 60e3, under: 2000 } };
   E.refillCfg = x => E.REFILL[x.mode === 'multi' ? 'multi' : 'solo'];
-  E.refillAmt = (x, l) => { const c = E.refillCfg(x); return c.base + c.step * (l == null ? x.s.up.refill : l); };
+  E.refillAmt = x => E.refillCfg(x).base;
   E.refillIn = x => Math.max(0, x.s.refill + E.refillCfg(x).cd - x.now);
   E.canRefill = x => x.s.bal < E.refillCfg(x).under && E.refillIn(x) === 0;
   E.refill = x => {
@@ -251,13 +251,7 @@
   };
   E.pending = x => (E.rb(x.s) >= 100 ? 1 : 0) + (E.dailyIn(x) === 0 ? 1 : 0) + (E.canRefill(x) ? 1 : 0);
 
-  E.UPG = [
-    { id: 'gift', ic: 'gift', max: 30, base: 5, g: 1.32, col: ['#ffe08a', '#f5b02e'] },
-    { id: 'rb', ic: 'refresh', max: 15, base: 12, g: 1.45, col: ['#8c6bff', '#3ad8ff'] },
-    { id: 'refill', ic: 'heart', max: 10, base: 4, g: 1.5, col: ['#2ef2a6', '#12b8c9'] },
-    { id: 'ex', ic: 'swap', max: 5, base: 25, g: 2, col: ['#ff6fcf', '#8c6bff'] }
-  ];
-  E.mpRate = s => Math.round(100000 * (1 - 0.04 * s.up.ex));
+  E.mpRate = () => 100000;
   E.maxBuy = s => Math.floor(s.bal / E.mpRate(s));
   E.buy = (x, n) => {
     n = Math.floor(+n); const s = x.s;
@@ -265,12 +259,32 @@
     s.bal -= n * E.mpRate(s); s.mp += n; s.mpTot += n;
     E.checkAch(x); return n;
   };
-  E.upCost = (s, u) => Math.round(u.base * Math.pow(u.g, s.up[u.id]));
-  E.up = (x, id) => {
-    const u = E.UPG.find(v => v.id === id), s = x.s;
-    if (!u || s.up[id] >= u.max) throw err('max');
-    const c = E.upCost(s, u); if (s.mp < c) throw err('funds');
-    s.mp -= c; s.up[id]++; E.checkAch(x); return true;
+  E.TK = { max: 25, every: 120e3, gap: 1500, pays: [[0, 5900], [100, 500], [500, 700], [1000, 850], [2500, 1100], [5000, 650], [10000, 240], [25000, 45], [100000, 15]] };
+  E.tkNow = x => {
+    const k = x.s.tk, T = E.TK;
+    if (k.n >= T.max) { k.t = x.now; return k.n; }
+    const add = Math.floor((x.now - k.t) / T.every);
+    if (add > 0) { k.n = Math.min(T.max, k.n + add); k.t = k.n >= T.max ? x.now : k.t + add * T.every; }
+    return k.n;
+  };
+  E.tkIn = x => { E.tkNow(x); return x.s.tk.n >= E.TK.max ? 0 : Math.max(0, x.s.tk.t + E.TK.every - x.now); };
+  E.scratch = x => {
+    const s = x.s, T = E.TK;
+    if (E.tkNow(x) < 1) throw err('tickets');
+    if (s.tkLast && x.now - s.tkLast < T.gap) throw err('slow');
+    const tot = T.pays.reduce((a, p) => a + p[1], 0);
+    let r = x.rnd() * tot, v = 0;
+    for (const [p, w] of T.pays) { if ((r -= w) < 0) { v = p; break; } }
+    if (s.tk.n >= T.max) s.tk.t = x.now;
+    s.tk.n--; s.tkLast = x.now; s.tkN = (s.tkN || 0) + 1; s.tkWon = (s.tkWon || 0) + v;
+    const vals = T.pays.map(p => p[0]).filter(p => p > 0), g = [];
+    if (v) { g.push(v, v, v); }
+    const left = vals.filter(p => p !== v), cnt = {};
+    while (g.length < 9) { const p = left[Math.floor(x.rnd() * left.length)]; if ((cnt[p] || 0) < 2) { cnt[p] = (cnt[p] || 0) + 1; g.push(p); } }
+    for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(x.rnd() * (i + 1)); [g[i], g[j]] = [g[j], g[i]]; }
+    s.bal += v; if (v) s.st.claimed += v;
+    E.checkAch(x);
+    return { g, v, n: s.tk.n };
   };
 
   const num = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
@@ -447,7 +461,7 @@
       case 'act': return E.act(x, b.game, b.p);
       case 'claim': return { v: b.k === 'rb' ? E.claimRb(x) : b.k === 'daily' ? E.claimDaily(x) : b.k === 'refill' ? E.refill(x) : 0 };
       case 'buy': return { n: E.buy(x, b.n) };
-      case 'up': return { ok: E.up(x, b.id) };
+      case 'scratch': return E.scratch(x);
       case 'cap': return E.cap(x, String(b.k || ''), b.n);
       case 'craft': return E.craft(x, String(b.id || ''));
     }

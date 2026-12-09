@@ -1,4 +1,5 @@
 MV.ICONS = {
+  ticket: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M14 5v3M14 11v2M14 16v3"/>',
   atlas: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)"/><circle cx="19" cy="5" r=".9" fill="currentColor"/>',
   capsule: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M6 12h12"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/>',
   swords: '<path d="M14.5 4.5H19.5V9.5L9 20l-2.5.5.5-2.5z"/><path d="M9.5 4.5H4.5V9.5L15 20l2.5.5-.5-2.5z"/><path d="M5 15l4 4M19 15l-4 4"/>',

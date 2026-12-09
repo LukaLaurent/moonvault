@@ -10,11 +10,6 @@
   P.points = box => {
     const s = MV.save, Pt = MV.points;
     let n = 1, busy = false;
-    const upCard = u => {
-      const l = s.up[u.id], max = l >= u.max, c = Pt.cost(u);
-      return `<div class="upc ${max ? 'max' : ''}"><div class="upc-i" style="background:linear-gradient(135deg,${u.col[0]},${u.col[1]})">${MV.icon(u.ic)}</div><div class="upc-t"><b>${t('up.' + u.id)}</b><span>${t('upd.' + u.id)}</span><div class="upc-fx"><span class="num">${t('upv.' + u.id, { v: upVal(u.id, l) })}</span>${max ? '' : `<i>${MV.icon('chev')}</i><span class="num pos">${t('upv.' + u.id, { v: upVal(u.id, l + 1) })}</span>`}</div><div class="upc-lv"><div class="mini-bar"><i style="width:${l / u.max * 100}%"></i></div><small class="num mut">${l} / ${u.max}</small></div></div><button class="btn ${max ? '' : 'vio'}" data-up="${u.id}" ${max || s.mp < c ? 'disabled' : ''}>${max ? t('up.max') : `${mpIcon()}<span class="num">${fmtMp(c)}</span>`}</button></div>`;
-    };
-    const upVal = (id, l) => id === 'gift' ? '×' + (1 + 0.25 * l).toFixed(2) : id === 'rb' ? (l ? '+' : '') + (l * 10) + '%' : id === 'refill' ? MV.fmtShort(MV.rewards.refillAmt(l)) : l ? '-' + (l * 4) + '%' : '0%';
     const draw = () => {
       const R = MV.rewards, T = MV.TIERS[s.vip], k = Math.min(R.dailyStreakNext(), 8);
       box.innerHTML = `
@@ -31,10 +26,8 @@
         <div class="card gift-break">
           <div class="gb-i">${MV.icon('gift')}</div>
           <div class="gb-t"><b>${t('mp.gift')}</b><span class="mut">${t('mp.giftD')}</span></div>
-          <div class="gb-f num"><span>${MV.fmt(T.daily)}<small>${t('tier.' + T.id)}</small></span><i>×</i><span>${R.giftMult().toFixed(2)}<small>${t('up.gift')}</small></span><i>×</i><span>${(1 + (k - 1) * 0.1).toFixed(1)}<small>${t('mp.streak', { n: k })}</small></span><i>=</i><span class="gb-tot">${MV.fmt(R.dailyAmt())}<small>${t('mp.perDay')}</small></span></div>
-        </div>
-        <div class="sec-h"><h2>${MV.icon('spark')}${t('mp.ups')}</h2></div>
-        <div class="up-grid">${MV.UPG.map(upCard).join('')}</div>`;
+          <div class="gb-f num"><span>${MV.fmt(T.daily)}<small>${t('tier.' + T.id)}</small></span><i>×</i><span>${(1 + (k - 1) * 0.1).toFixed(1)}<small>${t('mp.streak', { n: k })}</small></span><i>=</i><span class="gb-tot">${MV.fmt(R.dailyAmt())}<small>${t('mp.perDay')}</small></span></div>
+        </div>`;
       cost();
     };
     const cost = () => {
@@ -54,12 +47,6 @@
         const got = await MV.B.buy(n);
         busy = false; if (!box.isConnected) return;
         if (got) { MV.audio.play('coin'); UI.fx.at(bb, 50, 8); UI.toast(t('mp.got', { n: fmtMp(got) }), '', 'info', 'star', 2500); draw(); UI.renderSide(); } else cost();
-      }
-      const u = e.target.closest('[data-up]'); if (u && !u.disabled && !busy) {
-        busy = true; u.disabled = true;
-        const ok = await MV.B.up(u.dataset.up);
-        busy = false; if (!box.isConnected) return;
-        if (ok) { MV.audio.play('lvl'); UI.fx.at(u, 60, 9); } draw();
       }
     });
     draw();

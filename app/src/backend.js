@@ -96,7 +96,7 @@ MV.B = (() => {
   B.live = game => { const L = MV.save.live && MV.save.live[game]; return L ? { amt: L.tok.amt, pub: L.pub } : null; };
   B.claim = async k => { const j = await run('claim', { k }); if (j.error) { B.fail(j.error); return 0; } instant(j); return j.r.v; };
   B.buy = async n => { const j = await run('buy', { n }); if (j.error) { B.fail(j.error); return 0; } instant(j); MV.emit('mp'); return j.r.n; };
-  B.up = async id => { const j = await run('up', { id }); if (j.error) { B.fail(j.error); return false; } instant(j); MV.emit('mp'); return true; };
+  B.scratch = async () => { const j = await run('scratch', {}); if (j.error) { if (j.error !== 'tickets' && j.error !== 'slow') B.fail(j.error); return { error: j.error }; } j.r.pay = j.r.v; return held(j, 60000); };
   B.cap = async (k, n) => { const j = await run('cap', { k, n }); if (j.error) { B.fail(j.error); return null; } instant(j); MV.emit('atlas'); return j.r.got; };
   B.craft = async id => { const j = await run('craft', { id }); if (j.error) { B.fail(j.error); return false; } instant(j); MV.emit('atlas'); return true; };
   B.sync = async () => {
