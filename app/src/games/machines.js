@@ -107,6 +107,11 @@ MV.Machines = (() => {
       frame: ['rgba(10,20,36,.86)', 'rgba(4,16,30,.9)'], rim: ['#e8eef8', '#4a6a8a', '#e8eef8'], dust: '#ffffff', max: '10,000×', bg: 'radial-gradient(circle at 50% 30%, #d0e8ff, transparent 60%), linear-gradient(160deg, #4a6a9a, #0a1a30)', card: ['h', 'B', 'p'],
       pay: ['h', 'p', 'e', 's', 'A', 'K', 'Q', 'J', 'T'], head: ['2', '3', '4', '5'], extra: ['B']
     },
+    express: {
+      kind: 'reel', logo: 'Gold Rush <b>Express</b>', filler: 'abcdAKQJ', scat: ['O'], multi: ['O'], need: { O: 3 }, hl: '#ffd45a', col: ['#c0402a', '#2a0a1a'], cols: ['#ffd45a', '#ff8a1f', '#fff'], icon: { hold: 'O' },
+      frame: ['rgba(30,10,20,.86)', 'rgba(24,4,12,.9)'], rim: ['#ffe9a0', '#a0401a', '#ffe9a0'], dust: '#ffd8a0', max: '20,000×', bg: 'radial-gradient(circle at 50% 30%, #ffd0a0, transparent 60%), linear-gradient(160deg, #c0502a, #2a0a2a)', card: ['a', 'psnp', 'O'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', 'O', 'col', 'pay', 'snp', 'pcol', 'ppay', 'psnp']
+    },
     kraken: {
       kind: 'reel', logo: 'Kraken <b>Deep</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#7af0ff', col: ['#0a8aa0', '#04202a'], cols: ['#7af0ff', '#ff9ac8', '#fff'], icon: { fs: '*' },
       frame: ['rgba(2,20,30,.84)', 'rgba(20,2,24,.88)'], rim: ['#c0fff8', '#2a6a8a', '#c0fff8'], dust: '#c8f4ff', rise: true, max: '25,000×', bg: 'radial-gradient(circle at 50% 30%, #a0f0ff, transparent 55%), linear-gradient(160deg, #0a6a8a, #04101a)', card: ['a', 'c', 'b'],

@@ -1,9 +1,9 @@
 (function () {
   const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 10 };
+  const E = { API: 11 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'express'];
   E.REELS = M.REEL_IDS;
   E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw'];
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
@@ -18,7 +18,7 @@
     { id: 'obsidian', need: 200000000, rb: 0.21, bonus: 2000000, daily: 7500000, col: '#b48cff' },
     { id: 'celestial', need: 1000000000, rb: 0.25, bonus: 8000000, daily: 25000000, col: '#ff8fd8' }
   ];
-  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, cases: 0.05, battle: 0.05, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
+  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, express: 0.04, cases: 0.05, battle: 0.05, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
 
   E.fresh = now => ({

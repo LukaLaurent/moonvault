@@ -150,3 +150,28 @@
     }
   });
 })();
+(() => {
+  const A = MV.ReelArt, { svg, lg, rg, tag, GOLD, royals, grad, glow, seed, poly, disc, stars } = A.kit;
+  const ring = (a, b, c, inner, p) => svg(`${p ? `<circle cx="50" cy="50" r="48" fill="none" stroke="url(#g)" stroke-width="5"/>${[0, 60, 120, 180, 240, 300].map(d => `<path d="M50 1l3 6h-6z" fill="#fff3a8" transform="rotate(${d} 50 50)"/>`).join('')}` : ''}<circle cx="50" cy="50" r="${p ? 42 : 46}" fill="url(#m)" stroke="${c}" stroke-width="3"/>${inner}<path d="M20 34c6-14 20-20 34-20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>`, GOLD + rg('m', a, b, c));
+  const sack = '<path d="M36 30c-4-6 0-10 4-8 4-6 16-6 20 0 4-2 8 2 4 8 14 8 20 22 18 34-2 14-16 22-32 22S20 78 18 64c-2-12 4-26 18-34z" fill="#c8a06a" stroke="#5a3a14" stroke-width="2.500"/><path d="M36 30h28" stroke="#5a3a14" stroke-width="3"/><text x="50" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="22" fill="#5a3a14">$</text>';
+  const bank = '<path d="M50 14L20 30h60z" fill="#f4ead0" stroke="#145a2a" stroke-width="2.500" stroke-linejoin="round"/><path d="M26 34v26M38 34v26M50 34v26M62 34v26M74 34v26" stroke="#f4ead0" stroke-width="6"/><rect x="18" y="62" width="64" height="8" fill="#f4ead0" stroke="#145a2a" stroke-width="2"/><circle cx="50" cy="80" r="9" fill="url(#g)" stroke="#6a3a05" stroke-width="2"/>';
+  const scope = '<circle cx="50" cy="50" r="22" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 18v20M50 62v20M18 50h20M62 50h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ffe36b"/>';
+  A.express = Object.assign(royals('#3a1a08', 'Rockwell,Georgia,serif'), {
+    a: svg(`<rect x="8" y="34" width="56" height="34" rx="4" fill="url(#m)" stroke="#1a0a08" stroke-width="3"/><rect x="56" y="18" width="34" height="50" rx="4" fill="url(#m)" stroke="#1a0a08" stroke-width="3"/><rect x="62" y="26" width="22" height="16" rx="2" fill="#ffe36b" stroke="#1a0a08" stroke-width="2"/><path d="M14 34V14h14v20" fill="#2a2a32" stroke="#1a0a08" stroke-width="3"/><path d="M10 14h22" stroke="#1a0a08" stroke-width="5"/><path d="M8 68L0 84h18z" fill="#8a8a96" stroke="#1a0a08" stroke-width="2"/><g fill="#2a2a32" stroke="url(#g)" stroke-width="3">${[[28, 78, 12], [56, 78, 12], [80, 80, 9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><path d="M28 78h52" stroke="url(#g)" stroke-width="3"/><circle cx="20" cy="8" r="5" fill="#fff" opacity=".6"/><circle cx="30" cy="4" r="4" fill="#fff" opacity=".4"/>`, GOLD + lg('m', '#e0403a', '#a0141f', '#5a0410')),
+    b: svg(`${[[10, 56], [50, 56], [30, 30]].map(([x, y]) => `<path d="M${x + 6} ${y}h28l6 26H${x}z" fill="url(#g)" stroke="#6a3a05" stroke-width="2.500" stroke-linejoin="round"/><path d="M${x + 10} ${y + 6}h20" stroke="#fff" stroke-width="2.500" opacity=".7"/>`).join('')}`, GOLD),
+    c: svg(`<path d="M8 30h56l6-6h20v16H70l-4 6H40l-2 6c-2 8 0 20 4 30H22c-4-10-4-24 0-34H8z" fill="url(#m)" stroke="#1a1a22" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="42" r="10" fill="#4a4a56" stroke="#1a1a22" stroke-width="2.500"/><path d="M24 50c-2 10-2 18 2 26h12c-4-8-4-16-2-26z" fill="#8a4a1c"/><path d="M12 34h52" stroke="#fff" stroke-width="2" opacity=".5"/>`, lg('m', '#e8eef8', '#9aa4b8', '#4a5468')),
+    d: svg(`<path d="M38 8h24M50 8V2" stroke="#2a2a32" stroke-width="4"/><path d="M34 16h32l-4 8H38z" fill="#2a2a32"/><path d="M36 24h28l6 48H30z" fill="#ffcf5a" fill-opacity=".9" stroke="#2a2a32" stroke-width="4"/><path d="M50 36c6 8 8 14 4 22-2 4-10 4-12 0-2-8 2-14 8-22z" fill="#ff7a1f"/><path d="M26 72h48v10H26z" fill="#2a2a32"/><path d="M36 24v48M64 24v48" stroke="#2a2a32" stroke-width="3"/>`),
+    W: svg(`<path d="M50 4l10 20 22-4-12 18 18 14-22 4 2 22-18-12-18 12 2-22-22-4 18-14-12-18 22 4z" fill="url(#g)" stroke="#6a3a05" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="18" fill="#c9820f" stroke="#6a3a05" stroke-width="2"/>${tag('WILD', '#fff', '#5a2c0c', 58, 18)}`, GOLD),
+    O: svg(`<circle cx="50" cy="52" r="45" fill="#8a5a08"/><circle cx="50" cy="50" r="45" fill="url(#g)" stroke="#8a5a08" stroke-width="2"/><circle cx="50" cy="50" r="35" fill="none" stroke="#8a5a08" stroke-width="2.500" stroke-dasharray="3 3"/><path d="M18 36C26 18 42 11 58 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`, GOLD),
+    col: ring('#e0b0ff', '#8a3ad0', '#3a0a6a', sack), pcol: ring('#e0b0ff', '#8a3ad0', '#3a0a6a', sack, 1),
+    pay: ring('#b0ffd0', '#2fae6a', '#0a4a2a', bank), ppay: ring('#b0ffd0', '#2fae6a', '#0a4a2a', bank, 1),
+    snp: ring('#ffb0a0', '#e0302a', '#5a0408', scope), psnp: ring('#ffb0a0', '#e0302a', '#5a0408', scope, 1)
+  });
+  A.bg.express = (x, W, H, b) => {
+    if (b) grad(x, W, H, '#0a0414', '#3a0a2a', '#a0301a'); else grad(x, W, H, '#140a2a', '#5a2a4a', '#e0703a');
+    stars(x, W, H * .45, 70, 83); const mx = W * .82, my = H * .18; glow(x, mx, my, 130, 'rgba(255,230,180,.5)'); disc(x, mx, my, 34, '#fff0d0');
+    const r = seed(87); for (let i = 0; i < 5; i++) { const px = r() * W, w = W * (.12 + r() * .15), h = H * (.25 + r() * .2); poly(x, b ? '#2a0814' : '#4a1a30', [[px - w, H * .8], [px - w * .7, H * .8 - h], [px + w * .6, H * .8 - h], [px + w, H * .8]]); }
+    poly(x, b ? '#14040a' : '#2a0c1a', [[0, H * .8], [W, H * .78], [W, H], [0, H]]);
+    x.fillStyle = '#5a3a2a'; for (let i = 0; i < W; i += 26) x.fillRect(i, H * .9, 14, 8); x.fillStyle = '#b8c0d0'; x.fillRect(0, H * .9 - 2, W, 4); x.fillRect(0, H * .9 + 9, W, 4);
+  };
+})();

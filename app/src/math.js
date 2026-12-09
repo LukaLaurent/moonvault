@@ -1284,6 +1284,61 @@
       return finish(o);
     }
   };
+  R.express = {
+    cols: 5, rows: 4, cap: 20000, buys: { hold: 106 }, vol: 5,
+    w: [['a', 5], ['b', 6], ['c', 8], ['d', 9], ['A', 14], ['K', 14], ['Q', 15], ['J', 15]],
+    pay: { a: [0.35, 1.3, 5.4], b: [0.27, 0.8, 3.4], c: [0.2, 0.55, 2], d: [0.13, 0.4, 1.35], A: [0.055, 0.13, 0.4], K: [0.055, 0.13, 0.4], Q: [0.035, 0.1, 0.34], J: [0.035, 0.1, 0.34] },
+    pw: 0.025, pc: 0.017, need: 3, k: 1, life: 3, ph: 0.06,
+    cv: [[1, 40], [2, 28], [3, 16], [5, 10], [10, 5], [25, 1.2], [50, 0.4], [100, 0.1]],
+    pv: [[1, 50], [2, 30], [3, 12], [5, 6], [10, 2]],
+    special: [['coin', 900], ['col', 22], ['pay', 22], ['snp', 22], ['pcol', 3.3], ['ppay', 3.3], ['psnp', 3.3]],
+    spin(o, rnd, force) {
+      const T = this, g = make(T, rnd, c => { const r = rnd(); if (r < T.pc) return 'O'; if (c > 0 && c < 4 && r > 1 - T.pw) return 'W'; return wpick(T.w, rnd); });
+      if (force) { g.forEach((col, c) => col.forEach((s, r) => { if (s === 'O') g[c][r] = wpick(T.w, rnd); })); some(20, force, rnd).forEach(i => { g[Math.floor(i / 4)][i % 4] = 'O'; }); }
+      const v = {}; g.forEach((col, c) => col.forEach((s, r) => { if (s === 'O') v[c * 4 + r] = wpick(T.cv, rnd); }));
+      o.st.push({ k: 'spin', g: pack(g), v });
+      const w = waysOf(g, 'abcdAKQJ', T.pay, T.k, 4), x = r2(w.reduce((a, e) => a + e.x, 0));
+      if (x) { o.st.push({ k: 'win', w, x, run: x }); add(o, x); }
+      o.st.push({ k: 'end', x, t: o.x });
+      return v;
+    },
+    act(o, rnd, cells, i) {
+      const T = this, me = cells[i], t = me.t.replace(/^p/, ''), others = Object.keys(cells).map(Number).filter(j => j !== i), up = [];
+      if (t === 'col') { const s = others.reduce((a, j) => a + cells[j].v, 0); if (!s) return; me.v = r2(me.v + s); up.push([i, me.v]); }
+      else if (t === 'pay') { if (!others.length) return; others.forEach(j => { cells[j].v = r2(cells[j].v + wpick(T.pv, rnd)); up.push([j, cells[j].v]); }); }
+      else if (t === 'snp') { if (!others.length) return; const n = 2 + Math.floor(rnd() * 3); for (let k = 0; k < n; k++) { const j = others[Math.floor(rnd() * others.length)]; cells[j].v = r2(cells[j].v * 2); up.push([j, cells[j].v]); } }
+      else return;
+      o.st.push({ k: 'act', i, t: me.t, up, from: t === 'col' ? others : undefined, sum: r2(Object.values(cells).reduce((a, e) => a + e.v, 0)) });
+    },
+    hold(o, rnd, v) {
+      const T = this, cells = {}; let life = T.life;
+      for (const i in v) cells[i] = { t: 'coin', v: v[i] };
+      o.st.push({ k: 'intro', b: 'hold', n: life, v: JSON.parse(JSON.stringify(cells)) });
+      const from = o.x;
+      while (life > 0 && Object.keys(cells).length < 20) {
+        life--; const got = [];
+        const fill = Object.keys(cells).length, p = T.ph * (fill < 8 ? 1.2 : fill < 12 ? 1 : fill < 16 ? 0.8 : 0.6);
+        for (let i = 0; i < 20; i++) {
+          if (cells[i] || rnd() >= p) continue;
+          const t = wpick(T.special, rnd), q = { i, t, v: t === 'col' || t === 'pcol' ? 0 : wpick(T.cv, rnd) };
+          cells[i] = { t, v: q.v }; got.push(q);
+        }
+        let sum = r2(Object.values(cells).reduce((a, e) => a + e.v, 0)); got.forEach(q => { q.sum = sum; });
+        if (got.length) life = T.life;
+        o.st.push({ k: 'resp', got, life });
+        got.forEach(q => { if (!q.t.startsWith('p') && q.t !== 'coin') T.act(o, rnd, cells, q.i); });
+        for (const t of ['ppay', 'psnp', 'pcol']) Object.keys(cells).map(Number).filter(j => cells[j].t === t).forEach(j => T.act(o, rnd, cells, j));
+      }
+      let x = r2(Object.values(cells).reduce((a, e) => a + e.v, 0));
+      if (Object.keys(cells).length === 20) { x = r2(x * 2); o.st.push({ k: 'chests', m: 2, x }); }
+      add(o, x); o.st.push({ k: 'collect', x, t: o.x }, { k: 'outro', x: r2(o.x - from) });
+    },
+    run(rnd, buy) {
+      const T = this, o = tape(T.cap), v = T.spin(o, rnd, buy ? T.need : 0);
+      if (Object.keys(v).length >= T.need && !o.full) { o.fl.bonus = 1; o.st.push({ k: 'scat', c: Object.keys(v).map(Number), x: 0, t: o.x }); T.hold(o, rnd, v); }
+      return finish(o);
+    }
+  };
   M.REEL_IDS = Object.keys(R);
 
   globalThis.MVMath = M;

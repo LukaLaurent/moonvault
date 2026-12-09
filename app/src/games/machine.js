@@ -82,7 +82,7 @@ MV.Machine = (() => {
       x.globalAlpha *= o ? Math.max(0, Math.min(1, o.a)) : 1;
       x.drawImage(sp.c, -z / 2, -z / 2, z, z);
       const ov = orbVal(ch); if (ov) label('x' + ov, 0, cell * .04, cell * .27, '#fff', '#2a0a4a', cell * .6);
-      if (o && o.val && ch === 'W') label('x' + o.val, cell * .22, -cell * .3, cell * .28, '#fff', '#b01060', cell * .5); else if (o && o.val && o.tag !== 'dbl') { const nm = o.tag && ['mini', 'minor', 'major'].includes(o.tag) ? o.tag.toUpperCase() : 0; if (nm) { label(nm, 0, -cell * .06, cell * .19, '#fff', '#14040a', cell * .66); label(o.val + 'x', 0, cell * .14, cell * .17, '#fff3a8', '#14040a', cell * .6); } else label(+o.val.toFixed(1) + 'x', 0, o.tag === 'coll' ? cell * .24 : 0, cell * .26, '#fff', '#5a2400', cell * .66); }
+      if (o && o.val && ch === 'W') label('x' + o.val, cell * .22, -cell * .3, cell * .28, '#fff', '#b01060', cell * .5); else if (o && o.val && o.tag !== 'dbl') { const nm = o.tag && ['mini', 'minor', 'major'].includes(o.tag) ? o.tag.toUpperCase() : 0; if (nm) { label(nm, 0, -cell * .06, cell * .19, '#fff', '#14040a', cell * .66); label(o.val + 'x', 0, cell * .14, cell * .17, '#fff3a8', '#14040a', cell * .6); } else label(+o.val.toFixed(1) + 'x', 0, o.tag && o.tag !== 'coin' ? cell * .26 : 0, cell * .26, '#fff', '#5a2400', cell * .66); }
       x.restore();
     };
 
@@ -300,7 +300,7 @@ MV.Machine = (() => {
         await tap(opt().fast || replay || bp.auto() ? 1700 : 4200);
         full.className = 'mx-full'; full.innerHTML = '';
         mode = s.b; left = s.n; mult = 0; special = s.s || ''; stage.classList.add('mx-bonus'); clear(); if (id !== 'candy') spots = null; flash = 1; flashC = '#ffffff';
-        if (s.b === 'hold') { sockets = new Map(); each((o, c, r, i) => { const v = s.v[i]; if (v) { o.ch = 'O'; o.val = v.v; o.tag = v.t; sockets.set(i, v); } else o.ch = ''; }); }
+        if (s.b === 'hold') { sockets = new Map(); each((o, c, r, i) => { const v = s.v[i]; if (v) { o.ch = 'O'; o.k = v.t === 'coin' ? '' : v.t; o.val = v.v; o.tag = v.t; sockets.set(i, v); } else o.ch = ''; }); }
         if (s.hp) { blocks = mine(); chests = {}; digSum = 0; }
         got = 0; lvlX = 1; mult = s.m || 1;
         if (s.b === 'wheel') { wheel = { g: 0, a: -Math.PI / 2, s: 0, m: 1, hit: -1 }; hud(); await tw(wheel, { s: 1 }, 600, 'back'); }
@@ -386,10 +386,21 @@ MV.Machine = (() => {
           const o = g(q.i); o.ch = 'O'; o.k = q.t === 'coin' ? '' : q.t; o.tag = q.t; o.val = q.v; o.s = 0; sockets.set(q.i, q); tw(o, { s: 1 }, 320, 'back'); burst(...at(q.i), 16, ['#ffd45a', '#ff8a1f'], 5); snd(q.t === 'coin' ? 'coin' : 'gem');
           if (q.t === 'coll') { o.hl = 1; sockets.forEach((_, i) => { if (i !== q.i) bolt(...at(i), ...at(q.i), '#c88aff'); }); snd('zap'); boom(10); await wait(600); o.hl = 0; }
           else if (q.t === 'dbl') { snd('zap'); boom(12, .3, '#ff8a1f'); sockets.forEach((_, i) => { const z = g(i); if (i !== q.i && z.tag === 'coin') { z.val *= 2; z.s = 1.3; tw(z, { s: 1 }, 320, 'back'); burst(...at(i), 8, '#ff8a1f', 4); } }); await wait(700); }
-          else if (q.t !== 'coin') { snd('lvl'); boom(12, .4, '#ffe9a0'); await banner(`<b>${q.t.toUpperCase()}</b><span>${amt(q.v)}</span>`, 1300, 'big'); }
+          else if (['mini', 'minor', 'major'].includes(q.t)) { snd('lvl'); boom(12, .4, '#ffe9a0'); await banner(`<b>${q.t.toUpperCase()}</b><span>${amt(q.v)}</span>`, 1300, 'big'); }
           showWin(tot + q.sum, 200); await wait(240);
         }
         if (s.got.length) { left = s.life; hud(); await wait(150); }
+      },
+      async act(s) {
+        const o = g(s.i), ty = s.t.replace(/^p/, ''), c = ty === 'col' ? '#c88aff' : ty === 'pay' ? '#3edb8a' : '#ff5a3a'; o.hl = 1; o.s = 1.25; tw(o, { s: 1 }, 260, 'back');
+        fly(t('mx.' + id + '.a.' + ty), ...at(s.i), c, Math.max(16, cell * .24), 900);
+        if (ty === 'col') { snd('zap'); s.from.forEach(j => { bolt(...at(j), ...at(s.i), c); burst(...at(j), 6, c, 3); }); await wait(420); }
+        for (const [j, v] of s.up) {
+          const q = g(j); if (j !== s.i && ty !== 'col') { bolt(...at(s.i), ...at(j), c); snd(ty === 'snp' ? 'shot' : 'coin'); }
+          q.val = v; q.s = 1.3; tw(q, { s: 1 }, 260, 'back'); burst(...at(j), 10, [c, '#ffd45a'], 4);
+          if (ty === 'snp') { boom(6); await wait(230); } else await wait(70);
+        }
+        showWin(tot + s.sum, 300); await wait(380); o.hl = 0;
       },
       async grand(s) { snd('big'); boom(26, 1, '#fff3a8'); UI.fx.rain(220); await banner(`<b>GRAND</b><span>${amt(s.x)}</span>`, 3000, 'big'); },
       async collect(s) {
