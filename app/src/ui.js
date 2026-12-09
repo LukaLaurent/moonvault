@@ -149,10 +149,11 @@ UI.renderSide = () => {
 UI.renderTop = () => {
   const s = MV.save, v = UI.vipProg();
   $('#top').innerHTML = `
-    <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button></div>
+    <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button><button class="ibtn fsbtn" data-act="fs" aria-label="${t('fs.on')}">${MV.icon('fs')}</button></div>
     <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(MV.bal())}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button></div>
     <div class="top-r"><span class="accw">${MV.Gate.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : 'MAX'}</span></div></div></div>`;
   UI.shownBal = MV.bal();
+  if (MV.Fs) MV.Fs.sync();
 };
 
 UI.updateBal = () => {
@@ -376,5 +377,6 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a && a.dataset.act === 'gsign') { MV.audio.play('click'); MV.UI.closeModal(); MV.Gate.show(true); return; }
   if (a && a.dataset.act === 'acc') { MV.audio.play('click'); MV.Gate.panel(); return; }
+  if (a && a.dataset.act === 'fs') { MV.audio.play('click'); MV.Fs.toggle(); return; }
   if (a && a.dataset.act === 'sound') { MV.save.opt.sound = !MV.save.opt.sound; MV.persist(); UI.renderTop(); MV.audio.play('click'); }
 });

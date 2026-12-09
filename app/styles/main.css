@@ -75,6 +75,8 @@ a { color: var(--violet2); }
 .ibtn:hover { color: var(--text); background: var(--panel2); }
 .ibtn:active { transform: scale(.95); }
 .ibtn .badge { position: absolute; top: -6px; right: -6px; }
+.ibtn.fsbtn[hidden] { display: none; }
+.ibtn.fsbtn.on { color: var(--text); border-color: color-mix(in srgb, var(--violet) 60%, var(--line)); }
 #menuBtn { display: none; }
 .wallet { display: flex; align-items: stretch; border-radius: var(--r2); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
 .wallet .bal { display: flex; align-items: center; gap: 10px; padding: 0 18px; font-size: 18px; font-weight: 700; min-width: 150px; justify-content: center; position: relative; }
@@ -294,9 +296,17 @@ input[type=range].vol { width: 200px; accent-color: var(--violet); }
   .wallet .wbtn span { display: none; }
   .top-l .ibtn.snd { display: none; }
   #top { padding: 10px 12px; gap: 8px; }
-  .top-l { flex: none; }
+  .top-l { flex: none; gap: 6px; }
+  .top-l .ibtn { width: 38px; height: 38px; }
   .top-r { gap: 8px; }
   .vipchip { flex: none; }
   .h1 { font-size: 22px; }
+}
+@media (max-width: 400px) {
+  #top { gap: 6px; padding: 10px 8px; }
+  .top-r { gap: 6px; }
+  .wallet .bal { padding: 0 8px; gap: 5px; font-size: 14px; }
+  .wallet .bal .coin { width: 17px; height: 17px; }
+  .wallet .wbtn { padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
