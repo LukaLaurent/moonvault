@@ -258,12 +258,16 @@ UI.betPanel = (panel, o) => {
         <div class="fld"><label>${t('bp.stopP')}</label><div class="amt"><span class="pre">${MV.coinSvg()}</span><input class="num stopP" inputmode="decimal" value="0.00"></div></div>
         <div class="fld"><label>${t('bp.stopL')}</label><div class="amt"><span class="pre">${MV.coinSvg()}</span><input class="num stopL" inputmode="decimal" value="0.00"></div></div>
       </div>
+      ${o.multi ? `<div class="fld"><label>${t('bp.speed')}</label><div class="seg sm spd">${[0, 1, 2].map(i => `<button data-sp="${i}">${t('bp.sp' + i)}</button>`).join('')}</div></div>` : ''}
       <div class="autoStat mut"></div>
     </div>
     <button class="btn pri big play">${o.label || t('bp.bet')}</button>
     <div class="pan-after"></div>`;
   const inp = $('.amtIn', panel), btn = $('.play', panel);
-  let mode = 'man', busy = false, autoOn = false, stopReq = false, winMode = 'r', lossMode = 'r';
+  let mode = 'man', busy = false, autoOn = false, stopReq = false, winMode = 'r', lossMode = 'r', hold = 0, sp = +(localStorage.getItem('moonvault.autoSp.' + o.game) || 0);
+  const free = () => !MV.B || (MV.B.busy || 0) < 2;
+  const spSync = () => $$('[data-sp]', panel).forEach(x => x.classList.toggle('on', +x.dataset.sp === sp));
+  spSync();
   const api = {
     panel, btn, extra: $('.extra', panel), after: $('.pan-after', panel),
     amt: () => UI.parseAmt(inp.value),
@@ -291,6 +295,7 @@ UI.betPanel = (panel, o) => {
     const w = e.target.closest('[data-w]'); if (w) { winMode = w.dataset.w; $$('[data-w]', panel).forEach(x => x.classList.toggle('on', x === w)); $('.winP', panel).disabled = winMode === 'r'; }
     const l = e.target.closest('[data-l]'); if (l) { lossMode = l.dataset.l; $$('[data-l]', panel).forEach(x => x.classList.toggle('on', x === l)); $('.lossP', panel).disabled = lossMode === 'r'; }
     if (e.target.closest('.inf')) $('.autoN', panel).value = 0;
+    const v = e.target.closest('[data-sp]'); if (v && !v.disabled) { sp = +v.dataset.sp; localStorage.setItem('moonvault.autoSp.' + o.game, sp); spSync(); MV.audio.play('click'); }
   });
   const runAuto = async () => {
     autoOn = true; stopReq = false; api.lock(true); api.setLabel(t('bp.stopAuto'), 'red'); btn.disabled = false;
@@ -298,6 +303,28 @@ UI.betPanel = (panel, o) => {
     const stopP = UI.parseAmt($('.stopP', panel).value), stopL = UI.parseAmt($('.stopL', panel).value);
     const wp = parseFloat($('.winP', panel).value) || 0, lp = parseFloat($('.lossP', panel).value) || 0;
     const st = $('.autoStat', panel);
+    const show = () => { st.innerHTML = `${t('bp.done', { n: done })} · <span class="${net >= 0 ? 'pos' : 'neg'} num">${net >= 0 ? '+' : ''}${MV.fmt(net)}</span>`; };
+    if (o.multi && sp > 0) {
+      let fired = 0, fly = 0;
+      const gap = sp === 1 ? 280 : 100, cap = sp === 1 ? 12 : 60;
+      while (!stopReq && (n === 0 || fired < n)) {
+        if (fly >= cap || !free()) { await MV.sleep(25); continue; }
+        if (api.amt() > MV.bal() || api.amt() < 1) { MV.emit('nofunds'); break; }
+        fired++; fly++;
+        Promise.resolve(o.onBet(api.amt())).then(r => {
+          fly--;
+          if (!r) { stopReq = true; return; }
+          done++; net += r.profit; show();
+          if (r.win) api.setAmt(winMode === 'r' ? base : Math.round(api.amt() * (1 + wp / 100)));
+          else api.setAmt(lossMode === 'r' ? base : Math.round(api.amt() * (1 + lp / 100)));
+          if ((stopP && net >= stopP) || (stopL && -net >= stopL)) stopReq = true;
+        }, () => { fly--; stopReq = true; });
+        await MV.sleep(gap);
+      }
+      if (fly) { api.setLabel(t('bp.stopping'), 'red'); btn.disabled = true; while (fly > 0) await MV.sleep(50); btn.disabled = false; }
+      autoOn = false; api.lock(false); api.setLabel(t('bp.startAuto'));
+      return;
+    }
     while (!stopReq && (n === 0 || done < n)) {
       if (api.amt() > MV.bal() || api.amt() < 1) { MV.emit('nofunds'); break; }
       const r = await o.onBet(api.amt());
@@ -316,12 +343,16 @@ UI.betPanel = (panel, o) => {
     if (o.custom) return o.custom();
     if (mode === 'auto') { if (autoOn) { stopReq = true; api.setLabel(t('bp.stopping'), 'red'); btn.disabled = true; } else runAuto(); return; }
     if (busy && !o.multi) return;
+    if (o.multi && !free()) return;
     busy = true; if (!o.multi) { api.lock(true); btn.disabled = true; }
     try { await o.onBet(api.amt()); } finally { busy = false; if (!o.multi) { api.lock(false); btn.disabled = false; } }
   });
   api.stop = () => { stopReq = true; };
-  document.addEventListener('keydown', api.key = e => { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('#modal.on') && document.body.contains(btn)) { e.preventDefault(); if (!btn.disabled) btn.click(); } });
-  api.destroy = () => { stopReq = true; document.removeEventListener('keydown', api.key); };
+  const unhold = () => { clearInterval(hold); hold = 0; };
+  document.addEventListener('keydown', api.key = e => { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('#modal.on') && document.body.contains(btn)) { e.preventDefault(); if (e.repeat) return; if (!btn.disabled) btn.click(); if (o.multi && mode === 'man' && !hold) hold = setInterval(() => { if (!document.body.contains(btn)) return unhold(); if (!btn.disabled) btn.click(); }, 220); } });
+  document.addEventListener('keyup', api.keyUp = e => { if (e.code === 'Space') unhold(); });
+  addEventListener('blur', unhold);
+  api.destroy = () => { stopReq = true; unhold(); document.removeEventListener('keydown', api.key); document.removeEventListener('keyup', api.keyUp); removeEventListener('blur', unhold); };
   return api;
 };
 
