@@ -132,6 +132,7 @@ UI.renderSide = () => {
       ${a('vip', MV.icon('medal'), t('nav.vip'), pend ? `<span class="badge">${pend}</span>` : '', r === 'vip')}
       ${a('atlas', MV.icon('atlas'), t('nav.atlas'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.Atlas ? MV.Atlas.count() : 0}/${MVAtlas.ITEMS.length}</span>`, r === 'atlas')}
       ${a('ach', MV.icon('trophy'), t('nav.ach'), `<span class="mut" style="margin-left:auto;font-size:12px">${got}/${MV.ACH.length}</span>`, r === 'ach')}
+      ${a('wheel', MV.icon('wheel'), t('wh.nav'), MV.Wheel && MV.Wheel.badge() ? '<span class="badge">!</span>' : '', r === 'wheel')}
       ${a('free', MV.icon('slots'), t('nav.free'), '', r === 'free')}
       ${a('points', MV.mpIcon(), t('nav.points'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.fmtMp(s.mp)}</span>`, r === 'points')}
       ${a('board', MV.icon('podium'), t('nav.board'), '', r === 'board')}

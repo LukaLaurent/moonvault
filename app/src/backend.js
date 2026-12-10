@@ -80,6 +80,12 @@ MV.B = (() => {
     if (j.error) { MV.emit('bal'); if (j.error === 'gone') MV.Bonus.poll(); else B.fail(j.error); return null; }
     return held(j, 420000);
   };
+  B.wheel = async () => { const j = await run('wheel', {}); if (j.error) { MV.emit('bal'); B.fail(j.error); return null; } instant(j); return j.r; };
+  B.whPlay = async () => {
+    const j = await run('whplay', {});
+    if (j.error) { MV.emit('bal'); B.fail(j.error); return null; }
+    return held(j, 420000);
+  };
   B.start = async (game, amt, p) => {
     amt = funds(amt); if (!amt) return null;
     B.pre += amt; MV.emit('bal');

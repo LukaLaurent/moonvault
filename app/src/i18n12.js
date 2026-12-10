@@ -21,6 +21,10 @@ Object.assign(MV.L.fr, {
   "mx.express.a.col": "Bandit", "mx.express.a.pay": "Banquier", "mx.express.a.snp": "Tireur"
 });
 Object.assign(MV.L.en, {
+  "wh.nav": "Super wheel", "wh.sub": "Once an hour, spin for a free slot bonus. The wheel picks the bet, then the roller picks the bonus.",
+  "wh.s1": "Bet from 1 to 50 coins", "wh.s2": "One of {n} bonuses", "wh.odds": "Every bonus has the same chance: 1 in {n}. Bets from 3 to 10 coins come up 2 times in 3.",
+  "wh.spin": "Spin the wheel", "wh.play": "Play my bonus", "wh.next": "Next spin in {t}", "wh.ready": "Your spin is ready", "wh.done": "Come back when the timer ends", "wh.worth": "worth",
+  "ach.wheel24": "Wheel Regular", "achd.wheel24": "Spin the super wheel 24 times.",
   "nav.free": "Free machine", "fm.sub": "A free slot machine to get some coins back. No bet: spin as often as you like, one spin every 2 seconds.",
   "fm.rule": "3 identical symbols on the line win", "fm.spin": "Free spin", "fm.win": "You win", "fm.lose": "No luck this time", "fm.slow": "Not so fast",
   "fm.prizes": "Prizes", "fm.chance": "1 in {n}", "fm.stats": "Free spins: {n}. Coins won: {v}", "fm.key": "Space bar spins too",
@@ -30,6 +34,10 @@ Object.assign(MV.L.en, {
   "mp.sub": "Turn MoonCoins into MoonPoints. Every MoonPoint you get counts on the leaderboard.", "mp.giftD": "VIP base times your streak."
 });
 Object.assign(MV.L.fr, {
+  "wh.nav": "Super roue", "wh.sub": "Une fois par heure, tournez pour un bonus de machine à sous gratuit. La roue choisit la mise, puis le rouleau choisit le bonus.",
+  "wh.s1": "Mise de 1 à 50 pièces", "wh.s2": "Un bonus parmi {n}", "wh.odds": "Chaque bonus a la même chance : 1 sur {n}. Les mises de 3 à 10 pièces sortent 2 fois sur 3.",
+  "wh.spin": "Tourner la roue", "wh.play": "Jouer mon bonus", "wh.next": "Prochain tour dans {t}", "wh.ready": "Votre tour est prêt", "wh.done": "Revenez à la fin du compte à rebours", "wh.worth": "valeur",
+  "ach.wheel24": "Habitué de la roue", "achd.wheel24": "Tournez la super roue 24 fois.",
   "nav.free": "Machine gratuite", "fm.sub": "Une machine à sous gratuite pour récupérer des pièces. Sans mise : jouez autant que vous voulez, un tour toutes les 2 secondes.",
   "fm.rule": "3 symboles identiques sur la ligne gagnent", "fm.spin": "Tour gratuit", "fm.win": "Vous gagnez", "fm.lose": "Pas de chance cette fois", "fm.slow": "Pas si vite",
   "fm.prizes": "Gains", "fm.chance": "1 sur {n}", "fm.stats": "Tours gratuits : {n}. Pièces gagnées : {v}", "fm.key": "La barre d'espace lance aussi",

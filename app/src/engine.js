@@ -1,6 +1,6 @@
 (function () {
   const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 13 };
+  const E = { API: 14 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
   E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'express'];
@@ -25,7 +25,7 @@
     v: 1, created: now, bal: 100000,
     st: { bets: 0, wins: 0, wager: 0, profit: 0, bestMult: 0, bigWin: 0, streak: 0, bestStreak: 0, low: false, peak: 100000, wDay: 0, claimed: 0 },
     g: {}, hist: [], curve: [100000], vip: 0, rb: 0, rbTot: 0, refill: 0, ach: {}, c: {}, n: 0, mp: 0, mpTot: 0,
-    gift: { day: '', streak: 0 }, fsN: 0, fsWon: 0, rfd: 1, live: {}, col: {}, sh: 0, capN: {}
+    gift: { day: '', streak: 0 }, fsN: 0, fsWon: 0, whN: 0, rfd: 1, live: {}, col: {}, sh: 0, capN: {}
   });
   E.norm = (s, now) => {
     const f = E.fresh(now || Date.now()), old = s.rfd == null;
@@ -147,6 +147,7 @@
     { id: 'mp100', ic: 'star', r: 200000, go: s => [s.mpTot, 100] },
     { id: 'mp1k', ic: 'star', r: 2000000, go: s => [s.mpTot, 1000] },
     { id: 'freespin', ic: 'slots', r: 5000, go: s => [s.fsN || 0, 300] },
+    { id: 'wheel24', ic: 'wheel', r: 25000, go: s => [s.whN || 0, 24] },
     { id: 'board', ic: 'trophy', r: 20000, go: s => [s.c.board || 0, 1] },
     { id: 'hilo10', ic: 'cards', r: 50000, go: s => [s.c.hiloRun || 0, 10] },
     { id: 'keno7', ic: 'keno', r: 60000, go: s => [s.c.kenoHits || 0, 7] },
@@ -276,6 +277,24 @@
     s.bal += v; if (v) s.st.claimed += v;
     E.checkAch(x);
     return { g, v };
+  };
+
+  E.WH = { every: 3600e3, bets: [3, 12, 4, 1, 5, 8, 6, 25, 7, 3, 8, 15, 9, 4, 10, 50, 5, 6, 2, 7, 9, 20, 10, 35] };
+  E.whList = () => E.GAMES.filter(g => M.REELS[g]).flatMap(g => Object.keys(M.REELS[g].buys).map(b => [g, b]));
+  E.whIn = x => x.s.whAt ? Math.max(0, x.s.whAt + E.WH.every - x.now) : 0;
+  E.wheel = x => {
+    const s = x.s;
+    if (s.wh) throw err('pending');
+    if (E.whIn(x) > 0) throw err('wait');
+    const i = Math.floor(x.rnd() * E.WH.bets.length), L = E.whList(), j = Math.floor(x.rnd() * L.length);
+    s.wh = { g: L[j][0], b: L[j][1], a: E.WH.bets[i] * 100 }; s.whAt = x.now; s.whN = (s.whN || 0) + 1;
+    E.checkAch(x);
+    return { i, j, wh: s.wh };
+  };
+  E.whPlay = x => {
+    const w = x.s.wh; if (!w) throw err('gone');
+    delete x.s.wh;
+    return E.gift(x, w.g, w.b, w.a);
   };
 
   const num = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
@@ -453,6 +472,8 @@
       case 'claim': return { v: b.k === 'rb' ? E.claimRb(x) : b.k === 'daily' ? E.claimDaily(x) : b.k === 'refill' ? E.refill(x) : 0 };
       case 'buy': return { n: E.buy(x, b.n) };
       case 'free': return E.freeSpin(x);
+      case 'wheel': return E.wheel(x);
+      case 'whplay': return E.whPlay(x);
       case 'cap': return E.cap(x, String(b.k || ''), b.n);
       case 'craft': return E.craft(x, String(b.id || ''));
     }
