@@ -32,12 +32,13 @@ MV.Bonus = (() => {
       <div class="bn-f"><span>${t('bn.which')}</span><div class="bn-pick"></div></div>
       <label class="bn-f"><span>${t('bn.bet')}</span><input class="bn-bet num" inputmode="decimal" value="${((o.bet >= 1 ? o.bet : 100) / 100).toFixed(2)}"></label>
       ${MV.admin ? `<label class="bn-free"><input type="checkbox" ${o.free ? 'checked' : ''}><span>${t('bn.free')}</span></label>` : ''}
-      <div class="bn-sum"><span>${t('bn.cost')}</span><b class="num"></b></div>
+      <div class="bn-sum bn-val"><span>${t('bn.value')}</span><b class="num"></b></div>
+      <div class="bn-sum bn-pay"><span>${t('bn.cost')}</span><b class="num"></b></div>
       <small class="bn-err neg" role="alert"></small>
       <button class="btn gold big bn-go">${MV.icon('gift')}${t('bn.send')}</button></div>`);
     const to = $('.bn-to', m), bet = $('.bn-bet', m), fr = $('.bn-free input', m), go = $('.bn-go', m), er = $('.bn-err', m);
     const base = () => UI.parseAmt(bet.value), cost = () => fr && fr.checked ? 0 : Math.round(base() * R(game).buys[buy]);
-    const sum = () => { const c = cost(), el = $('.bn-sum b', m); el.innerHTML = c ? MV.coinSvg() + MV.fmt(c) : t('bn.nothing'); el.classList.toggle('neg', c > MV.bal()); };
+    const sum = () => { const v = Math.round(base() * R(game).buys[buy]) || 0, vl = $('.bn-val b', m); vl.innerHTML = MV.coinSvg() + MV.fmt(v); const c = cost(), el = $('.bn-pay b', m); el.innerHTML = c ? MV.coinSvg() + MV.fmt(c) : t('bn.nothing'); el.classList.toggle('neg', c > MV.bal()); };
     const draw = () => {
       $('.bn-pick', m).innerHTML = Object.keys(R(game).buys).map(b => `<button type="button" class="mx-buy ${b === buy ? 'on' : ''}" data-b="${b}" aria-pressed="${b === buy}" style="--ba:${MV.Machines.DEF[game].col[0]};--bb:${MV.Machines.DEF[game].col[1]}">${MV.ReelArt.img(game, MV.Machines.DEF[game].icon[b])}<span><b>${t(`mx.${game}.${b}`)}</b><i class="num">${R(game).buys[b]}×</i></span></button>`).join('');
       sum();

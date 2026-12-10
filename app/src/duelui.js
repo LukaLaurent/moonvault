@@ -125,12 +125,12 @@
     const result = (d, k) => {
       const side = D.side(d), i = side === 'a' ? 0 : 1, res = $('.dl-res', arena); if (!res) return;
       if (api.claim) api.claim(d.id);
-      const pay = D.pays(d)[i], prof = pay - d.amt, win = d.win === i, tie = d.win === -1;
+      const pay = D.pays(d)[i], prof = pay - d.amt, won = d.win === i, win = won && prof >= 0, tie = d.win === -1;
       const other = side === 'a' ? d.b : d.a;
-      res.className = 'dl-res on ' + (win ? 'win' : tie ? 'tie' : 'lose');
-      res.innerHTML = `<div class="dl-rt"><b>${win ? t('dl.won') : tie ? t('dl.draw') : t('dl.lost', { n: UI.esc(D.nm(other)) })}</b><span class="num">${tie ? t('dl.drawD') : (prof >= 0 ? '+' : '-') + MV.fmt(Math.abs(prof))}</span></div><div class="dl-ra"><button class="btn" data-dl="close">${t('dl.back')}</button><button class="btn pri" data-dl="again">${MV.icon('refresh')}${t('dl.again')}</button></div>`;
+      res.className = 'dl-res on ' + (win ? 'win' : won ? 'lose' : tie ? 'tie' : 'lose');
+      res.innerHTML = `<div class="dl-rt"><b>${win ? t('dl.won') : won ? t('dl.wonNeg') : tie ? t('dl.draw') : t('dl.lost', { n: UI.esc(D.nm(other)) })}</b><span class="num">${tie ? t('dl.drawD') : (prof >= 0 ? '+' : '-') + MV.fmt(Math.abs(prof))}</span></div><div class="dl-ra"><button class="btn" data-dl="close">${t('dl.back')}</button><button class="btn pri" data-dl="again">${MV.icon('refresh')}${t('dl.again')}</button></div>`;
       $$('.dl-side', arena).forEach((el, n) => el.classList.toggle('won', d.win === n));
-      MV.audio.play(win ? 'win' : tie ? 'click' : 'lose');
+      MV.audio.play(win ? 'win' : tie || won ? 'click' : 'lose');
       if (win) UI.celebrate({ g: d.game, a: d.amt, m: Math.round(pay / d.amt * 100) / 100, p: prof }, res);
       D.after(d);
     };

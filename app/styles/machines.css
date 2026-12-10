@@ -1,4 +1,4 @@
-.gstage.mx-stage { padding: 0; min-height: 0; justify-content: center; background: #0c0a1e; }
+.gstage.mx-stage { padding: 0; min-height: 0; justify-content: center; background: #0c0a1e; container: mx / inline-size; }
 .mx { position: relative; width: 100%; overflow: hidden; color: #fff; user-select: none; -webkit-user-select: none; }
 .mx-c { display: block; width: 100%; }
 .mx-top { position: absolute; left: 0; right: 0; top: 0; min-height: 60px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; pointer-events: none; }
@@ -65,7 +65,7 @@
 .gd-art .mx-art { width: 130px; height: 130px; }
 
 @media (max-width: 900px) { .gstage.mx-stage { padding: 0; min-height: 0; } }
-@media (max-width: 560px) {
+@container mx (max-width: 559px) {
   .mx-top { flex-direction: column; justify-content: flex-start; padding: 8px; }
   .mx-logo { font-size: 22px; }
   .mx-fs span { padding: 3px 10px; font-size: 12px; }
@@ -74,6 +74,8 @@
   .mx-card { padding: 14px 18px; gap: 4px; }
   .mx-ci img { width: 60px; height: 60px; }
   .mx-n { font-size: 46px; } .mx-card h3 { font-size: 21px; } .mx-card p { font-size: 13px; line-height: 1.35; }
+}
+@media (max-width: 560px) {
   .mx-ph, .mx-pr { padding: 4px 6px; font-size: 12px; grid-template-columns: 40px repeat(var(--n), minmax(0, 1fr)); }
   .mx-pr img { width: 36px; height: 36px; }
 }
