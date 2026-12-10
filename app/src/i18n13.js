@@ -1,4 +1,13 @@
 Object.assign(MV.L.en, {
+  "g.bbattle": "Bonus Battle", "gd.bbattle": "Same bonus, same bet, winner takes all",
+  "gi.bbattle": "Both players buy the same slot bonus at the same bet. The bonuses play side by side, and the bigger win takes both wins.",
+  "gs.bbattle.1": "Pick a bonus|Choose a machine, one of its bonuses and your bet. The price is the bonus price at that bet.",
+  "gs.bbattle.2": "Face off|Another player, or a bot if you ask for one, pays the same price. Both bonuses play at the same time.",
+  "gs.bbattle.3": "Winner takes all|The bigger win gets both wins. On a tie, each player keeps their own.",
+  "gt.bbattle.1": "Wild machines with big bonuses make the closest battles.",
+  "gt.bbattle.2": "The house keeps nothing extra: each bonus returns what it would in the machine.",
+  "bb.fee": "No fee: the winner gets both bonus wins.", "bb.betH": "Your bet is the spin bet of the bonus.",
+  "bb.payW": "Both wins", "bb.payT": "Your own win", "dl.hero.bbattle": "Same bonus for both, the bigger win takes everything",
   "nav.arcade": "Bonus machines", "lob.arcadeD": "Arcade machines with their own bonus rounds",
   "ar.buy": "Buy the bonus", "ar.buyGo": "Buy and play", "ar.pocket": "Pocket",
   "g.pachinko": "Moon Pachinko", "gd.pachinko": "Balls, pins and a Fever round",
@@ -34,6 +43,15 @@ Object.assign(MV.L.en, {
   "ach.blastStorm": "Storm Bringer", "achd.blastStorm": "Start a Laser Storm in Alien Blaster."
 });
 Object.assign(MV.L.fr, {
+  "g.bbattle": "Bataille de bonus", "gd.bbattle": "Même bonus, même mise, le gagnant prend tout",
+  "gi.bbattle": "Les deux joueurs achètent le même bonus de machine à sous à la même mise. Les bonus se jouent côte à côte, et le plus gros gain remporte les deux gains.",
+  "gs.bbattle.1": "Choisissez un bonus|Choisissez une machine, un de ses bonus et votre mise. Le prix est celui du bonus à cette mise.",
+  "gs.bbattle.2": "Face à face|Un autre joueur, ou un bot si vous en demandez un, paie le même prix. Les deux bonus se jouent en même temps.",
+  "gs.bbattle.3": "Le gagnant prend tout|Le plus gros gain remporte les deux gains. En cas d'égalité, chacun garde le sien.",
+  "gt.bbattle.1": "Les machines folles avec de gros bonus donnent les batailles les plus serrées.",
+  "gt.bbattle.2": "La maison ne prend rien de plus : chaque bonus rapporte autant que dans la machine.",
+  "bb.fee": "Aucuns frais : le gagnant reçoit les gains des deux bonus.", "bb.betH": "Votre mise est la mise par tour du bonus.",
+  "bb.payW": "Les deux gains", "bb.payT": "Votre propre gain", "dl.hero.bbattle": "Le même bonus pour les deux, le plus gros gain rafle tout",
   "nav.arcade": "Machines à bonus", "lob.arcadeD": "Des machines d'arcade avec leurs propres bonus",
   "ar.buy": "Acheter le bonus", "ar.buyGo": "Acheter et jouer", "ar.pocket": "Poche",
   "g.pachinko": "Moon Pachinko", "gd.pachinko": "Billes, clous et mode Fever",

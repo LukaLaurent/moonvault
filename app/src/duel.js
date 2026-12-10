@@ -1,10 +1,10 @@
 MV.Duel = (() => {
-  const t = MV.t, D = { FEE: 0.98 };
+  const t = MV.t, D = { FEE: 0.98, bbSteps: {} };
   const M = MM;
   const BOT_JOIN = 15000;
 
   D.pays = d => {
-    if (d.game === 'battle') {
+    if (d.game === 'battle' || d.game === 'bbattle') {
       const va = +d.pub.va || 0, vb = +d.pub.vb || 0;
       return d.win === 0 ? [va + vb, 0] : d.win === 1 ? [0, va + vb] : [va, vb];
     }
@@ -58,6 +58,10 @@ MV.Duel = (() => {
         const rolls = []; let a, b;
         do { const q = [1, 2, 3, 4].map(() => 1 + Math.floor(r() * 6)); rolls.push(q); a = q[0] + q[1]; b = q[2] + q[3]; } while (a === b && rolls.length < 12);
         finish(d, a > b ? 0 : a < b ? 1 : -1, { rolls });
+      } else if (d.game === 'bbattle') {
+        const T = M.REELS[d.p.g], A = T.run(r, d.p.b), B = T.run(r, d.p.b), base = d.p.base, va = Math.floor(base * A.x + 1e-6), vb = Math.floor(base * B.x + 1e-6);
+        D.bbSteps[d.id] = { sa: A.st, sb: B.st };
+        finish(d, va > vb ? 0 : va < vb ? 1 : -1, { xa: A.x, xb: B.x, va, vb });
       } else if (d.game === 'battle') {
         const C = M.CASES[d.p.c], pr = d.amt / d.p.n, ia = [], ib = []; let sa = 0, sb = 0;
         for (let i = 0; i < d.p.n; i++) { const x = M.caseRoll(d.p.c, r), y = M.caseRoll(d.p.c, r); ia.push(x); ib.push(y); sa += C.m[x]; sb += C.m[y]; }
@@ -251,6 +255,7 @@ MV.Duel = (() => {
       const pr = botAmt(), d = { id: L.id++, game: g, amt: pr, p: {}, a: { n: botName(L.duels.filter(x => x.st === 'open').map(x => x.a.n)), bot: true }, b: null, st: 'open', pub: {}, sec: {}, win: null, t: now(), until: now() + 30000 + MV.rnd() * 120000, bo: true };
       if (g === 'coinflip') d.p.side = MV.rnd() < 0.5 ? 0 : 1;
       if (g === 'battle') { const n = 1 + Math.floor(MV.rnd() * 3); d.p = { c: MV.pick(M.CASE_IDS), n }; d.amt = pr * n; }
+      if (g === 'bbattle') { const [bg, bb] = MV.pick(MV.E.whList()), n = M.REELS[bg].buys[bb], base = Math.round(Math.pow(10, MV.rnd() * 2)) * 100; d.p = { g: bg, b: bb, n, base }; d.amt = base * n; }
       if (g === 'rps') d.pub = { r: [], sa: 0, sb: 0, ph: 'wait' };
       if (g === 'minesduel') d.pub = { o: [], n: 3 };
       L.duels.push(d); emit(d);
@@ -283,6 +288,7 @@ MV.Duel = (() => {
         const d = { id: L.id++, game: g, amt, p: {}, a: { n: '', me: true }, b: null, st: 'open', pub: {}, sec: {}, win: null, t: now(), until: now() + 1800 + MV.rnd() * 2600, bo: true, tok };
         if (g === 'coinflip') d.p.side = p.side === 1 ? 1 : 0;
         if (g === 'battle') d.p = { c: p.c, n: p.n };
+        if (g === 'bbattle') { if (!M.REELS[p.g] || !M.REELS[p.g].buys[p.b]) return { error: 'gone' }; const n = M.REELS[p.g].buys[p.b]; d.p = { g: p.g, b: p.b, n, base: Math.round(amt / n) }; }
         if (g === 'rps') d.pub = { r: [], sa: 0, sb: 0, ph: 'wait' };
         if (g === 'minesduel') d.pub = { o: [], n: 3 };
         L.duels.push(d); keep(); emit(d);

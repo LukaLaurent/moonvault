@@ -1,0 +1,28 @@
+.bb-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.bb-head img { width: 48px; height: 48px; flex: none; }
+.bb-head div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bb-board { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.bb-vs { align-self: center; font-family: Poppins, sans-serif; font-weight: 800; font-size: 18px; color: #ffcb52; }
+.bb-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; border-radius: 16px; padding: 8px; background: var(--panel2); transition: box-shadow .3s, opacity .3s; }
+.bb-col.w { box-shadow: 0 0 0 3px #2ef2a6, 0 0 24px rgba(46, 242, 166, .35); }
+.bb-col.l { opacity: .6; }
+.bb-who { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 4px; }
+.bb-who b { min-width: 0; overflow-wrap: anywhere; }
+.bb-tot { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.bb-tot .coin { width: 16px; height: 16px; }
+.bb-st { position: relative; border-radius: 12px; overflow: hidden; }
+.bb-st .gstage { min-height: 0; padding: 0; }
+.bb-art { min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.bb-art img { width: 70px; height: 70px; }
+.bb-art b { font-size: 22px; }
+.bb-msg { margin-top: 12px; text-align: center; font-weight: 700; min-height: 22px; }
+.bb-buys { display: grid; gap: 6px; }
+.bb-buys button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--panel2); border: 2px solid transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.bb-buys button.on { border-color: #ffcb52; background: rgba(255, 203, 82, .12); }
+.bb-buys button:disabled { opacity: .5; cursor: not-allowed; }
+.bb-buys img { width: 36px; height: 36px; flex: none; }
+.bb-buys span { display: flex; flex-direction: column; min-width: 0; }
+.bb-buys b { font-size: 13px; }
+.bb-buys i { font-style: normal; font-size: 12px; opacity: .8; }
+@media (max-width: 700px) { .bb-board { grid-template-columns: 1fr; } .bb-vs { justify-self: center; } }
+.bb-tag img { width: 22px; height: 22px; flex: none; }
