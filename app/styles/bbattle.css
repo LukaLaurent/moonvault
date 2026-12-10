@@ -27,8 +27,12 @@
 @media (max-width: 700px) { .bb-board { grid-template-columns: 1fr; } .bb-vs { justify-self: center; } }
 .bb-tag { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding-right: 8px; }
 .bb-tag img { width: 22px; height: 22px; flex: none; }
-.bb-tag > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.bb-tag > span { min-width: 0; overflow-wrap: break-word; line-height: 1.25; }
+.dl-card:has(.bb-tag) { flex-wrap: wrap; }
+.dl-card:has(.bb-tag) .dl-ct { min-width: 130px; }
+.dl-card:has(.bb-tag) .dl-ca { margin-left: auto; }
 @media (min-width: 901px) {
   .gwrap:has(.bb-board) { grid-template-columns: minmax(0, 1fr); }
   .gwrap:has(.bb-board) > .gpanel { display: none; }
 }
+.dl-card:has(.bb-tag) > .btn { margin-left: auto; }
