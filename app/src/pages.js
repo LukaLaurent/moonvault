@@ -12,7 +12,7 @@ MV.Pages = {};
       const g = MV.games[id], tg = tags[id];
       return `<div class="gcard" data-go="g/${id}" tabindex="0"><div class="gbg" style="background:${g.bg || UI.grad(g)}"></div><div class="gart">${g.art()}</div>${tg ? `<span class="gtag ${tg}">${t('tag.' + tg)}</span>` : ''}<span class="gplay"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span><div class="gname"><div class="gplayers"><i></i><span class="num">${players(id).toLocaleString()}</span>&nbsp;${t('lobby.playing')}${g.vol ? `<span class="gvol v${g.vol}" title="${t('mx.vol')}: ${t('mx.vol.' + g.vol)}" aria-label="${t('mx.vol')}: ${t('mx.vol.' + g.vol)}">${[1, 2, 3, 4, 5].map(k => `<b class="${k <= g.vol ? 'on' : ''}"></b>`).join('')}</span>` : ''}</div><b>${t('g.' + id)}</b><span>${t('gd.' + id)}</span></div></div>`;
     };
-    const rcards = MV.reelList().map(card).join(''), acards = MV.arcList().map(card).join(''), cards = MV.soloList().map(card).join(''), dcards = MV.mpList().map(card).join('');
+    const rcards = MV.reelList().map(card).join(''), cards = MV.soloList().map(card).join(''), dcards = MV.mpList().map(card).join('');
     const tick = () => {
       const L = []; for (let i = 0; i < 24; i++) { const b = MV.botBet(); if (b.m < 3) b.m = 3 + MV.rnd() * 40; b.m = Math.round(b.m * 100) / 100; b.p = Math.round(b.a * b.m) - b.a; L.push(b); }
       const h = L.map(b => { const g = MV.games[b.g]; return `<div class="tk"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span><div><b>${UI.esc(b.bot)}</b><span class="num pos">${MV.fmtX(b.m)}</span> <span class="num">+${MV.fmtShort(b.p)}</span></div></div>`; }).join('');
@@ -21,7 +21,7 @@ MV.Pages = {};
     const din = R.dailyIn(), rb = R.rb();
     box.innerHTML = `
       <section class="hero">
-        <div class="hero-t"><span class="hero-k">${MV.icon('moon')}${t('hero.k')}</span><h1>${t('hero.t1', { n: MV.soloList().length + MV.reelList().length + MV.arcList().length })} <span>${t('hero.t2')}</span></h1><p>${t('hero.p')}</p>
+        <div class="hero-t"><span class="hero-k">${MV.icon('moon')}${t('hero.k')}</span><h1>${t('hero.t1', { n: MV.soloList().length + MV.reelList().length })} <span>${t('hero.t2')}</span></h1><p>${t('hero.p')}</p>
           <div class="hbtns"><button class="btn gold" data-go="g/${MV.pick(['crash', 'plinko', 'titan', 'candy'])}">${MV.icon('rocket')}${t('hero.play')}</button><button class="btn" data-open="rewards">${MV.icon('gift')}${t('hero.rewards')}</button></div></div>
         <div class="hero-art"><div class="moon"></div><div class="fc" style="width:64px;height:64px;left:150px;top:150px;animation-delay:-1s">${MV.coinSvg()}</div><div class="fc" style="width:44px;height:44px;right:10px;bottom:10px;animation-delay:-2s">${MV.coinSvg()}</div><div class="fc" style="width:36px;height:36px;left:110px;top:20px;animation-delay:-3s">${MV.coinSvg()}</div><div class="dice3d"><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i></div></div>
       </section>
@@ -36,8 +36,6 @@ MV.Pages = {};
       <div id="wr"></div>
       <div class="sec-h"><h2>${MV.icon('slots')}${t('nav.reels')}</h2><span class="more">${t('mx.lobby')}</span></div>
       <div class="ggrid">${rcards}</div>
-      <div class="sec-h"><h2>${MV.icon('spark')}${t('nav.arcade')}</h2><span class="more">${t('lob.arcadeD')}</span></div>
-      <div class="ggrid">${acards}</div>
       <div class="sec-h"><h2>${MV.icon('swords')}${t('lob.duels')}</h2><span class="more">${t('lob.duelsD')}</span></div>
       <div class="ggrid">${dcards}</div>
       <div class="sec-h"><h2>${MV.icon('spark')}${t('lobby.originals')}</h2><span class="more">${t('lobby.count', { n: MV.soloList().length })}</span></div>

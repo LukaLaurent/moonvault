@@ -9,6 +9,7 @@ MV.B = (() => {
     if (!srv) return;
     const s = MV.save;
     for (const k in srv) if (k !== 'opt') s[k] = srv[k];
+    if (!('wh' in srv)) s.wh = null;
     E.norm(s, Date.now());
     MV.Store.write();
   };

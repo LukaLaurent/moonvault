@@ -25,3 +25,15 @@
 .wh-go { width: 100%; }
 .wh-odds { text-align: center; }
 @media (max-width: 900px) { .wh-wrap { grid-template-columns: 1fr; } .wh-step { max-width: 560px; width: 100%; justify-self: center; } }
+
+.wallet .wbtn.whb { background: linear-gradient(135deg, #ffcb52, #ff8a3d); color: #2a1600; border-left: 1px solid rgba(0, 0, 0, .15); animation: whGlow 2s ease-in-out infinite; }
+@keyframes whGlow { 50% { filter: brightness(1.18); } }
+@media (max-width: 700px) { .wallet .wbtn.whb span { display: none; } .wallet .wbtn.whb { padding: 0 12px; } }
+@media (max-width: 560px) {
+  #top:has(.whb:not([style*="none"])) { gap: 6px; padding: 10px 8px; }
+  #top:has(.whb:not([style*="none"])) .wallet .bal { padding: 0 8px; font-size: 14px; gap: 5px; }
+  #top:has(.whb:not([style*="none"])) .wallet .bal .coin { width: 18px; height: 18px; }
+  #top:has(.whb:not([style*="none"])) .wallet .wbtn { padding: 0 10px; }
+  #top:has(.whb:not([style*="none"])) .top-r { gap: 6px; }
+  #top:has(.whb:not([style*="none"])) .vipchip { display: none; }
+}

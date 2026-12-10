@@ -121,7 +121,7 @@
     let cur = MV.games[arg] ? arg : MV.gameOrder[0];
     const draw = () => {
       box.innerHTML = `<h1 class="h1">${t('nav.guide')}</h1><p class="sub">${t('gd.sub')}</p>
-        <div class="gd-tabs">${[...MV.soloList(), ...MV.reelList(), ...MV.mpList()].map(id => { const g = MV.games[id]; return `<button class="gd-tab ${id === cur ? 'on' : ''}" data-gid="${id}"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + id)}</button>`; }).join('')}</div>
+        <div class="gd-tabs">${[...MV.soloList(), ...MV.reelList(), ...MV.mpList(), ...MV.clubList()].map(id => { const g = MV.games[id]; return `<button class="gd-tab ${id === cur ? 'on' : ''}" data-gid="${id}"><span class="tg" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>${t('g.' + id)}</button>`; }).join('')}</div>
         ${UI.guideHtml(cur)}
         <button class="btn pri big gd-play" data-go="g/${cur}">${MV.icon('rocket')}${t('gd.play', { n: t('g.' + cur) })}</button>`;
     };

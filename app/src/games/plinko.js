@@ -1,26 +1,27 @@
 MV.register({
-  id: 'plinko', icon: 'plinko', col: ['#ff6fcf', '#8c6bff'], edge: '1%', max: '900×',
+  id: 'plinko', icon: 'plinko', col: ['#ff6fcf', '#8c6bff'], edge: '1%', max: '100,000×',
   bg: 'radial-gradient(circle at 50% 15%, #ffb3ec, transparent 55%), linear-gradient(160deg, #e04bb8, #5b3fe0)',
   art: () => { let p = ''; for (let r = 0; r < 6; r++) for (let k = 0; k <= r + 2; k++) p += `<circle cx="${60 + (k - (r + 2) / 2) * 14}" cy="${18 + r * 14}" r="2.8" fill="#fff" fill-opacity=".85"/>`; const cols = ['#ff4d6d', '#ff8a3d', '#ffcb52', '#2ef2a6', '#ffcb52', '#ff8a3d', '#ff4d6d']; return `<svg viewBox="0 0 120 120">${p}${cols.map((c, i) => `<rect x="${12 + i * 14}" y="100" width="12" height="10" rx="3" fill="${c}"/>`).join('')}<circle cx="67" cy="46" r="5.5" fill="#ffcb52" stroke="#fff" stroke-width="2"/></svg>`; },
   mount({ panel, stage }) {
     const t = MV.t, UI = MV.UI, $ = UI.$, s = MV.save;
-    const st = s.plinko = s.plinko || { rows: 16, risk: 1 };
+    const ROWS = [8, 10, 12, 14, 16, 20, 24, 28, 32], st = s.plinko = s.plinko || { rows: 16, risk: 1 };
+    if (!ROWS.includes(st.rows)) st.rows = 16;
     stage.innerHTML = `<div class="p-wrap"><canvas></canvas><div class="p-last"></div></div>`;
     const cv = $('canvas', stage), last = $('.p-last', stage);
     let balls = [], flash = {}, bucketHit = {}, raf, geo;
     const bp = UI.betPanel(panel, { game: 'plinko', auto: true, multi: true, onBet: amt => drop(amt) });
-    bp.extra.innerHTML = UI.field(t('plinko.risk'), `<div class="seg pRisk">${[0, 1, 2].map(r => `<button data-r="${r}" class="${st.risk === r ? 'on' : ''}">${t('plinko.r' + r)}</button>`).join('')}</div>`) + UI.field(t('plinko.rows'), `<select class="sel pRows">${[8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => `<option ${n === st.rows ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
+    bp.extra.innerHTML = UI.field(t('plinko.risk'), `<div class="seg pRisk">${[0, 1, 2].map(r => `<button data-r="${r}" class="${st.risk === r ? 'on' : ''}">${t('plinko.r' + r)}</button>`).join('')}</div>`) + UI.field(t('plinko.rows'), `<select class="sel pRows">${ROWS.map(n => `<option ${n === st.rows ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
     const table = () => MM.PLINKO[st.rows][st.risk];
     const bucketCol = (i, n) => { const d = Math.abs(i - n / 2) / (n / 2); const h = 50 - d * 52, l = 55 - d * 4; return `hsl(${h} 95% ${l}%)`; };
     const layout = () => {
       const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
       cv.width = w * dpr; cv.height = h * dpr;
       const rows = st.rows, top = 30, bh = 34, avail = h - top - bh - 24;
-      const gap = Math.min((w - 40) / (rows + 2), avail / rows);
-      geo = { pc: document.documentElement.dataset.theme === 'light' ? 'rgba(60,66,120,.55)' : 'rgba(225,228,255,.85)', w, h, dpr, rows, gap, top, cx: w / 2, peg: Math.max(2.4, gap * 0.13), ball: Math.max(5, gap * 0.28), by: top + rows * gap + 6, bh };
+      const gap = Math.min((w - 40) / (rows + 2), avail / rows), gx = Math.min((w - 40) / (rows + 2), gap * 1.7);
+      geo = { pc: document.documentElement.dataset.theme === 'light' ? 'rgba(60,66,120,.55)' : 'rgba(225,228,255,.85)', w, h, dpr, rows, gap, gx, top, cx: w / 2, peg: Math.max(2.4, gap * 0.13), ball: Math.max(5, gap * 0.28), by: top + rows * gap + 6, bh };
     };
-    const pegPos = (r, k) => ({ x: geo.cx + (k - (r + 2) / 2) * geo.gap, y: geo.top + r * geo.gap });
-    const bucketX = i => geo.cx + (i - st.rows / 2) * geo.gap;
+    const pegPos = (r, k) => ({ x: geo.cx + (k - (r + 2) / 2) * geo.gx, y: geo.top + r * geo.gap });
+    const bucketX = i => geo.cx + (i - st.rows / 2) * geo.gx;
     const syncLocks = () => { const busy = balls.length > 0; UI.$$('.pRisk button', panel).forEach(b => b.disabled = busy || bp.auto()); $('.pRows', panel).disabled = busy || bp.auto(); };
     async function drop(amt) {
       const R = await MV.B.play('plinko', amt, { rows: st.rows, risk: st.risk }); if (!R) return null;
@@ -60,11 +61,16 @@ MV.register({
       const tb = table();
       x.font = `800 ${Math.max(9, Math.min(13, geo.gap * 0.33))}px Bahnschrift, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
       tb.forEach((m, i) => {
-        const bx = bucketX(i), hit = bucketHit[i], k = hit ? Math.max(0, 1 - (now - hit) / 350) : 0, bw = geo.gap - 4, by = geo.by + Math.sin(k * Math.PI) * 8;
+        const bx = bucketX(i), hit = bucketHit[i], k = hit ? Math.max(0, 1 - (now - hit) / 350) : 0, bw = geo.gx - (geo.gx > 20 ? 4 : 2), by = geo.by + Math.sin(k * Math.PI) * 8;
         x.fillStyle = bucketCol(i, st.rows); x.shadowColor = x.fillStyle; x.shadowBlur = k * 20;
         x.beginPath(); x.roundRect(bx - bw / 2, by, bw, geo.bh - 6, 6); x.fill(); x.shadowBlur = 0;
         x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(bx - bw / 2 + 2, by + geo.bh - 10, bw - 4, 3);
-        x.fillStyle = '#1a1030'; x.fillText(m >= 100 ? Math.round(m) : m, bx, by + (geo.bh - 6) / 2 + 1);
+        const lb = m >= 1000 ? Math.round(m / 100) / 10 + 'K' : m >= 100 ? Math.round(m) : String(m), cy = by + (geo.bh - 6) / 2 + 1, base = Math.max(9, Math.min(13, geo.gx * 0.33));
+        x.font = `800 ${base}px Bahnschrift, sans-serif`; x.fillStyle = '#1a1030';
+        const tw = x.measureText(lb).width;
+        if (tw <= bw - 3) x.fillText(lb, bx, cy);
+        else if (bw - 3 >= base * 0.75) { x.font = `800 ${Math.max(7, Math.min(base, (bw - 3) * base / tw))}px Bahnschrift, sans-serif`; if (x.measureText(lb).width <= bw - 2) x.fillText(lb, bx, cy); else { const f = Math.min(base, (geo.bh - 12) * base / tw, bw - 2); x.font = `800 ${f}px Bahnschrift, sans-serif`; x.save(); x.translate(bx, cy); x.rotate(-Math.PI / 2); x.fillText(lb, 0, 0); x.restore(); } }
+        else { const f = Math.min(base, (geo.bh - 12) * base / tw, bw - 1); x.font = `800 ${f}px Bahnschrift, sans-serif`; x.save(); x.translate(bx, cy); x.rotate(-Math.PI / 2); x.fillText(lb, 0, 0); x.restore(); }
       });
       const spd = (s.opt.fast ? 0.0125 : 0.0068) * dt;
       balls.forEach(b => {

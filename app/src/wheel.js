@@ -9,6 +9,8 @@ MV.Wheel = (() => {
   const clock = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
   P.ready = () => !W() && E.whIn(MV.x()) === 0;
   P.badge = () => !!W() || P.ready();
+  setInterval(() => MV.UI.syncWh && MV.UI.syncWh(), 5000);
+  MV.on('wheel', () => MV.UI.syncWh && MV.UI.syncWh());
   P.take = g => { const w = W(); if (!want || !w || w.g !== g) return 0; want = false; return 'wheel'; };
   P.strip = g => { const w = W(); return w && w.g === g ? `<button class="bn-play wh-play" data-bonus="wheel">${MV.ReelArt.img(g, icon(w))}<span><small>${t('wh.nav')}</small><b>${t(`mx.${g}.${w.b}`)}</b><i>${t('bn.playFree')} · ${t('bn.at')} ${MV.fmtShort(w.a)}</i></span></button>` : ''; };
   const play = () => {

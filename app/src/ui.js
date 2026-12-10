@@ -118,7 +118,7 @@ UI.renderSide = () => {
   const r = UI.route || '', s = MV.save;
   const a = (href, icon, label, extra = '', on = false) => `<button class="nav-a ${on ? 'on' : ''}" data-go="${href}">${icon}<span>${label}</span>${extra}</button>`;
   const gl = L => L.map(id => { const g = MV.games[id]; return a('g/' + id, `<span class="gdot" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>`, t('g.' + id), MV.isNew(id) ? `<i class="nav-new" title="${t('tag.new')}" aria-label="${t('tag.new')}"></i>` : '', r === 'g/' + id); }).join('');
-  const games = gl(MV.soloList()), reels = gl(MV.reelList()), arcs = gl(MV.arcList()), duels = gl(MV.mpList());
+  const games = gl(MV.soloList()), reels = gl(MV.reelList()), duels = gl(MV.mpList()), club = gl(MV.clubList());
   const pend = MV.rewards.pending();
   const got = MV.ACH.filter(a => s.ach[a.id]).length;
   const rb = MV.rewards.rb();
@@ -127,9 +127,9 @@ UI.renderSide = () => {
     <div class="nav-sec">${a('', MV.icon('home'), t('nav.lobby'), '', r === '')}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.originals')}</div>${games}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.reels')}</div>${reels}</div>
-    <div class="nav-sec"><div class="nav-h">${t('nav.arcade')}</div>${arcs}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.duels')}</div>${duels}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.club')}</div>
+      ${club}
       ${a('vip', MV.icon('medal'), t('nav.vip'), pend ? `<span class="badge">${pend}</span>` : '', r === 'vip')}
       ${a('atlas', MV.icon('atlas'), t('nav.atlas'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.Atlas ? MV.Atlas.count() : 0}/${MVAtlas.ITEMS.length}</span>`, r === 'atlas')}
       ${a('ach', MV.icon('trophy'), t('nav.ach'), `<span class="mut" style="margin-left:auto;font-size:12px">${got}/${MV.ACH.length}</span>`, r === 'ach')}
@@ -153,11 +153,13 @@ UI.renderTop = () => {
   const s = MV.save, v = UI.vipProg();
   $('#top').innerHTML = `
     <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button><button class="ibtn fsbtn" data-act="fs" aria-label="${t('fs.on')}">${MV.icon('fs')}</button></div>
-    <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(MV.bal())}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button></div>
+    <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(MV.bal())}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button><button class="wbtn whb" id="whTop" data-go="wheel" style="${MV.Wheel && MV.Wheel.ready() ? '' : 'display:none'}" aria-label="${t('wh.nav')}">${MV.icon('wheel')}<span>${t('wh.nav')}</span></button></div>
     <div class="top-r"><span class="accw">${MV.Gate.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : 'MAX'}</span></div></div></div>`;
   UI.shownBal = MV.bal();
   if (MV.Fs) MV.Fs.sync();
 };
+
+UI.syncWh = () => { const w = $('#whTop'); if (w) w.style.display = MV.Wheel && MV.Wheel.ready() ? '' : 'none'; };
 
 UI.updateBal = () => {
   const el = $('#balNum'); if (!el) return;
@@ -167,6 +169,7 @@ UI.updateBal = () => {
     const b = el.parentElement; b.classList.remove('up', 'down'); void b.offsetWidth; b.classList.add(bal > from ? 'up' : 'down');
   }
   UI.shownBal = bal;
+  UI.syncWh();
   const p = MV.rewards.pending(), pb = $('#pendB'); if (pb) { pb.textContent = p; pb.style.display = p ? '' : 'none'; }
 };
 

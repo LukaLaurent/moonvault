@@ -21,7 +21,7 @@
   const still = (sh, d) => $$('.bb-st .gstage', sh).forEach((el, i) => { el.innerHTML = `<div class="bb-art">${icon(d.p.g, d.p.b)}<b class="num">${MV.fmtX(+d.pub[i ? 'xb' : 'xa'] || 0)}</b></div>`; });
 
   MV.register({
-    id: 'bbattle', cat: 'duel', icon: 'slots', col: ['#ffcb52', '#ff3d7f'], edge: '4%', max: '50,000×',
+    id: 'bbattle', cat: 'duel', club: true, icon: 'slots', col: ['#ffcb52', '#ff3d7f'], edge: '4%', max: '50,000×',
     bg: 'radial-gradient(circle at 30% 20%, #ffe08a, transparent 55%), linear-gradient(160deg, #f0702a, #8a1fb0)',
     art: () => `<svg viewBox="0 0 120 120"><g transform="rotate(-8 34 62)"><rect x="8" y="32" width="50" height="56" rx="10" fill="#1a1245" stroke="#ffcb52" stroke-width="4"/><rect x="15" y="44" width="36" height="22" rx="5" fill="#fff"/><text x="33" y="60" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-weight="900" font-size="15" fill="#d81e48">7</text><rect x="18" y="72" width="30" height="8" rx="4" fill="#ffcb52"/></g><g transform="rotate(8 86 62)"><rect x="62" y="32" width="50" height="56" rx="10" fill="#1a1245" stroke="#ff6fcf" stroke-width="4"/><rect x="69" y="44" width="36" height="22" rx="5" fill="#fff"/><text x="87" y="60" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-weight="900" font-size="15" fill="#8c6bff">7</text><rect x="72" y="72" width="30" height="8" rx="4" fill="#ff6fcf"/></g><circle cx="60" cy="24" r="14" fill="#ffcb52"/><text x="60" y="29" text-anchor="middle" font-family="Bahnschrift,sans-serif" font-weight="900" font-size="13" fill="#3a2300">VS</text></svg>`,
     feeKey: 'bb.fee',
