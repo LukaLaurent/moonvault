@@ -7,7 +7,7 @@ Object.assign(MV.L.en, {
   "gt.bbattle.1": "Wild machines with big bonuses make the closest battles.",
   "gt.bbattle.2": "The house keeps nothing extra: each bonus returns what it would in the machine.",
   "bb.fee": "No fee: the winner gets both bonus wins.", "bb.betH": "Your bet is the spin bet of the bonus.",
-  "bn.value": "Bonus price", "bp.speed": "Speed", "bp.sp0": "Normal", "bp.sp1": "Fast", "bp.sp2": "Super fast", "dl.wonNeg": "Battle won, but the bonuses paid less than they cost", "bb.payW": "Both wins", "bb.payT": "Your own win", "dl.hero.bbattle": "Same bonus for both, the bigger win takes everything",
+  "bn.value": "Bonus price", "bw.title": "Best wins", "bw.sub": "The biggest wins on MoonVault", "bw.p.h": "Hour", "bw.p.d": "Day", "bw.p.m": "Month", "bw.p.a": "All time", "bw.bots": "Bots", "bw.watch": "Watch", "bw.noRp": "No replay for this game", "bw.bet": "Bet", "bw.now": "just now", "bw.min": "{n} min ago", "bw.hr": "{n} h ago", "bw.day": "{n} d ago", "bw.none": "No big win yet for this period. Yours could be the first.", "bp.speed": "Speed", "bp.sp0": "Normal", "bp.sp1": "Fast", "bp.sp2": "Super fast", "dl.wonNeg": "Battle won, but the bonuses paid less than they cost", "bb.payW": "Both wins", "bb.payT": "Your own win", "dl.hero.bbattle": "Same bonus for both, the bigger win takes everything",
 });
 Object.assign(MV.L.fr, {
   "g.bbattle": "Bataille de bonus", "gd.bbattle": "Même bonus, même mise, le gagnant prend tout",
@@ -18,5 +18,5 @@ Object.assign(MV.L.fr, {
   "gt.bbattle.1": "Les machines folles avec de gros bonus donnent les batailles les plus serrées.",
   "gt.bbattle.2": "La maison ne prend rien de plus : chaque bonus rapporte autant que dans la machine.",
   "bb.fee": "Aucuns frais : le gagnant reçoit les gains des deux bonus.", "bb.betH": "Votre mise est la mise par tour du bonus.",
-  "bn.value": "Prix du bonus", "bp.speed": "Vitesse", "bp.sp0": "Normale", "bp.sp1": "Rapide", "bp.sp2": "Super rapide", "dl.wonNeg": "Bataille gagnée, mais les bonus ont rapporté moins que leur prix", "bb.payW": "Les deux gains", "bb.payT": "Votre propre gain", "dl.hero.bbattle": "Le même bonus pour les deux, le plus gros gain rafle tout",
+  "bn.value": "Prix du bonus", "bw.title": "Meilleurs gains", "bw.sub": "Les plus gros gains de MoonVault", "bw.p.h": "Heure", "bw.p.d": "Jour", "bw.p.m": "Mois", "bw.p.a": "Tout", "bw.bots": "Bots", "bw.watch": "Revoir", "bw.noRp": "Pas de replay pour ce jeu", "bw.bet": "Mise", "bw.now": "à l'instant", "bw.min": "il y a {n} min", "bw.hr": "il y a {n} h", "bw.day": "il y a {n} j", "bw.none": "Aucun gros gain pour cette période. Le vôtre pourrait être le premier.", "bp.speed": "Vitesse", "bp.sp0": "Normale", "bp.sp1": "Rapide", "bp.sp2": "Super rapide", "dl.wonNeg": "Bataille gagnée, mais les bonus ont rapporté moins que leur prix", "bb.payW": "Les deux gains", "bb.payT": "Votre propre gain", "dl.hero.bbattle": "Le même bonus pour les deux, le plus gros gain rafle tout",
 });

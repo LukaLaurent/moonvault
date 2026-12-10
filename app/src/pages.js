@@ -34,6 +34,7 @@ MV.Pages = {};
       </div>
       <div class="card at-ban" data-go="atlas" tabindex="0"><div class="at-ban-a">${MV.Atlas.art(MVAtlas.BY.saturn)}${MV.Atlas.art(MVAtlas.BY.sgra)}${MV.Atlas.art(MVAtlas.BY.moon)}</div><div class="at-ban-t"><b>${t('at.ban')}</b><span class="mut">${t('at.banD')}</span></div><span class="num at-ban-n">${MV.Atlas.count()} / ${MVAtlas.ITEMS.length}</span><button class="btn gold">${MV.icon('capsule')}${t('at.banB')}</button></div>
       <div id="wr"></div>
+      <div id="bw"></div>
       <div class="sec-h"><h2>${MV.icon('slots')}${t('nav.reels')}</h2><span class="more">${t('mx.lobby')}</span></div>
       <div class="ggrid">${rcards}</div>
       <div class="sec-h"><h2>${MV.icon('swords')}${t('lob.duels')}</h2><span class="more">${t('lob.duelsD')}</span></div>
@@ -42,10 +43,10 @@ MV.Pages = {};
       <div class="ggrid">${cards}</div>
       <div class="ticker"><div class="ticker-in">${tick()}</div></div>
       <div id="lb"></div>`;
-    const off = UI.liveBets($('#lb', box)), offW = MV.Waiting.mount($('#wr', box));
+    const off = UI.liveBets($('#lb', box)), offW = MV.Waiting.mount($('#wr', box)), offBw = MV.Wins.mount($('#bw', box));
     const offB = MV.on('bal', () => { const q = $('#qBal', box); if (q) q.textContent = MV.fmt(MV.bal()); });
     const iv = setInterval(() => { const q = $('#qDaily', box), d = MV.rewards.dailyIn(); if (q) q.textContent = d ? UI.dur(d) : t('q.ready'); }, 1000);
-    return { destroy() { off(); offW(); offB(); clearInterval(iv); } };
+    return { destroy() { off(); offW(); offBw(); offB(); clearInterval(iv); } };
   };
 
   P.game = (box, id) => {

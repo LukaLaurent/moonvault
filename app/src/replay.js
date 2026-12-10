@@ -109,9 +109,11 @@ MV.Replay = (() => {
         again.disabled = false; skip.disabled = true; $('b', w).textContent = MV.fmt(win); w.classList.add('on'); w.classList.toggle('pos', win > d.a);
       };
       cover.onclick = run; again.onclick = run;
-      $('.rp-fwd', box).onclick = () => { MV.audio.play('click'); if (e) P.send(e); else P.send(null, id); };
+      if (d.nofwd) $('.rp-fwd', box).remove();
+      else $('.rp-fwd', box).onclick = () => { MV.audio.play('click'); if (e) P.send(e); else P.send(null, id); };
     };
     if (own) { if (e) open({ game: e.g, out: e.out, a: e.a }); else fail(); }
+    else if (/^w\d{1,15}$/.test(id || '')) { box.innerHTML = `<div class="empty">${t('mx.load')}</div>`; N.open('wins/replay', { id: +id.slice(1) }).then(d => { if (d && !d.error) { d.name = d.bot ? MV.botName(d.name) : d.name; d.nofwd = true; } open(d && !d.error ? d : null); }).catch(fail); }
     else if (!/^[A-Za-z0-9_-]{8,24}$/.test(id || '')) fail();
     else { box.innerHTML = `<div class="empty">${t('mx.load')}</div>`; N.open('replay/get', { id }).then(d => { open(d && !d.error ? d : null); seen(id); }).catch(fail); }
     return { destroy() { dead = true; if (eng) eng.destroy(); } };
