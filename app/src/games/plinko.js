@@ -9,7 +9,7 @@ MV.register({
     const cv = $('canvas', stage), last = $('.p-last', stage);
     let balls = [], flash = {}, bucketHit = {}, raf, geo;
     const bp = UI.betPanel(panel, { game: 'plinko', auto: true, multi: true, onBet: amt => drop(amt) });
-    bp.extra.innerHTML = UI.field(t('plinko.risk'), `<div class="seg pRisk">${[0, 1, 2].map(r => `<button data-r="${r}" class="${st.risk === r ? 'on' : ''}">${t('plinko.r' + r)}</button>`).join('')}</div>`) + UI.field(t('plinko.rows'), `<select class="sel pRows">${[8, 10, 12, 14, 16].map(n => `<option ${n === st.rows ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
+    bp.extra.innerHTML = UI.field(t('plinko.risk'), `<div class="seg pRisk">${[0, 1, 2].map(r => `<button data-r="${r}" class="${st.risk === r ? 'on' : ''}">${t('plinko.r' + r)}</button>`).join('')}</div>`) + UI.field(t('plinko.rows'), `<select class="sel pRows">${[8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => `<option ${n === st.rows ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
     const table = () => MM.PLINKO[st.rows][st.risk];
     const bucketCol = (i, n) => { const d = Math.abs(i - n / 2) / (n / 2); const h = 50 - d * 52, l = 55 - d * 4; return `hsl(${h} 95% ${l}%)`; };
     const layout = () => {

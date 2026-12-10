@@ -83,7 +83,7 @@ MV.Pages = {};
         <div class="card rwc"><div class="rwc-i" style="background:linear-gradient(135deg,#ffe08a,#f5b02e);color:#3a2300">${MV.icon('gift')}</div><b>${t('rw.daily')}</b><span class="mut">${t('vip.dailyD')}</span><div class="streak">${Array.from({ length: 7 }, (_, k) => `<i class="${k < Math.min(7, s.gift.streak) ? 'on' : ''}">${k + 1}</i>`).join('')}</div><div class="rwc-v num" id="vDa">${MV.fmt(R.dailyAmt())}</div><button class="btn gold" data-c="daily"></button></div>
         <div class="card rwc"><div class="rwc-i" style="background:linear-gradient(135deg,#ff6fcf,#8c6bff)">${MV.icon('medal')}</div><b>${t('vip.lvlBonus')}</b><span class="mut">${t('vip.lvlD')}</span><div class="rwc-v num">${v.nx ? MV.fmt(v.nx.bonus) : '-'}</div><div class="mini-bar" style="margin-top:auto"><i style="width:${v.pct * 100}%"></i></div></div>
       </div>
-      <div class="card mp-promo" data-go="scratch"><div class="mp-orb">${MV.icon('ticket')}</div><div><b>${t('sc.promo')}</b><span class="mut">${t('sc.promoD')}</span></div><button class="btn vio">${t('sc.open')}</button></div>
+      <div class="card mp-promo" data-go="free"><div class="mp-orb">${MV.icon('slots')}</div><div><b>${t('fm.promo')}</b><span class="mut">${t('fm.promoD')}</span></div><button class="btn vio">${t('fm.open')}</button></div>
       <div class="sec-h"><h2>${MV.icon('stack')}${t('vip.ladder')}</h2></div>
       <div class="tiers">${tiers}</div>`;
     const draw = () => {

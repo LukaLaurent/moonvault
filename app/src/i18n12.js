@@ -21,20 +21,20 @@ Object.assign(MV.L.fr, {
   "mx.express.a.col": "Bandit", "mx.express.a.pay": "Banquier", "mx.express.a.snp": "Tireur"
 });
 Object.assign(MV.L.en, {
-  "nav.scratch": "Scratch tickets", "sc.sub": "Free tickets to get some coins back. A new one arrives every 2 minutes, up to {m}. Most are empty, so keep scratching.",
-  "sc.rule": "Find 3 identical amounts to win", "sc.hint": "Scratch here", "sc.empty": "No ticket left", "sc.all": "Reveal all", "sc.new": "Next ticket",
-  "sc.win": "You win", "sc.lose": "No luck this time", "sc.next": "Next ticket in {t}", "sc.full": "Your stack is full", "sc.slow": "Not so fast",
-  "sc.prizes": "Prizes", "sc.chance": "1 in {n}", "sc.stats": "Tickets scratched: {n}. Coins won: {v}",
-  "sc.promo": "Short on coins?", "sc.promoD": "Scratch free tickets for a chance to win up to 1,000 coins.", "sc.open": "Scratch",
-  "ach.scratch": "Lucky Scratcher", "achd.scratch": "Scratch 100 tickets.",
+  "nav.free": "Free machine", "fm.sub": "A free slot machine to get some coins back. No bet: spin as often as you like, one spin every 2 seconds.",
+  "fm.rule": "3 identical symbols on the line win", "fm.spin": "Free spin", "fm.win": "You win", "fm.lose": "No luck this time", "fm.slow": "Not so fast",
+  "fm.prizes": "Prizes", "fm.chance": "1 in {n}", "fm.stats": "Free spins: {n}. Coins won: {v}", "fm.key": "Space bar spins too",
+  "fm.promo": "Short on coins?", "fm.promoD": "Spin the free machine for a chance to win up to 1,000 coins.", "fm.open": "Play",
+  "fm.refund": "Upgrades are gone, so the MoonCoins you spent on them came back: {v} coins.",
+  "ach.freespin": "Free Rider", "achd.freespin": "Spin the free machine 300 times.",
   "mp.sub": "Turn MoonCoins into MoonPoints. Every MoonPoint you get counts on the leaderboard.", "mp.giftD": "VIP base times your streak."
 });
 Object.assign(MV.L.fr, {
-  "nav.scratch": "Tickets à gratter", "sc.sub": "Des tickets gratuits pour récupérer des pièces. Un nouveau arrive toutes les 2 minutes, jusqu'à {m}. La plupart sont vides, continuez à gratter.",
-  "sc.rule": "Trouvez 3 montants identiques pour gagner", "sc.hint": "Grattez ici", "sc.empty": "Plus de ticket", "sc.all": "Tout révéler", "sc.new": "Ticket suivant",
-  "sc.win": "Vous gagnez", "sc.lose": "Pas de chance cette fois", "sc.next": "Prochain ticket dans {t}", "sc.full": "Votre pile est pleine", "sc.slow": "Pas si vite",
-  "sc.prizes": "Gains", "sc.chance": "1 sur {n}", "sc.stats": "Tickets grattés : {n}. Pièces gagnées : {v}",
-  "sc.promo": "Plus assez de pièces ?", "sc.promoD": "Grattez des tickets gratuits pour tenter de gagner jusqu'à 1 000 pièces.", "sc.open": "Gratter",
-  "ach.scratch": "Gratteur chanceux", "achd.scratch": "Grattez 100 tickets.",
+  "nav.free": "Machine gratuite", "fm.sub": "Une machine à sous gratuite pour récupérer des pièces. Sans mise : jouez autant que vous voulez, un tour toutes les 2 secondes.",
+  "fm.rule": "3 symboles identiques sur la ligne gagnent", "fm.spin": "Tour gratuit", "fm.win": "Vous gagnez", "fm.lose": "Pas de chance cette fois", "fm.slow": "Pas si vite",
+  "fm.prizes": "Gains", "fm.chance": "1 sur {n}", "fm.stats": "Tours gratuits : {n}. Pièces gagnées : {v}", "fm.key": "La barre d'espace lance aussi",
+  "fm.promo": "Plus assez de pièces ?", "fm.promoD": "Jouez à la machine gratuite pour tenter de gagner jusqu'à 1 000 pièces.", "fm.open": "Jouer",
+  "fm.refund": "Les améliorations ont disparu, les MoonCoins dépensés pour elles vous sont rendues : {v} pièces.",
+  "ach.freespin": "Tour de faveur", "achd.freespin": "Faites 300 tours sur la machine gratuite.",
   "mp.sub": "Échangez vos MoonCoins contre des MoonPoints. Chaque MoonPoint obtenu compte au classement.", "mp.giftD": "Base VIP fois série."
 });

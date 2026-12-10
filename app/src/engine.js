@@ -1,6 +1,6 @@
 (function () {
   const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 12 };
+  const E = { API: 13 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
   E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'express'];
@@ -25,13 +25,14 @@
     v: 1, created: now, bal: 100000,
     st: { bets: 0, wins: 0, wager: 0, profit: 0, bestMult: 0, bigWin: 0, streak: 0, bestStreak: 0, low: false, peak: 100000, wDay: 0, claimed: 0 },
     g: {}, hist: [], curve: [100000], vip: 0, rb: 0, rbTot: 0, refill: 0, ach: {}, c: {}, n: 0, mp: 0, mpTot: 0,
-    gift: { day: '', streak: 0 }, tk: { n: 25, t: now }, tkN: 0, tkWon: 0, live: {}, col: {}, sh: 0, capN: {}
+    gift: { day: '', streak: 0 }, fsN: 0, fsWon: 0, rfd: 1, live: {}, col: {}, sh: 0, capN: {}
   });
   E.norm = (s, now) => {
-    const f = E.fresh(now || Date.now());
+    const f = E.fresh(now || Date.now()), old = s.rfd == null;
     for (const k in f) if (s[k] == null) s[k] = f[k];
-    delete s.up;
-    for (const k of ['st', 'gift', 'tk']) for (const j in f[k]) if (s[k][j] == null) s[k][j] = f[k][j];
+    delete s.up; delete s.tk; delete s.tkLast;
+    if (old) { s.rfd = 1; const sp = Math.max(0, Math.round((s.mpTot || 0) - (s.mp || 0))); if (sp > 0) { s.rfAmt = sp * 100000; s.bal += s.rfAmt; } }
+    for (const k of ['st', 'gift']) for (const j in f[k]) if (s[k][j] == null) s[k][j] = f[k][j];
     return s;
   };
   E.pub = s => {
@@ -145,7 +146,7 @@
     { id: 'mp1', ic: 'star', r: 10000, go: s => [s.mpTot, 1] },
     { id: 'mp100', ic: 'star', r: 200000, go: s => [s.mpTot, 100] },
     { id: 'mp1k', ic: 'star', r: 2000000, go: s => [s.mpTot, 1000] },
-    { id: 'scratch', ic: 'ticket', r: 5000, go: s => [s.tkN || 0, 100] },
+    { id: 'freespin', ic: 'slots', r: 5000, go: s => [s.fsN || 0, 300] },
     { id: 'board', ic: 'trophy', r: 20000, go: s => [s.c.board || 0, 1] },
     { id: 'hilo10', ic: 'cards', r: 50000, go: s => [s.c.hiloRun || 0, 10] },
     { id: 'keno7', ic: 'keno', r: 60000, go: s => [s.c.kenoHits || 0, 7] },
@@ -259,32 +260,22 @@
     s.bal -= n * E.mpRate(s); s.mp += n; s.mpTot += n;
     E.checkAch(x); return n;
   };
-  E.TK = { max: 25, every: 120e3, gap: 1500, pays: [[0, 5900], [100, 500], [500, 700], [1000, 850], [2500, 1100], [5000, 650], [10000, 240], [25000, 45], [100000, 15]] };
-  E.tkNow = x => {
-    const k = x.s.tk, T = E.TK;
-    if (k.n >= T.max) { k.t = x.now; return k.n; }
-    const add = Math.floor((x.now - k.t) / T.every);
-    if (add > 0) { k.n = Math.min(T.max, k.n + add); k.t = k.n >= T.max ? x.now : k.t + add * T.every; }
-    return k.n;
-  };
-  E.tkIn = x => { E.tkNow(x); return x.s.tk.n >= E.TK.max ? 0 : Math.max(0, x.s.tk.t + E.TK.every - x.now); };
-  E.scratch = x => {
-    const s = x.s, T = E.TK;
-    if (E.tkNow(x) < 1) throw err('tickets');
-    if (s.tkLast && x.now - s.tkLast < T.gap) throw err('slow');
+  E.FS = { gap: 2000, pays: [[0, 6800], [500, 1700], [1000, 900], [2000, 400], [5000, 150], [10000, 40], [25000, 8], [100000, 2]] };
+  E.fsIn = x => x.s.fsLast ? Math.max(0, x.s.fsLast + E.FS.gap - x.now) : 0;
+  E.freeSpin = x => {
+    const s = x.s, T = E.FS;
+    if (E.fsIn(x) > 0) throw err('slow');
     const tot = T.pays.reduce((a, p) => a + p[1], 0);
-    let r = x.rnd() * tot, v = 0;
-    for (const [p, w] of T.pays) { if ((r -= w) < 0) { v = p; break; } }
-    if (s.tk.n >= T.max) s.tk.t = x.now;
-    s.tk.n--; s.tkLast = x.now; s.tkN = (s.tkN || 0) + 1; s.tkWon = (s.tkWon || 0) + v;
-    const vals = T.pays.map(p => p[0]).filter(p => p > 0), g = [];
-    if (v) { g.push(v, v, v); }
-    const left = vals.filter(p => p !== v), cnt = {};
-    while (g.length < 9) { const p = left[Math.floor(x.rnd() * left.length)]; if ((cnt[p] || 0) < 2) { cnt[p] = (cnt[p] || 0) + 1; g.push(p); } }
-    for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(x.rnd() * (i + 1)); [g[i], g[j]] = [g[j], g[i]]; }
+    let r = x.rnd() * tot, k = 0;
+    T.pays.forEach((p, i) => { if (r >= 0 && (r -= p[1]) < 0) k = i; });
+    const v = T.pays[k][0], n = T.pays.length - 1;
+    let g;
+    if (k) g = [k - 1, k - 1, k - 1];
+    else do { g = [0, 1, 2].map(() => Math.floor(x.rnd() * n)); } while (g[0] === g[1] && g[1] === g[2]);
+    s.fsLast = x.now; s.fsN = (s.fsN || 0) + 1; s.fsWon = (s.fsWon || 0) + v;
     s.bal += v; if (v) s.st.claimed += v;
     E.checkAch(x);
-    return { g, v, n: s.tk.n };
+    return { g, v };
   };
 
   const num = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
@@ -304,7 +295,7 @@
       return { out: { r, win }, row };
     },
     plinko(x, amt, p) {
-      const rows = [8, 10, 12, 14, 16].includes(+p.rows) ? +p.rows : 16, risk = [0, 1, 2].includes(+p.risk) ? +p.risk : 1;
+      const rows = M.PLINKO[+p.rows] ? +p.rows : 16, risk = [0, 1, 2].includes(+p.risk) ? +p.risk : 1;
       const tok = E.place(x, 'plinko', amt), path = M.plinkoPath(rows, x.rnd), idx = path.reduce((a, c) => a + c, 0), m = M.PLINKO[rows][risk][idx];
       const row = E.settle(x, tok, Math.floor(tok.amt * m), m, rows === 16 && (idx === 0 || idx === 16) ? { plinkoEdge: 1 } : null);
       return { out: { path, idx, rows, risk }, row };
@@ -461,7 +452,7 @@
       case 'act': return E.act(x, b.game, b.p);
       case 'claim': return { v: b.k === 'rb' ? E.claimRb(x) : b.k === 'daily' ? E.claimDaily(x) : b.k === 'refill' ? E.refill(x) : 0 };
       case 'buy': return { n: E.buy(x, b.n) };
-      case 'scratch': return E.scratch(x);
+      case 'free': return E.freeSpin(x);
       case 'cap': return E.cap(x, String(b.k || ''), b.n);
       case 'craft': return E.craft(x, String(b.id || ''));
     }
