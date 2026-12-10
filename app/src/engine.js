@@ -279,7 +279,7 @@
     return { g, v };
   };
 
-  E.WH = { every: 3600e3, bets: [3, 12, 4, 1, 5, 8, 6, 25, 7, 3, 8, 15, 9, 4, 10, 50, 5, 6, 2, 7, 9, 20, 10, 35] };
+  E.WH = { every: 3600e3, bets: [3, 1, 4, 2, 5, 8, 6, 25, 2, 3, 7, 15, 1, 4, 9, 50, 5, 2, 6, 3, 10, 20, 1, 4, 8, 35, 2, 5] };
   E.whList = () => E.GAMES.filter(g => M.REELS[g]).flatMap(g => Object.keys(M.REELS[g].buys).map(b => [g, b]));
   E.whIn = x => x.s.whAt ? Math.max(0, x.s.whAt + E.WH.every - x.now) : 0;
   E.wheel = x => {
