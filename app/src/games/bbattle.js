@@ -37,7 +37,7 @@
     cost: (amt, st) => Math.round(amt * (buys(fix(st).g)[st.b] || 1)),
     params: st => { fix(st); return { g: st.g, b: st.b }; },
     again: (d, side, st) => { st.g = d.p.g; st.b = d.p.b; },
-    tag: d => `<span class="bt-tag bb-tag">${icon(d.p.g, d.p.b)}${bname(d.p.g, d.p.b)}</span>`,
+    tag: d => `<span class="bt-tag bb-tag">${icon(d.p.g, d.p.b)}<span>${bname(d.p.g, d.p.b)}</span></span>`,
     recTag: d => d.pub && d.pub.va != null ? `${MV.fmtShort(+d.pub.va)} : ${MV.fmtShort(+d.pub.vb)}` : '',
     final: (sh, d) => { sh.innerHTML = board(d); still(sh, d); marks(sh, d); },
     async reveal(sh, d, o) {
@@ -47,7 +47,7 @@
       const base = +d.p.base || Math.round(d.amt / (d.p.n || 1)), engs = [];
       const run = $$('.bb-st .gstage', sh).map((stage, i) => {
         const eng = MV.Machine(d.p.g, MV.Machines.DEF[d.p.g], { stage, panel: null, replay: true }); engs.push(eng);
-        eng.speed(o.fast ? 4 : 2);
+        eng.speed(MV.save.opt.fast ? 1 : 2.1);
         return eng.play({ st: i ? S.sb : S.sa, x: +d.pub[i ? 'xb' : 'xa'] || 0, base, buy: d.p.b }).catch(e => MV.log('error', e.stack)).then(() => { if (sh.isConnected) $('.bb-tot span', $$('.bb-col', sh)[i]).textContent = MV.fmt(+d.pub[i ? 'vb' : 'va'] || 0); });
       });
       const stop = setInterval(() => { if (!sh.isConnected) { engs.forEach(e => e.skip()); clearInterval(stop); } }, 500);
