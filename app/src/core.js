@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '2.18.0', games: {}, gameOrder: [], NEW_GAMES: ['express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
+const MV = window.MV = { VERSION: '2.19.0', games: {}, gameOrder: [], NEW_GAMES: ['pachinko', 'claw', 'blaster', 'express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -8,7 +8,9 @@ MV.isMp = id => !!(MV.games[id] && (MV.games[id].cat || MV.LIVE.includes(id)));
 MV.mpRank = id => MV.games[id].cat === 'duel' ? 1 : 0;
 MV.mpList = () => MV.gameOrder.filter(MV.isMp).sort((a, b) => MV.mpRank(a) - MV.mpRank(b));
 MV.isReel = id => !!(MV.games[id] && MV.games[id].reel);
-MV.soloList = () => MV.gameOrder.filter(id => !MV.isMp(id) && !MV.isReel(id));
+MV.isArc = id => !!(MV.games[id] && MV.games[id].arc);
+MV.soloList = () => MV.gameOrder.filter(id => !MV.isMp(id) && !MV.isReel(id) && !MV.isArc(id));
+MV.arcList = () => MV.gameOrder.filter(MV.isArc);
 MV.reelList = () => MV.gameOrder.filter(MV.isReel);
 MV.isNew = id => (MV.NEW_GAMES || []).includes(id) && !((MV.ls && MV.ls.get('moonvault.seen')) || []).includes(id);
 MV.markSeen = id => { if (!MV.isNew(id)) return; const a = MV.ls.get('moonvault.seen') || []; a.push(id); MV.ls.put('moonvault.seen', a); };

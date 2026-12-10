@@ -1,9 +1,9 @@
 (function () {
   const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 14 };
+  const E = { API: 15 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'express'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'express', 'pachinko', 'claw', 'blaster'];
   E.REELS = M.REEL_IDS;
   E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw'];
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
@@ -18,7 +18,7 @@
     { id: 'obsidian', need: 200000000, rb: 0.09, bonus: 2000000, daily: 200000, col: '#b48cff' },
     { id: 'celestial', need: 1000000000, rb: 0.1, bonus: 8000000, daily: 300000, col: '#ff8fd8' }
   ];
-  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, express: 0.04, cases: 0.05, battle: 0.05, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
+  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, express: 0.04, pachinko: 0.04, claw: 0.04, blaster: 0.04, cases: 0.05, battle: 0.05, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
 
   E.fresh = now => ({
@@ -148,6 +148,9 @@
     { id: 'mp1k', ic: 'star', r: 2000000, go: s => [s.mpTot, 1000] },
     { id: 'freespin', ic: 'slots', r: 5000, go: s => [s.fsN || 0, 300] },
     { id: 'wheel24', ic: 'wheel', r: 25000, go: s => [s.whN || 0, 24] },
+    { id: 'pachFever', ic: 'plinko', r: 20000, go: s => [s.c.pachFever || 0, 1] },
+    { id: 'clawGold', ic: 'hand', r: 20000, go: s => [s.c.clawGold || 0, 1] },
+    { id: 'blastStorm', ic: 'rocket', r: 20000, go: s => [s.c.blastStorm || 0, 1] },
     { id: 'board', ic: 'trophy', r: 20000, go: s => [s.c.board || 0, 1] },
     { id: 'hilo10', ic: 'cards', r: 50000, go: s => [s.c.hiloRun || 0, 10] },
     { id: 'keno7', ic: 'keno', r: 60000, go: s => [s.c.kenoHits || 0, 7] },
@@ -293,7 +296,7 @@
   };
   E.whPlay = x => {
     const w = x.s.wh; if (!w) throw err('gone');
-    delete x.s.wh;
+    x.s.wh = null;
     return E.gift(x, w.g, w.b, w.a);
   };
 
@@ -461,6 +464,66 @@
     const tok = { id: ++x.s.n, g: it.game, amt: +it.bet };
     if (+it.pay !== tok.amt) E.wager(x, it.game, tok.amt);
     return E.settle(x, tok, +it.pay, it.bet > 0 ? +it.m : 0, it.flags || null);
+  });
+
+  const pickW = (L, rnd) => { const tot = L.reduce((a, p) => a + p[1], 0); let r = rnd() * tot; for (const p of L) { if ((r -= p[1]) < 0) return p[0]; } return L[L.length - 1][0]; };
+  E.ARC = {
+    pachinko: { w: [1, 5, 18, 22, 8, 22, 18, 5, 1], v: [10, 3, 0.3, 0.2, 0, 0.2, 0.3, 3, 10], fv: [25, 10, 4, 2, 5, 2, 4, 10, 25], tri: 0.06, balls: 10, big: 15, add: 2, max: 40, buy: 56 },
+    claw: { L: [['miss', 6100], ['blue', 2200], ['pink', 1100], ['green', 410], ['gold', 100], ['star', 90]], m: { miss: 0, blue: 1, pink: 2, green: 5, gold: 15 }, B: [['b1', 30], ['b2', 30], ['b3', 20], ['b5', 12], ['b10', 6], ['x2', 2]], bm: { b1: 1, b2: 2, b3: 3, b5: 5, b10: 10 }, grabs: 6, buy: 18.5 },
+    blaster: { t: { drone: 2, saucer: 5, squid: 10, titan: 25 }, L: [['drone', 40], ['saucer', 30], ['squid', 18], ['titan', 12]], zaps: [6, 12], rtp: 0.96 }
+  };
+  E.pachBall = (x, k, fever) => {
+    const P = E.ARC.pachinko, path = shuffle([...Array(8)].map((_, i) => i < k ? 1 : 0), x.rnd);
+    return { k, path, v: fever ? P.fv[k] : P.v[k] };
+  };
+  E.pachFever = (x, big) => {
+    const P = E.ARC.pachinko, L = P.w.map((w, i) => [i, w]), balls = [];
+    let left = big ? P.big : P.balls, tot = 0;
+    while (left > 0 && balls.length < P.max) { left--; const b = E.pachBall(x, pickW(L, x.rnd), true); if (b.k === 4) left += P.add; tot += b.v; balls.push(b); }
+    return { balls, tot: Math.round(tot * 100) / 100, big: !!big };
+  };
+  E.pachDigits = (x, win) => {
+    if (win) { const d = 1 + Math.floor(x.rnd() * 7); return [d, d, d]; }
+    let g; do { g = [0, 1, 2].map(() => 1 + Math.floor(x.rnd() * 7)); if (x.rnd() < 0.3) g[1] = g[0]; } while (g[0] === g[1] && g[1] === g[2]);
+    return g;
+  };
+  E.clawPile = (x, n) => { const C = ['blue', 'pink', 'green', 'gold', 'star']; return [...Array(n)].map(() => C[Math.floor(x.rnd() * C.length)]); };
+  E.clawBonus = x => {
+    const A = E.ARC.claw, grabs = []; let tot = 0, mult = 1;
+    for (let i = 0; i < A.grabs; i++) { const c = pickW(A.B, x.rnd); grabs.push(c); if (c === 'x2') mult *= 2; else tot += A.bm[c]; }
+    return { grabs, mult, tot: tot * mult };
+  };
+  E.blastStorm = x => {
+    const B = E.ARC.blaster, n = B.zaps[0] + Math.floor(x.rnd() * (B.zaps[1] - B.zaps[0] + 1)), hits = [];
+    let tot = 0; for (let i = 0; i < n; i++) { const a = pickW(B.L, x.rnd); hits.push(a); tot += B.t[a]; }
+    return { hits, tot };
+  };
+  E.blastEV = () => { const B = E.ARC.blaster, tw = B.L.reduce((a, p) => a + p[1], 0), per = B.L.reduce((a, p) => a + B.t[p[0]] * p[1], 0) / tw; return per * (B.zaps[0] + B.zaps[1]) / 2; };
+  Object.assign(E.PLAY, {
+    pachinko(x, amt, p) {
+      const P = E.ARC.pachinko, buy = p.buy === 'fever', tok = E.place(x, 'pachinko', amt), base = buy ? tok.amt / P.buy : tok.amt;
+      let ball = null, dg = null, fev = null, m = 0;
+      if (buy) { const d = 1 + Math.floor(x.rnd() * 7); dg = [d, d, d]; fev = E.pachFever(x, d === 7); m = fev.tot; }
+      else {
+        ball = E.pachBall(x, pickW(P.w.map((w, i) => [i, w]), x.rnd), false); m = ball.v;
+        if (ball.k === 4) { const win = x.rnd() < P.tri; dg = E.pachDigits(x, win); if (win) { fev = E.pachFever(x, dg[0] === 7); m = fev.tot; } }
+      }
+      const row = E.settle(x, tok, Math.floor(base * m + 1e-6), base * m / tok.amt, fev ? { pachFever: 1 } : null);
+      return { out: { ball, dg, fev, x: m, base, buy }, row };
+    },
+    claw(x, amt, p) {
+      const A = E.ARC.claw, buy = p.buy === 'gold', tok = E.place(x, 'claw', amt), base = buy ? tok.amt / A.buy : tok.amt;
+      const c = buy ? 'star' : pickW(A.L, x.rnd), bonus = c === 'star' ? E.clawBonus(x) : null, m = bonus ? bonus.tot : A.m[c];
+      const row = E.settle(x, tok, Math.floor(base * m + 1e-6), base * m / tok.amt, bonus ? { clawGold: 1 } : null);
+      return { out: { c, bonus, x: m, base, buy, pile: E.clawPile(x, 26), at: Math.floor(x.rnd() * 1000) / 1000 }, row };
+    },
+    blaster(x, amt, p) {
+      const B = E.ARC.blaster, tg = Object.prototype.hasOwnProperty.call(B.t, p.t) || p.t === 'mother' ? p.t : 'drone';
+      const tok = E.place(x, 'blaster', amt), m = tg === 'mother' ? E.blastEV() : B.t[tg], hit = x.rnd() < B.rtp / m;
+      const storm = hit && tg === 'mother' ? E.blastStorm(x) : null, v = hit ? (storm ? storm.tot : m) : 0;
+      const row = E.settle(x, tok, Math.floor(tok.amt * v + 1e-6), v, storm ? { blastStorm: 1 } : null);
+      return { out: { t: tg, hit, storm, x: v }, row };
+    }
   });
 
   E.api = (x, action, b) => {

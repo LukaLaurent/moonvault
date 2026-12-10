@@ -118,7 +118,7 @@ UI.renderSide = () => {
   const r = UI.route || '', s = MV.save;
   const a = (href, icon, label, extra = '', on = false) => `<button class="nav-a ${on ? 'on' : ''}" data-go="${href}">${icon}<span>${label}</span>${extra}</button>`;
   const gl = L => L.map(id => { const g = MV.games[id]; return a('g/' + id, `<span class="gdot" style="background:${UI.grad(g)}">${MV.icon(g.icon)}</span>`, t('g.' + id), MV.isNew(id) ? `<i class="nav-new" title="${t('tag.new')}" aria-label="${t('tag.new')}"></i>` : '', r === 'g/' + id); }).join('');
-  const games = gl(MV.soloList()), reels = gl(MV.reelList()), duels = gl(MV.mpList());
+  const games = gl(MV.soloList()), reels = gl(MV.reelList()), arcs = gl(MV.arcList()), duels = gl(MV.mpList());
   const pend = MV.rewards.pending();
   const got = MV.ACH.filter(a => s.ach[a.id]).length;
   const rb = MV.rewards.rb();
@@ -127,6 +127,7 @@ UI.renderSide = () => {
     <div class="nav-sec">${a('', MV.icon('home'), t('nav.lobby'), '', r === '')}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.originals')}</div>${games}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.reels')}</div>${reels}</div>
+    <div class="nav-sec"><div class="nav-h">${t('nav.arcade')}</div>${arcs}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.duels')}</div>${duels}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.club')}</div>
       ${a('vip', MV.icon('medal'), t('nav.vip'), pend ? `<span class="badge">${pend}</span>` : '', r === 'vip')}
