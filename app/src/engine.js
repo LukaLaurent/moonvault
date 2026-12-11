@@ -340,15 +340,17 @@
   E.push = (x, b) => {
     const s = x.s, id = String(b.m || ''), D = Object.prototype.hasOwnProperty.call(PU.M, id) ? PU.M[id] : null, i = Math.floor(+b.i) || 0, coin = D && D.coins[i];
     if (!coin) throw err('game');
-    const key = id + i, all = s.pile = s.pile || {}, drop = b.aim != null, z = all[key] ? PU.dec(all[key]) : PU.start(id, x.rnd, coin <= 2500);
-    if (b.op === 'in') { if (!all[key]) { z.w = x.now; all[key] = PU.enc(z); } return { s: all[key], coin }; }
+    const key = id + i, all = s.pile = s.pile || {}, drop = b.aim != null && b.op !== 'in', from = b.op === 'in';
+    let z = all[key] ? PU.dec(all[key]) : PU.start(id, x.rnd, coin <= 2500);
+    const ev = [], tk = [];
+    if (from && all[key]) z = PU.calm(z, ev);
+    if (from && !ev.length) { if (!all[key]) { z.w = x.now; all[key] = PU.enc(z); } return { s: all[key], coin }; }
     if (drop && s.bal < coin) throw err('funds');
     if (drop && z.b.length + z.q.length > 330) throw err('slow');
     const want = clamp(Math.floor(+b.d) || 0, z.t, z.t + 900);
     z.bk = Math.floor(Math.min(1000, z.bk + Math.max(0, x.now - z.w) * 0.036)); z.w = x.now;
     const adv = Math.min(want - z.t, z.bk + 60); z.bk = Math.max(0, z.bk - adv);
-    const ev = [], tk = [];
-    PU.run(z, z.t + adv, ev);
+    if (!from) PU.run(z, z.t + adv, ev);
     if (drop && z.t - z.ld < PU.GAP) PU.run(z, z.ld + PU.GAP, ev);
     let pay = 0, n = 0, moon = 0;
     for (const e of ev) if (e.e === 'win') { n++; pay += Math.round((e.v || 0) * coin); if (e.tk) tk.push(E.pushTicket(x, e.tk * coin)); if (e.b.k === 'm') moon = 1; }
@@ -368,7 +370,7 @@
       E.checkAch(x);
     }
     all[key] = out.s = PU.enc(z);
-    return { out, pay, row };
+    return from ? { out, pay, row, s: out.s, coin } : { out, pay, row };
   };
 
   const num = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };

@@ -76,8 +76,9 @@
         if (l) { l.innerHTML = `<span>${t('pu.fail')}</span><button class="btn pri">${t('pu.retry')}</button>`; $('button', l).onclick = () => { l.innerHTML = `<span>${t('pu.load')}</span>`; load(); }; }
         return;
       }
-      Z = PU.dec(j.s); queue = []; acc = 0; owed = 0; lastAct = Z.t; snap = null; dirty = true;
+      Z = PU.dec(j.s); queue = []; acc = 0; owed = 0; lastAct = Z.t; snap = null; dirty = false;
       Z.b.forEach(b => { b.rest = 1; });
+      if (j.pay > 0) UI.toast(t('pu.away'), '+' + MV.fmt(j.pay), 'good', 'pusher', 4500);
       if (l) l.remove();
     };
     const send = async (e, amt) => {
