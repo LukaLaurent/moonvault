@@ -29,7 +29,8 @@ MV.PuArt = (() => {
   const moonShape = (x, r, f) => { x.beginPath(); x.arc(0, 0, r, .9, 5.6); x.arc(r * .42, -r * .12, r * .78, 5.1, 1.35, true); x.closePath(); x.fillStyle = f; x.fill(); };
   const D = {
     c: (x, th, v, n) => disc(x, 27, th.coin, 7, () => { x.rotate(n * 1.7); moonShape(x, 12, th.coin[2]); }),
-    g: x => { x.shadowColor = '#ffd95a'; x.shadowBlur = 12; disc(x, 28, ['#fffbe0', '#ffd02e', '#b36b00'], 10, () => { x.shadowBlur = 0; text(x, '5', 27, '#7a4300', '#fff2b8'); }); },
+    s: x => disc(x, 27, ['#ffffff', '#cdd5e4', '#6f7a90'], 7, () => text(x, '½', 27, '#5b6579', '#fff')),
+    g: (x, th, v) => { const c = v >= 25 ? ['#ffe2b0', '#ff9a1f', '#8f4300'] : v >= 10 ? ['#ffd0d0', '#ff4d5a', '#8c0f24'] : v >= 5 ? ['#efd9ff', '#b066ff', '#4c148c'] : v >= 3 ? ['#d3e8ff', '#469bff', '#0c418c'] : ['#cfffe0', '#34cf7c', '#0c6b3a']; x.shadowColor = c[1]; x.shadowBlur = 12; disc(x, 28, c, 10, () => { x.shadowBlur = 0; text(x, '×' + v, v >= 10 ? 19 : 24, '#fff', c[2]); }); },
     x: (x, th, v) => { const c = v >= 5 ? ['#ffd0dc', '#ff4d6d', '#8c0f34'] : v >= 3 ? ['#f3d6ff', '#b45cff', '#4c148c'] : ['#cfe9ff', '#3d9bff', '#0c418c']; disc(x, 30, c, 11, () => { for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(-3.5, 23, 7, 6); } text(x, '×' + v, 25, '#fff', c[2]); }); },
     k: x => { ell(x, 0, 6, 26, 'rgba(0,0,0,.35)'); x.shadowColor = '#54e6ff'; x.shadowBlur = 16; x.beginPath(); x.arc(0, -10, 25, 0, 7); x.fillStyle = rg(x, 0, -10, 25, ['#f4feff', '#54dfff', '#1b50c8']); x.fill(); x.shadowBlur = 0; x.save(); x.translate(0, -10); x.fillStyle = '#fff'; star(x, -4, 3, 13, 5, 5); x.fill(); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3; x.lineCap = 'round'; for (const [a, b] of [[4, -6], [9, -2], [0, -11]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a + 8, b - 8); x.stroke(); } x.restore(); },
     d: x => { ell(x, 0, 7, 22, 'rgba(0,0,0,.35)'); x.shadowColor = '#7ff'; x.shadowBlur = 12; const P = [[-24, -20], [-13, -34], [13, -34], [24, -20], [0, 12]]; x.beginPath(); P.forEach(p => x.lineTo(...p)); x.closePath(); x.fillStyle = lg(x, -20, -34, 20, 12, ['#e6ffff', '#5fe0ff', '#1688e0']); x.fill(); x.shadowBlur = 0; x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 1.5; x.stroke(); x.beginPath(); x.moveTo(-24, -20); x.lineTo(24, -20); x.moveTo(-13, -34); x.lineTo(-8, -20); x.lineTo(0, 12); x.lineTo(8, -20); x.lineTo(13, -34); x.stroke(); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.moveTo(-22, -20); x.lineTo(-13, -32); x.lineTo(-9, -20); x.fill(); },
@@ -40,7 +41,7 @@ MV.PuArt = (() => {
     r: (x, th) => { for (const [a, b, n] of [[-13, 6, 0], [13, 6, 1], [0, -8, 2]]) { x.save(); x.translate(a, b); x.scale(.72, .72); D.c(x, th, 1, n); x.restore(); } }
   };
   A.sprite = (k, id, v = 1, n = 0) => {
-    const key = k + (k === 'c' || k === 'r' || k === 'w' ? id + n : k === 'x' || k === 't' ? v : '');
+    const key = k + (k === 'c' || k === 'r' || k === 'w' ? id + n : k === 'x' || k === 't' || k === 'g' ? v : '');
     if (memo[key]) return memo[key];
     const c = document.createElement('canvas'); c.width = c.height = 220; const x = c.getContext('2d'); x.scale(2, 2); x.translate(55, 62); D[k](x, A.TH[id], v, n);
     return memo[key] = c;

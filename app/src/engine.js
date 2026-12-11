@@ -1,6 +1,6 @@
 (function () {
   const M = globalThis.MVMath;
-  const E = { API: 16 };
+  const E = { API: 17 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
   E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'poker', 'hilo', 'keno', 'pusher', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'sweet', 'alley', 'reef', 'express'];

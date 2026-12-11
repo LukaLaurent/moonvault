@@ -1468,10 +1468,10 @@
   };
   M.REEL_IDS = Object.keys(R);
 
-  const PU = M.PU = { W: 520, L: 470, S0: 120, S1: 206, HS: 27, C: 96, TPS: 30, DELAY: 12, GAP: 6, QUIET: 250, OPEN: 300, KEEP: 0.13, POP: 4, R: { c: 24, g: 26, x: 27, t: 30, k: 21, d: 21, h: 28, m: 32 }, H: { c: 9, g: 11, x: 12, t: 6, k: 40, d: 34, h: 34, m: 46 } };
+  const PU = M.PU = { W: 520, L: 470, S0: 120, S1: 206, HS: 27, C: 96, TPS: 30, DELAY: 12, GAP: 6, QUIET: 250, SHARE: 0.18, MIX: [['g', 10, 0.001], ['g', 5, 0.005], ['g', 3, 0.015], ['g', 2, 0.05], ['s', 0.5, 0.68]], POP: 4, R: { s: 24, c: 24, g: 26, x: 27, t: 30, k: 21, d: 21, h: 28, m: 32 }, H: { s: 9, c: 9, g: 11, x: 12, t: 6, k: 40, d: 34, h: 34, m: 46 } };
   PU.shelf = t => { const p = (t % PU.C) / PU.C, u = p < 0.5 ? p * 2 : 2 - p * 2; return PU.S0 + (PU.S1 - PU.S0) * u * u * (3 - 2 * u); };
   PU.step = (Z, ev) => {
-    const { W, L, HS, OPEN, R, H } = PU, S = PU.shelf(Z.t + 1), dS = S - PU.shelf(Z.t), B = Z.b;
+    const { W, L, HS, R, H } = PU, S = PU.shelf(Z.t + 1), dS = S - PU.shelf(Z.t), B = Z.b;
     Z.t++;
     while (Z.q.length && Z.q[0][0] <= Z.t) { const q = Z.q.shift(), b = { x: q[1], y: q[2], z: q[3], k: q[4], v: q[5], w: 0, px: 0, py: 0 }; B.push(b); ev.push({ e: 'in', b }); }
     let n = B.length;
@@ -1521,7 +1521,8 @@
         const b = B[i];
         if (b.y < b.r) b.y = b.r;
         if (b.z < HS - 4 && b.z > -6 && b.y < S + b.r) b.y = S + b.r;
-        if (b.y < OPEN) { if (b.x < b.r) b.x = b.r; if (b.x > W - b.r) b.x = W - b.r; }
+        if (b.x < b.r) b.x = b.r;
+        if (b.x > W - b.r) b.x = W - b.r;
       }
     }
     for (let i = 0; i < B.length; i++) {
@@ -1531,22 +1532,21 @@
     }
   };
   PU.M = {
-    pier: { coins: [100, 500, 2000], jp: 0, st: [['w', 8], ['g', 5], ['d', 15]], pr: [['g', 5, 34], ['w', 6, 26], ['w', 12, 14], ['d', 15, 14], ['h', 30, 8]] },
-    mill: { coins: [200, 1000, 5000], jp: 0, st: [['x', 2], ['w', 8], ['x', 3]], pr: [['w', 6, 22], ['g', 5, 16], ['x', 2, 30], ['x', 3, 18], ['x', 5, 12]] },
-    office: { coins: [500, 2500, 10000], jp: 0, st: [['t', 8], ['w', 8], ['t', 20]], pr: [['w', 6, 22], ['g', 5, 14], ['t', 8, 32], ['t', 20, 18], ['t', 50, 10]] },
-    storm: { coins: [500, 2500, 10000], jp: 0, st: [['k', 4], ['w', 8], ['k', 4]], pr: [['w', 6, 20], ['k', 4, 48], ['r', 12, 16], ['r', 20, 12]] },
-    falls: { coins: [1000, 5000, 25000], jp: 0.4, st: [['w', 12], ['d', 15]], pr: [['w', 6, 32], ['g', 5, 34], ['w', 12, 18], ['d', 15, 14]] },
-    royal: { coins: [5000, 25000, 100000], jp: 0.25, st: [['w', 8], ['x', 2], ['t', 8]], pr: [['w', 6, 14], ['g', 5, 14], ['k', 4, 20], ['x', 2, 14], ['x', 3, 8], ['t', 20, 14], ['d', 15, 8], ['h', 30, 6]] }
+    pier: { coins: [100, 500, 2000], jp: 0, st: [['w', 8], ['g', 5], ['d', 15]], pr: [['g', 2, 26], ['g', 3, 20], ['g', 5, 14], ['g', 10, 7], ['g', 25, 2], ['w', 6, 22], ['w', 12, 14], ['d', 15, 14], ['h', 30, 8]] },
+    mill: { coins: [200, 1000, 5000], jp: 0, st: [['x', 2], ['w', 8], ['x', 3]], pr: [['w', 6, 18], ['g', 2, 16], ['g', 3, 10], ['g', 5, 7], ['g', 10, 4], ['x', 2, 30], ['x', 3, 18], ['x', 5, 12]] },
+    office: { coins: [500, 2500, 10000], jp: 0, st: [['t', 8], ['w', 8], ['t', 20]], pr: [['w', 6, 18], ['g', 2, 14], ['g', 3, 9], ['g', 5, 6], ['g', 10, 3], ['t', 8, 32], ['t', 20, 18], ['t', 50, 10]] },
+    storm: { coins: [500, 2500, 10000], jp: 0, st: [['k', 4], ['w', 8], ['k', 4]], pr: [['w', 6, 16], ['g', 2, 12], ['g', 3, 8], ['g', 5, 5], ['g', 10, 3], ['k', 4, 48], ['r', 12, 16], ['r', 20, 12]] },
+    falls: { coins: [1000, 5000, 25000], jp: 0.4, st: [['w', 12], ['d', 15]], pr: [['w', 6, 26], ['g', 2, 18], ['g', 3, 14], ['g', 5, 12], ['g', 10, 7], ['g', 25, 3], ['w', 12, 18], ['d', 15, 14]] },
+    royal: { coins: [5000, 25000, 100000], jp: 0.25, st: [['w', 8], ['x', 2], ['t', 8]], pr: [['w', 6, 12], ['g', 2, 10], ['g', 3, 8], ['g', 5, 6], ['g', 10, 4], ['g', 25, 2], ['k', 4, 20], ['x', 2, 14], ['x', 3, 8], ['t', 20, 14], ['d', 15, 8], ['h', 30, 6]] }
   };
   PU.JMIN = 40;
-  PU.cost = (k, v) => k === 'x' ? (v - 1) * 10 : v;
+  PU.cost = (k, v) => k === 'x' ? (v - 1) * 7 : v;
   PU.fell = (z, b, ev) => {
-    const D = PU.M[z.id], front = b.y > PU.L, e = { e: front ? 'win' : 'side', b, v: 0 };
-    if (!front) { const worth = PU.cost(b.k, b.v) * (1 - PU.KEEP); z.p += worth * (1 - D.jp); z.j += worth * D.jp; }
-    else if (b.k === 'x') z.m.push([b.v, 10]);
+    const e = { e: 'win', b, v: 0 };
+    if (b.k === 'x') z.m.push([b.v, 10]);
     else if (b.k === 'k') { if (++z.n >= 3) { z.n = 0; e.rain = 12; PU.rain(z, 12, 20); } }
     else if (b.k === 't') e.tk = b.v;
-    else { e.v = b.v; if (b.k === 'c' && z.m.length) { e.m = z.m[0][0]; e.v *= e.m; if (--z.m[0][1] <= 0) z.m.shift(); } }
+    else { e.v = b.v; if ((b.k === 'c' || b.k === 's') && z.m.length) { e.m = z.m[0][0]; e.v *= e.m; if (--z.m[0][1] <= 0) z.m.shift(); } }
     ev.push(e);
   };
   PU.next = (z, at) => Math.max(z.t + at, z.q.length ? z.q[z.q.length - 1][0] + 1 : 0);
@@ -1556,7 +1556,11 @@
   PU.run = (z, to, ev) => { while (z.t < to) PU.step(z, ev); };
   PU.drop = (z, aim, rnd) => {
     const o = { x: Math.round(Math.max(24, Math.min(PU.W - 24, aim + (rnd() - 0.5) * 30)) * 8) / 8 };
-    z.b.push({ x: o.x, y: 26, z: PU.HS + 74, k: 'c', v: 1, w: 0, px: 0, py: 0 }); z.ld = z.t; z.N++;
+    let r = rnd(), c = ['c', 1];
+    for (const q of PU.MIX) if (r >= 0) { r -= q[2]; if (r < 0) c = q; }
+    o.k = c[0]; o.v = c[1];
+    z.p += PU.SHARE * (1 - PU.M[z.id].jp); z.j += PU.SHARE * PU.M[z.id].jp;
+    z.b.push({ x: o.x, y: 26, z: PU.HS + 74, k: c[0], v: c[1], w: 0, px: 0, py: 0 }); z.ld = z.t; z.N++;
     const x = Math.round(110 + rnd() * 300);
     if (z.j >= PU.JMIN) { const v = Math.floor(z.j); z.j -= v; PU.give(z, 'm', v, x, 8); o.pz = ['m', v]; }
     else if (z.p >= PU.cost(z.nx[0], z.nx[1])) { z.p -= PU.cost(z.nx[0], z.nx[1]); PU.give(z, z.nx[0], z.nx[1], x, 8); o.pz = z.nx; z.nx = PU.pick(z, rnd); }
@@ -1574,11 +1578,11 @@
     }
     return z;
   };
-  PU.PILE = ['7q37dd680c6ih7fv680c4ah7g6680c7dv7b1680c6ut7eu680c43o768680c7qv79j730c4mg7fo680c6417f5680c4fn759680c7867eq730c744744680c430659680c5177aa680c4e17i0730c60v70s680c6587ha730c4qk709680c51e7bq730c7lv724680c4cq7iu7u0c6rt7c6730c5sa799730c5ii700680c5p67a1680c4re717730c6v270e730c7c6734730c68c79u7u0c7n86m6680c4sl71n7u0c5e77be730c6bq760680c6h56r9680c4896r1680c7io6oa730c4g975v730c5k979l7u0c4jf6ml680c7ha6p07u0c6dh76n730c5d77ao680c43063m730c50u6jc680c6t46qd680c6go6nv7u0c51p6k2730c6ns757680c6k56re730c4jt6nk730c56i6v8680c63n6vr730c40k6hk680c57e70b730c4no6bf680c5906a1680c5js70n730c66a6m5680c4br6dc680c4bv6e9730c7916ot680c5r76n1730c61h6vi7u0c72a6e5680c48f6ru730c40m6ij730c6mg6gd680c6bj6bc680c5d86l8680c59l6a1730c7eb6e5680c5qa6ms680c6a76ki730c5e66m4730c4ee61l680c5go60s680c75s6lp730c65068d730c7p0655680c50v67o7u0c4o46c6730c6lj64e680c7dc67v730c5l06c3680c5lk6cb730c5f86be7u0c5ta61i680c6io5mg680c5mo5mf680c4305n0680c4vm62e680c7r56ea7u0c6n163f730c7ra6dc730c6mh6ff730c71c626680c43h63s7u0c4io5mf680c71a69l730c5r869b7u0c7p05mg680c5ao5mg680c7ao5mf680c4ki5od730c5h25pe730c6uo5mg680c6pv5ml730c7dc626680c48m5mg730c7g15mh730c4f04np8p0c6am5vd680c6ei5qe730c5rn605730c5505qb730c7os4o68p0c4304np8p0c5m15so7u0c7bo4q68p0c73o5tn730c7os4p49k0c5k84mu8p0c62o5me680c60o4ml8p0c6084n29k0c4uo5mg680c4r04np8p0c5jj4ng9k0c7b94pq9k0c6pq4pc8p0c5704np8p0c6dp4pc8p0c4ri4pc9k0c6335mj730c79t4ocaf0c5104dd8p0c5d04dd8p0c6la4e88p0c69a4e78p0c7p04c68p0c6cb4do9k0c4484od9k0c7194fv8p0c7d54e88p0c4904dd8p0c5q84ci8p0c61h4308p0c7jp4cq9k0c4l04dd8p0c6ph4308p0c6dh4308p0c75d44n8p0c4ro4d39k0c4fs4fl9k0c4op4d0af0c4304308p0c5j04308p0c5704308p0c4f04308p0c7h94308p0c', '6ti7ft680c40p7gs680c66t7eg680c6jk796680c4e27ht680c7r974d680c7mf7fc680c6k07b7730c7ar7ca680c56l7e5730c4ss74l680c45075k680c56h7bq680c72376e730c5p37hn680c4pv7ga680c47h6pt680c69e72p680c7st6ua730c7o16or680c71l74k680c5tp762680c4tf76e730c66i7gc730c4t37aq7u0c45j77c730c5hu783680c5ns7j9730c6nn6tt680c5o47l67u0c4ou7ho730c7je77u730c5t977f730c59c6vl680c5ha78l730c5ck79u7u0c68n73s730c4jh6qh680c5tc7927u0c4gv768680c63q6er680c5ku6sf680c7or66j730c7hr6ei680c57b6pv730c4he75b730c60p6qe680c5jc6sq730c7p064u680c4vd6ou680c5jd6vr7u0c7d5639730c47v6qj730c4pk628680c4q56pv730c4586e4680c6mu6us730c6ph6i1680c4mj6eu680c5826pr7u0c7e46vp680c7496ot680c7bq6ul730c7226nm730c52f6da680c5va6rh730c430627680c6fc6bk680c6co6oh730c75u6d1680c5cd6k1680c6di6ng680c4f06gr730c5a86e4730c4ea668680c5mh6gn730c7o66j1730c4305m7680c55k61n680c7bm6g1730c51s64r730c46a666730c5rt6dr7u0c62h6fv730c5o06gs680c5fe6dr7u0c7ms6ji7u0c66161o680c5fo684680c5ia63a730c4lp65d730c4ea64c7u0c6s066a680c4f05mg680c6dk6bd730c7o767b7u0c4304ot8p0c4305md730c6an5m8680c4dj5se730c7d363b680c4hc4ou8p0c5st5te730c5q161t680c6hs5vs680c6oi6gb730c7p04qs8p0c7p05ou680c70l63l730c68o5vl730c7ok4rq9k0c5un5me680c7p05qd730c7p05qd7u0c5is5o9680c43045b8p0c61m4pi8p0c5745lr680c4814kq9k0c4o65me730c5a74lk8p0c5m64m48p0c7d04pq8p0c4r45mb680c6gh5md730c7p04es8p0c6kp61p730c7da5m8680c74k4h68p0c6284oo9k0c7fq4h79k0c7355sl680c7d74huaf0c7do4i4ba0c6p05m7680c49v4f48p0c5vd4dp8p0c5q54308p0c4tb4o38p0c4mh4ni9k0c62f49d9k0c5hb4b58p0c5m344e9k0c51s4cv8p0c4lt4dq8p0c4sf4d39k0c5aa4d19k0c71q4508p0c6bb4eu8p0c6nb4eu8p0c7d748p8p0c4ep4308p0c4di43m9k0c7nn4308p0c58h4308p0c4r44308p0c7nk43l9k0c6a04308p0c6m04308p0c'];
+  PU.PILE = ['4307au730s0.5;4307ic680c7ov7id680c72j7ek680c4oe74v680s0.5;4np7i2680s0.5;4e27b0680c5257c1680s0.5;4306eb680s0.5;43076b680c7db799680s0.5;4306qb680s0.5;5cc7ib680s0.5;73m7gh7u0s0.5;4nl7d0840c6da7dk680s0.5;4j57db730g2;6o578h680c7p076d680c7p0781730c7297gg730c72j72k680s0.5;61r78f790s0.5;4e46us680c5mq7cf680s0.5;7da7b4730s0.5;52r6uv680s0.5;5cj764680s0.5;52s6iq680s0.5;43n6u6730g2;4tm75m730g2;7ou7927u0s0.5;7db6t9680s0.5;6o16tq730s0.5;72j749730c6cl7f7730s0.5;4306ir7u0s0.5;62d6qg680s0.5;4g370q730s0.5;7db6up730c4306hj730s0.5;5a27ed730g2;6nu79q730s0.5;4e46is680c4og6os680s0.5;5n46ve730s0.5;5s777k840c4qa6p1730s0.5;6o56sh680s0.5;4em6kg730s0.5;7cp7007u0c6d771e680s0.5;6cr733730s0.5;6oi6v37u0c5m67bd730s0.5;6bj7397u0s0.5;6da6le680s0.5;7p06qd680s0.5;6e16mv730s0.5;59j71q730s0.5;5a67207u0s0.5;5dr6q6680s0.5;4305mb680s0.5;72b6a1680s0.5;4ot6c5680c63m6e9680s0.5;4a066l7u0c62t6s9730s0.5;4f668g730s0.5;5o170h680s0.5;7p06rk730c4e466s680s0.5;72j6mk680s0.5;5op6ja680s0.5;5du6e6680c7dh6il730s0.5;72s6o9730s0.5;4na5v5680s0.5;6f15pt680s0.5;7db6h9680s0.5;5hl6d7730s0.5;5pu677680c5sl6i0730s0.5;5976lo730s0.5;63i5md680s0.5;6or6hm730s0.5;5od5qp680c43062b680s0.5;6o86gh680s0.5;68660t730c67g6cs730s0.5;6lb61h730s0.5;7cs6j77u0s0.5;7co66g730s0.5;7p06ed680c6en698680c7ob6cn7u0s0.5;50a6df790c4f05mf680c5ev627680s0.5;6of629680s0.5;4pq62p790s0.5;43065i730s0.5;5sa63f730s0.5;7db659680s0.5;4304jp8p0s0.5;7p05md680s0.5;7p06ec730s0.5;64t62b680s0.5;5325qa790s0.5;6f85n6730s0.5;4bf5t1730c70u68q730s0.5;7p062d680s0.5;5d75mc680s0.5;4k54308p0c4kn4o38p0s0.5;73n5u3680s0.5;58t64u790c7j95rh730s0.5;70m5rl730s0.5;6lo4ip8p0c7p04308p0c67i4ns8p0c5cn4pk8p0s0.5;5ep5mi730s0.5;7d05mg680s0.5;5bm4qk9k0s0.5;50n4pd8p0c4vo4p59k0s0.5;7ej4p48p0s0.5;5on4p58p0s0.5;6qh5md680s0.5;50u4p1af0s0.5;4k94j29k0c5i44eo8p0s0.5;6t04978p0s0.5;7fu4b98p0s0.5;5644ec8p0s0.5;4q54dd8p0s0.5;4nk5mi790s0.5;5084308p0c6bf4ch8p0c4le43a9k0c7ev4ak9k0s0.5;6h94fq9k0s0.5;7p04j58p0s0.5;6io4308p0s0.5;6474308p0c4bj4bc8p0c5o743q8p0s0.5;6bs43k9k0s0.5;4md43faf0c7gg4agaf0s0.5;5c84308p0s0.5;7784308p0s0.5;4304308p0s0.5;7p04379k0s0.5;', '4307cn680c7p07e3680s0.5;6nk7ff680s0.5;4dc76m680s0.5;6cv798680s0.5;4oi7et730s0.5;43070g680c4dh6qm680s0.5;6297f1680s0.5;4dv78b730s0.5;4nr7dh680c7p0723680c7eb77s680s0.5;5co7ed680s0.5;43073f730s0.5;72k7ak680s0.5;7ea6rs680s0.5;7p07g9730s0.5;4km7b77u0s0.5;4306kg680c7p06m3680s0.5;52f780680c5nc78m680c6nl73f680s0.5;6ve7db730s0.5;6c17b4730c4o771i680s0.5;52s6s0680s0.5;72k6uk680c4se7217u0s0.5;53i778730s0.5;4of72h730s0.5;7d179h730c7ek6ft680s0.5;7o573b730g2;5d372d680s0.5;61n7hg730s0.5;620731680s0.5;7p06ms730c7p069s680s0.5;5fe79v730c6r879j7u0c7ej63s680c5r577e730c4306n8730s0.5;5r578c7u0g2;7dq6g4730s0.5;6cg6t9680s0.5;4oc6lh680s0.5;5nm6sn680s0.5;5df6md680s0.5;69m6va730s0.5;4e06s1730s0.5;6286n1680s0.5;6n16ng680s0.5;72a6i5680g2;5306g0680c5ie6ua730s0.5;7p06aq730s0.5;6mm754730s0.5;6da6gf680c56q6ra730c5o16gm680s0.5;6o16b2680s0.5;7216vs730g3;7dn643730c72p6vj840s0.5;4os69h680s0.5;5dp6ad680s0.5;4e16en680s0.5;7du6s4730c7p05uq730s0.5;5u66rp730c5i16i4730c5vk6fo730s0.5;4cr6g2730s0.5;4pl6m3730s0.5;430693790s0.5;6cc6hv730s0.5;7p05ts680s0.5;4304f08p0s0.5;4eq62n680s0.5;4ev5mn680s0.5;6m96p3730s0.5;7256jb790s0.5;53k641680s0.5;5og64i680s0.5;5o8666730s0.5;5475no680s0.5;6na6cm730s0.5;4pj5te680s0.5;62j6b1680s0.5;4ng6a3730s0.5;6e5647680c72167a730s0.5;4305nc680s0.5;71j5mg680s0.5;7485rf730s0.5;4dq5v9730s0.5;4vs61d730s0.5;649645730s0.5;5436fc730s0.5;6on5mm730s0.5;6os5uq680s0.5;72o65l680s0.5;4on4i78p0s0.5;7dj5mo680c5e75uc680s0.5;4d54ld8p0s0.5;5824m48p0s0.5;7ib62q7u0s0.5;7735t47u0s0.5;4n24i29k0s0.5;5q65q3730s0.5;63b5v2680s0.5;4pp5he680c7p05hs680s0.5;4305o5730s0.5;6gl5m2680c5ev5id680s0.5;6505j5680s0.5;4ei46e8p0s0.5;7bh4l18p0s0.5;7be4nc9k0s0.5;4ab4gp9k0c5jg4pq8p0s0.5;4324308p0c6po4nt8p0s0.5;6cj4dv8p0s0.5;5pf5o8680s0.5;4q24308p0s0.5;5gk4dm8p0c7p04f18p0s0.5;4aj43c9k0s0.5;6ia4h79k0s0.5;7p04g29k0c52k4be8p0c7ed49c8p0c6lc45p8p0s0.5;71d4el8p0c62i47i9q0s0.5;78v4bk9k0s0.5;4og43b9k0s0.5;7oj4308p0s0.5;7484308p0s0.5;5b54308p0s0.5;5n54308p0c6dl4309q0s0.5;'];
   PU.start = (id, rnd, small) => {
     const z = PU.dec([0, PU.PILE[rnd() < 0.5 ? 0 : 1], [], 0, 0, 0, [], -99, 1000, 0, id, 0, null]), D = PU.M[id];
     if (rnd() < 0.5) for (const b of z.b) b.x = PU.W - b.x;
-    D.st.forEach(([k, v], i) => { PU.give(z, k, v, 120 + i * 140 + Math.round(rnd() * 20), 14); if (!small) z.p -= PU.cost(k, v) * 0.7; });
+    D.st.forEach(([k, v], i) => { PU.give(z, k, v, 120 + i * 140 + Math.round(rnd() * 20), 14); if (!small) z.p -= PU.cost(k, v) * 0.2; });
     z.nx = PU.pick(z, rnd);
     return z;
   };

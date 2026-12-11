@@ -61,7 +61,7 @@ MV.Pu3 = (cv, id) => {
   { const P = [], N = [], U = [], I = []; [[0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]].forEach(n => { const u = n[1] ? [1, 0, 0] : [0, 1, 0], s = cross(u, n), up = n[1] ? [0, 0, -n[1]] : [0, 1, 0], rt = n[1] ? [1, 0, 0] : cross(up, n), k = P.length / 3; void s; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { P.push(...[0, 1, 2].map(i => (n[i] + rt[i] * a + up[i] * b) * .5)); N.push(...n); U.push((a + 1) / 2, (1 - b) / 2); }); I.push(k, k + 1, k + 2, k, k + 2, k + 3); }); mesh('box', P, N, U, I); }
   { const P = [], N = [], U = [], I = [], tri = (a, b, c) => { const n = norm(cross(b.map((v, i) => v - a[i]), c.map((v, i) => v - a[i]))), m = a.map((v, i) => v + b[i] + c[i]), f = dot(n, m) < 0 ? -1 : 1, k = P.length / 3; for (const q of [a, b, c]) { P.push(...q); N.push(...n.map(v => v * f)); U.push(.5, .5); } I.push(k, k + 1, k + 2); }, ring = (r, y, o) => Array.from({ length: 8 }, (_, i) => { const a = (i + o) * Math.PI / 4; return [Math.cos(a) * r, y, Math.sin(a) * r]; }), A1 = ring(.62, 1, 0), B1 = ring(1, .55, .5), C1 = [0, -.9, 0]; for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; tri([0, 1, 0], A1[i], A1[j]); tri(A1[i], B1[i], A1[j]); tri(A1[j], B1[i], B1[j]); tri(B1[i], C1, B1[j]); } mesh('gem', P, N, U, I); }
 
-  const LAY = ['white', 'c', 'g', 'x2', 'x3', 'x5', 't', 'chest', 'k', 'm', 'wall', 'shelf', 'deck'], lay = n => LAY.indexOf(n);
+  const LAY = ['white', 'c', 's', 'g2', 'g3', 'g5', 'g10', 'g25', 'x2', 'x3', 'x5', 't', 'chest', 'k', 'm', 'wall', 'shelf', 'deck'], lay = n => LAY.indexOf(n);
   const tex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
   gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, TEX, TEX, LAY.length);
@@ -74,7 +74,7 @@ MV.Pu3 = (cv, id) => {
   const PAINT = {
     white() { x.fillStyle = '#fff'; x.fillRect(-256, -256, 512, 512); },
     c() { ringed('#a9803a', '#b98f45', () => { moon(112, '#96682a'); x.fillStyle = '#96682a'; starP(92, -62, 40, 16, 5); x.fill(); }); },
-    g() { ringed('#b57a08', '#c98a10', () => word('5', 270, '#8a4f00', '#fff3b0')); },
+    s() { ringed('#8b94a6', '#97a0b2', () => word('½', 250, '#5b6579', '#f4f7ff')); },
     t() { x.fillStyle = '#fff'; x.fillRect(-256, -256, 512, 512); x.strokeStyle = 'rgba(60,10,30,.65)'; x.lineWidth = 16; x.strokeRect(-226, -220, 452, 440); x.setLineDash([22, 18]); x.beginPath(); x.moveTo(120, -220); x.lineTo(120, 220); x.stroke(); x.setLineDash([]); x.fillStyle = 'rgba(70,5,35,.85)'; x.save(); x.translate(-55, 0); x.scale(.8, 1.15); starP(0, 0, 150, 66, 5); x.fill(); x.restore(); },
     chest() { x.fillStyle = '#b3692b'; x.fillRect(-256, -256, 512, 512); x.fillStyle = 'rgba(60,25,5,.4)'; for (let i = 0; i < 5; i++) x.fillRect(-256, -256 + i * 104, 512, 8); x.fillStyle = '#ffd257'; for (const a of [-256, 184, -36]) x.fillRect(a, -256, 72, 512); x.fillStyle = '#5a2c08'; x.beginPath(); x.arc(0, 0, 26, 0, 7); x.fill(); },
     k() { x.fillStyle = '#7fe6ff'; x.fillRect(-256, -256, 512, 512); x.fillStyle = '#fff'; for (const [a, b] of [[-128, 0], [128, 0]]) { starP(a, b, 92, 36, 5); x.fill(); } },
@@ -88,6 +88,8 @@ MV.Pu3 = (cv, id) => {
     shelf() { x.fillStyle = A.lg(x, 0, -256, 0, 256, [th.shelf[1], th.shelf[0]]); x.fillRect(-256, -256, 512, 512); x.fillStyle = 'rgba(255,255,255,.13)'; for (let i = -8; i < 12; i++) { x.beginPath(); x.moveTo(i * 64, -256); x.lineTo(i * 64 + 32, -256); x.lineTo(i * 64 - 96, 256); x.lineTo(i * 64 - 128, 256); x.fill(); } },
     deck() { x.fillStyle = A.lg(x, 0, -256, 0, 256, [th.deck[1], th.deck[0]]); x.fillRect(-256, -256, 512, 512); x.strokeStyle = 'rgba(255,255,255,.13)'; x.lineWidth = 4; for (let i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(i * 64, -256); x.lineTo(i * 64, 256); x.stroke(); } }
   };
+  for (const v of [2, 3, 5, 10, 25]) PAINT['g' + v] = () => ringed('rgba(0,0,0,.28)', 'rgba(255,255,255,.75)', () => word('×' + v, 230, '#fff', 'rgba(0,0,0,.55)', 330));
+  const GC = { 2: [.2, .85, .5], 3: [.25, .6, 1], 5: [.75, .4, 1], 10: [1, .28, .35], 25: [1, .55, .1] }, tier = v => v >= 25 ? 25 : v >= 10 ? 10 : v >= 5 ? 5 : v >= 3 ? 3 : 2;
   for (const v of [2, 3, 5]) PAINT['x' + v] = () => { x.fillStyle = '#fff'; x.fillRect(-256, -256, 512, 512); x.fillStyle = v === 5 ? '#e0224a' : v === 3 ? '#8a2be2' : '#1668d8'; x.beginPath(); x.arc(0, 0, 256, 0, 7); x.fill(); x.fillStyle = '#fff'; for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.fillRect(-28, 200, 56, 60); } x.beginPath(); x.arc(0, 0, 168, 0, 7); x.lineWidth = 8; x.strokeStyle = '#fff'; x.stroke(); word('×' + v, 200, '#fff', null, 300); };
   LAY.forEach((n, i) => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.shadowBlur = 0; x.clearRect(0, 0, TEX, TEX); x.translate(256, 256); PAINT[n](); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, TEX, TEX, 1, gl.RGBA, gl.UNSIGNED_BYTE, pen); });
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
@@ -116,7 +118,8 @@ MV.Pu3 = (cv, id) => {
   api.body = (k, v, wx, wy, wz, yaw, rx, rz, s = 1) => {
     const X = wx - RX, R = PU.R[k] * s, H = PU.H[k] * s;
     if (k === 'c') put('disc', X, wz, wy, R, H, R, K.coin, 1, lay('c'), 0, yaw, rx, rz);
-    else if (k === 'g') put('disc', X, wz, wy, R, H, R, [1, .78, .12], 1, lay('g'), .22, yaw, rx, rz);
+    else if (k === 's') put('disc', X, wz, wy, R, H, R, [.86, .89, .96], 1, lay('s'), 0, yaw, rx, rz);
+    else if (k === 'g') put('disc', X, wz, wy, R, H, R, GC[tier(v)], .75, lay('g' + tier(v)), .3, yaw, rx, rz);
     else if (k === 'x') put('disc', X, wz, wy, R, H, R, v >= 5 ? [1, .55, .65] : v >= 3 ? [.85, .65, 1] : [.6, .8, 1], .1, lay('x' + (v >= 5 ? 5 : v >= 3 ? 3 : 2)), .12, yaw, rx, rz);
     else if (k === 't') put('box', X, wz + H / 2, wy, 60 * s, H, 36 * s, v >= 50 ? [1, .78, .2] : v >= 20 ? [.8, .5, 1] : [1, .45, .55], .15, lay('t'), .22, yaw * .12, rx, rz);
     else if (k === 'k') put('ball', X, wz + H / 2, wy, 20 * s, 20 * s, 20 * s, [.45, .85, 1], .3, lay('k'), .45, yaw, rx, rz);
@@ -125,18 +128,17 @@ MV.Pu3 = (cv, id) => {
     else if (k === 'h') { put('box', X, wz + 11 * s, wy, 52 * s, 22 * s, 36 * s, K.w, .25, lay('chest'), .08, yaw * .1, rx, rz); put('box', X, wz + 27 * s, wy, 56 * s, 12 * s, 40 * s, K.w, .3, lay('chest'), .1, yaw * .1, rx, rz); }
   };
   const scene = (S, aim, n, win) => {
-    const { W, L, HS, OPEN } = PU, lip = win ? .9 : .35;
+    const { W, L, HS } = PU, OPEN = L, lip = win ? .9 : .35;
     put('box', 0, -14, L / 2, W, 28, L, K.w, .12, lay('deck'), .05);
     put('box', 0, HS / 2 - .4, S / 2 - 60, W - 2, HS, S + 120, K.w, .25, lay('shelf'), .05);
     put('box', 0, HS - 2, S + .3, W - 2, 5, 3, K.a, .6, 0, .35);
     put('box', 0, 152, -9, W + 90, 250, 14, K.w, 0, lay('wall'), .22);
     for (const g of [-1, 1]) {
-      put('box', g * (RX + 12), 30, OPEN / 2 - 8, 22, 116, OPEN + 14, K.c, .3, 0, .1);
-      put('box', g * (RX + 12), 90, OPEN / 2 - 8, 26, 8, OPEN + 18, K.a, .4, 0, .65);
+      put('box', g * (RX + 12), 30, OPEN / 2 - 4, 22, 116, OPEN + 8, K.c, .3, 0, .1);
+      put('box', g * (RX + 12), 90, OPEN / 2 - 4, 26, 8, OPEN + 10, K.a, .4, 0, .65);
       put('box', g * (RX + 62), 130, 120, 70, 380, 420, K.b, .25, 0, 0);
       put('box', g * (RX + 92), -40, 420, 60, 200, 520, K.b, .25, 0, 0);
       put('box', g * (RX + 60), 62, 420, 8, 8, 520, K.a, .4, 0, .6);
-      put('box', g * (RX + 34), -130, 385, 72, 20, 180, K.dark, 0, 0, 0);
     }
     put('box', 0, -12, L + 2, W, 24, 6, K.a, .7, 0, .18);
     for (let i = 0; i < 17; i++) { const on = (Math.floor(n / 240) + i) % 3 === 0; put('ball', -248 + i * 31, -12, L + 7, 5, 5, 4, on ? [1, .95, .7] : K.a, 0, 0, on ? lip + .4 : .1); }

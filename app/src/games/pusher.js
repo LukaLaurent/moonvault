@@ -1,8 +1,8 @@
 (() => {
   const PU = MM.PU, A = MV.PuArt, t = MV.t, UI = MV.UI, $ = UI.$, IDS = Object.keys(PU.M);
   const whole = c => MV.fmtShort(c).replace(/[.,]00$/, '').replace(/\.0K$/, 'K');
-  const FEAT = { pier: ['g', 'w', 'h'], mill: ['x', 'w', 'x'], office: ['t', 'w', 't'], storm: ['k', 'w', 'k'], falls: ['d', 'm', 'w'], royal: ['t', 'm', 'x'] };
-  const FV = { pier: [1, 1, 1], mill: [2, 1, 5], office: [8, 1, 50], storm: [1, 1, 1], falls: [1, 1, 1], royal: [20, 1, 3] };
+  const FEAT = { pier: ['g', 'g', 'h'], mill: ['x', 'w', 'x'], office: ['t', 'w', 't'], storm: ['k', 'w', 'k'], falls: ['d', 'm', 'w'], royal: ['t', 'm', 'x'] };
+  const FV = { pier: [5, 10, 1], mill: [2, 1, 5], office: [8, 1, 50], storm: [1, 1, 1], falls: [1, 1, 1], royal: [20, 1, 3] };
   const now = () => performance.now();
   const cardArt = id => `<div class="pu-art" style="background:repeating-conic-gradient(from 0deg at 50% 120%, ${A.TH[id].b} 0 9deg, ${A.TH[id].c} 9deg 18deg)">${FEAT[id].map((k, i) => A.img(k, id, FV[id][i])).join('')}</div>`;
   const pile = [[60, 60, 9], [38, 80, 10], [60, 80, 10], [82, 80, 10], [27, 93, 11], [50, 93, 11], [72, 93, 11], [95, 93, 11], [60, 106, 12], [34, 108, 12], [87, 112, 12]];
@@ -42,10 +42,11 @@
       const L = [], seen = {};
       for (const [q, v] of D.pr) { if (seen[q]) seen[q].push(v); else { seen[q] = [v]; L.push(q); } }
       if (D.jp) L.push('m');
+      L.push('s');
       return L.map(q => {
         const vs = seen[q] || [1], lo = vs[0], hi = vs[vs.length - 1], one = v => `${MV.coinSvg()}<span class="num">${v}</span>`;
-        const val = q === 'x' || q === 'k' || q === 'm' ? t('pu.v.' + q) : q === 't' ? one(lo === hi ? whole(lo * coin) : `${whole(lo * coin)} - ${whole(hi * coin)}`) : q === 'r' || q === 'w' ? (lo === hi ? t('pu.v.r1', { a: lo }) : t('pu.v.r', { a: lo, b: hi })) : one(whole(lo * coin));
-        return `<div class="pu-pr">${A.img(q, id, hi)}<b>${t('pu.k.' + q)}</b><span class="mut">${val}</span></div>`;
+        const val = q === 'g' ? t('pu.v.g', { a: lo, b: hi }) : q === 's' ? t('pu.v.s') : q === 'x' || q === 'k' || q === 'm' ? t('pu.v.' + q) : q === 't' ? one(lo === hi ? whole(lo * coin) : `${whole(lo * coin)} - ${whole(hi * coin)}`) : q === 'r' || q === 'w' ? (lo === hi ? t('pu.v.r1', { a: lo }) : t('pu.v.r', { a: lo, b: hi })) : one(whole(lo * coin));
+        return `<div class="pu-pr">${A.img(q, id, q === 'g' ? 10 : hi)}<b>${t('pu.k.' + q)}</b><span class="mut">${val}</span></div>`;
       }).join('');
     };
     panel.innerHTML = `<div class="pu-top"><button class="chip btn-chip pu-back">${MV.icon('home')}${t('pu.all')}</button><b>${t('pu.m.' + id)}</b></div>
@@ -84,13 +85,13 @@
       if (!live) { if (j.done) j.done(); return; }
       if (j.error) { e.bad = true; if (j.error !== 'slow') { setAuto(false); unhold(); } if (j.error !== 'funds' && j.error !== 'slow' && ++fails < 5) load(); return; }
       fails = 0; e.j = j;
-      if (e.show && j.out.o) { e.show.p0 = e.show.p; e.show.x0 = e.show.x; e.show.to = j.out.o.x; }
+      if (e.show && j.out.o) { e.show.p0 = e.show.p; e.show.x0 = e.show.x; e.show.to = j.out.o.x; e.show.k = j.out.o.k; e.show.v = j.out.o.v; }
     };
     const drop = () => {
       if (!Z || !G || !live || queue.filter(e => e.aim != null && !e.bad).length >= 5) return false;
       if (MV.bal() < coin) { MV.emit('nofunds'); MV.audio.play('err'); setAuto(false); unhold(); return false; }
       const last = queue.length ? queue[queue.length - 1].D : Z.ld, e = { D: Math.max(Z.t + PU.DELAY, last + PU.GAP + 1), aim: Math.round(aim), yaw: Math.random() * 6 };
-      e.show = { x: e.aim, x0: e.aim, p: 0, p0: 0 };
+      e.show = { k: 'c', v: 1, x: e.aim, x0: e.aim, p: 0, p0: 0 };
       queue.push(e); net -= coin; netSync();
       MV.audio.play('chip');
       snap = null; dirty = true;
@@ -119,6 +120,7 @@
       dirty = true; snap = null; lastAct = Z.t;
       const b = Z.b[Z.b.length - 1];
       if (b) b.ya = e.yaw;
+      if (o.o.k === 'g' && !o.o.pz) { shout(`${A.img('g', id, o.o.v)}×${o.o.v}`, 'sm'); MV.audio.play('gem'); }
       if (o.o.pz) { shout(`${A.img(o.o.pz[0], id, o.o.pz[1])}${t('pu.new')}`, 'sm'); MV.audio.play('lvl'); }
     };
     const pop = (wx, wy, wz, txt, cls) => {
@@ -132,23 +134,22 @@
     let clink = 0;
     const onEv = e => {
       const b = e.b;
-      if (e.e === 'land') { if (now() - clink > 60) { clink = now(); MV.audio.play(b.k === 'c' ? 'tick' : 'stop'); } return; }
+      if (e.e === 'land') { if (now() - clink > 60) { clink = now(); MV.audio.play(b.k === 'c' || b.k === 's' ? 'tick' : 'stop'); } return; }
       if (e.e === 'in') { lastAct = Z.t; if (b.k !== 'c') MV.audio.play('whoosh'); return; }
       dirty = true; snap = null;
       fx.push({ k: b.k, v: b.v, x: b.x, y: b.y, z: b.z, ya: b.ya || 0, rx: b.tx || 0, rz: b.tz || 0, vx: e.e === 'side' ? (b.x < 0 ? -2 : 2) : (Math.random() - .5) * 3, vy: e.e === 'side' ? 0 : 1.5 + Math.random() * 3.5, vz: b.w || -6, wr: (Math.random() - .5) * .5, win: e.e === 'win', t: now() });
-      if (e.e === 'side') { if (!queue.length) { owed++; lastWin = Z.t; } hud.hot = now(); return; }
       owed++; lastWin = Z.t; winAt = now();
       const v = Math.round((e.v || 0) * coin);
       if (v) {
         if (combo.n && now() - combo.s > 5000) endCombo();
         if (!combo.n) combo.s = now();
         net += v; netSync(); combo.v += v; combo.n++; combo.t = now();
-        pop(b.x, PU.L + 30, -20, '+' + whole(v) + (e.m ? ' ×' + e.m : ''), e.m ? 'mx' : b.k === 'c' ? '' : 'hi');
+        pop(b.x, PU.L + 30, -20, '+' + whole(v) + (e.m ? ' ×' + e.m : ''), e.m ? 'mx' : b.k === 'c' || b.k === 's' ? '' : 'hi');
         won.textContent = '+' + MV.fmt(combo.v); won.classList.add('on'); won.classList.remove('hit'); void won.offsetWidth; won.classList.add('hit');
       }
       burst.push(now()); burst = burst.filter(q => now() - q < 1300);
       if (burst.length >= 9 && now() - lastAva > 4000) { lastAva = now(); shout(t('pu.ava')); MV.audio.play('big'); play.classList.remove('shake'); void play.offsetWidth; play.classList.add('shake'); }
-      if (b.k === 'c') { if (now() - clink > 45) { clink = now(); MV.audio.play('coin'); } }
+      if (b.k === 'c' || b.k === 's') { if (now() - clink > 45) { clink = now(); MV.audio.play('coin'); } }
       else if (b.k === 'm') { shout(t('pu.moon')); MV.audio.play('fanfare'); UI.bigWin({ m: e.v, p: v }); combo.big = now() + 6000; }
       else { MV.audio.play(b.k === 't' ? 'scatter' : 'gem'); UI.fx.at(play, 36, 7); }
       if (e.rain) { shout(t('pu.storm')); lastAct = Z.t; MV.audio.play('gong'); }
@@ -260,7 +261,7 @@
           if (p < 0) continue;
           s.p = p;
           if (s.to != null) s.x = s.x0 + (s.to - s.x0) * MV.clamp((p - s.p0) / Math.max(.05, 1 - s.p0), 0, 1);
-          G.body('c', 1, s.x, 24 + p * 2, 196 - p * p * 95, e.yaw, (1 - p) * 1.5, 0);
+          G.body(s.k, s.v, s.x, 24 + p * 2, 196 - p * p * 95, e.yaw, (1 - p) * 1.5, 0);
         }
       });
     };
