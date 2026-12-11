@@ -1,4 +1,5 @@
 MV.ICONS = {
+  poker: '<path d="M12 3c-3 4-7.500 6.500-7.500 10.500a3.750 3.750 0 0 0 6.750 2.250L10 21h4l-1.250-5.250a3.750 3.750 0 0 0 6.750-2.250C19.500 9.500 15 7 12 3z"/>',
   pusher: '<path d="M4 4h16M6 4v7h12V4"/><path d="M3 20.500h18M5 11l-2 9.500M19 11l2 9.500"/><ellipse cx="9" cy="16" rx="2.600" ry="1.700"/><ellipse cx="15" cy="16" rx="2.600" ry="1.700"/><path d="M12 6.500v2"/>',
   ticket: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M14 5v3M14 11v2M14 16v3"/>',
   atlas: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)"/><circle cx="19" cy="5" r=".9" fill="currentColor"/>',

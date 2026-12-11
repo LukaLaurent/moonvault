@@ -4,7 +4,7 @@
   const who = (name, bot) => bot ? `<span class="botn">${MV.icon('bot')}${UI.esc(MV.botName(name))}</span>` : `<span class="pn ${name === N.name ? 'me' : ''}">${UI.esc(name === N.name ? t('you') : name)}</span>`;
   const MP = MV.MP = { who, EMO };
 
-  MP.chrome = (stage, room) => {
+  MP.chrome = (stage, room, sendEmote) => {
     const bar = UI.h(`<div class="mp-bar"><span class="mp-live"><i></i>${t('mp2.live')}</span><span class="mp-cnt mut"></span><div class="mp-emo">${EMO.map((e, i) => `<button data-e="${i}" aria-label="${t('mp2.emote')}">${e}</button>`).join('')}</div></div>`);
     const fly = UI.h('<div class="mp-fly"></div>');
     stage.prepend(bar); stage.appendChild(fly);
@@ -16,7 +16,7 @@
       last = Date.now(); MV.audio.play('click');
       show({ name: N.name, e: +b.dataset.e });
       b.classList.add('sent'); setTimeout(() => b.classList.remove('sent'), 1600);
-      const r = await N.rpc('mv_emote', { p_room: room, p_e: +b.dataset.e });
+      const r = await (sendEmote ? sendEmote(+b.dataset.e) : N.rpc('mv_emote', { p_room: room, p_e: +b.dataset.e }));
       if (r && r.error === 'auth') MV.Gate.name();
     });
     const show = m => {

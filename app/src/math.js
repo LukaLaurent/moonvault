@@ -1583,6 +1583,180 @@
     return z;
   };
 
+  {
+  const PK = M.PK = { SEATS: 5, RAKE: 0.02, TB: { luna: 200, nova: 1000, orbit: 5000, comet: 50000 }, BUY: [20, 50, 100], TURN: 20000, NAMES: ['Paula', 'Kevin', 'Lucas', 'Emma', 'Noah', 'Chloe', 'Hugo', 'Ines', 'Leo', 'Jade', 'Nina', 'Tom', 'Sarah', 'Max', 'Lina', 'Theo', 'Zoe', 'Adam', 'Lucie', 'Enzo'] };
+  PK.rank = cs => {
+    const n = new Array(15).fill(0), s = [0, 0, 0, 0], m = [0, 0, 0, 0];
+    let all = 0;
+    for (const c of cs) { const v = c % 13 ? c % 13 + 1 : 14, k = Math.floor(c / 13); n[v]++; s[k]++; m[k] |= 1 << v; all |= 1 << v; }
+    const st = b => { if (b & 16384) b |= 2; for (let h = 14; h >= 5; h--) if (((b >> (h - 4)) & 31) === 31) return h; return 0; };
+    const pack = (cat, a) => { let r = cat; for (let i = 0; i < 5; i++) r = r * 15 + (a[i] || 0); return r; };
+    const top = (b, k, no) => { const o = []; for (let v = 14; v >= 2 && o.length < k; v--) if (b & 1 << v && !no.includes(v)) o.push(v); return o; };
+    const fl = s.findIndex(q => q >= 5);
+    if (fl >= 0) { const h = st(m[fl]); if (h) return pack(h === 14 ? 9 : 8, [h]); }
+    const g = [[], [], [], [], []];
+    for (let v = 14; v >= 2; v--) g[n[v]].push(v);
+    const [, , P, T, Q] = g;
+    if (Q.length) return pack(7, [Q[0], ...top(all, 1, [Q[0]])]);
+    if (T.length && (T.length > 1 || P.length)) return pack(6, [T[0], Math.max(T[1] || 0, P[0] || 0)]);
+    if (fl >= 0) return pack(5, top(m[fl], 5, []));
+    const h = st(all);
+    if (h) return pack(4, [h]);
+    if (T.length) return pack(3, [T[0], ...top(all, 2, [T[0]])]);
+    if (P.length > 1) return pack(2, [P[0], P[1], ...top(all, 1, [P[0], P[1]])]);
+    if (P.length) return pack(1, [P[0], ...top(all, 3, [P[0]])]);
+    return pack(0, top(all, 5, []));
+  };
+  PK.cat = r => Math.floor(r / 759375);
+  PK.table = id => ({ id, bb: PK.TB[id], ph: 'idle', sr: 0, until: 0, no: 0, btn: -1, turn: -1, cur: 0, min: PK.TB[id], board: [], deck: [], show: false, pot: 0, seats: [null, null, null, null, null] });
+  PK.find = (T, uid) => T.seats.findIndex(s => s && s.uid === uid);
+  PK.humans = T => T.seats.filter(s => s && !s.bot).length;
+  const pkSeat = (uid, name, st, bot) => ({ uid, name, bot, st, add: 0, b: 0, tot: 0, c: [], f: true, a: false, afk: 0, leave: false, last: '', won: 0 });
+  PK.sit = (T, uid, name, st, now) => {
+    const i = T.seats.findIndex(s => !s);
+    if (i < 0) return -1;
+    T.seats[i] = pkSeat(uid, name, st, false);
+    if (T.ph === 'idle') T.until = now + 1500;
+    return i;
+  };
+  const inHand = s => s && s.c.length && !s.f, active = T => T.seats.filter(inHand);
+  const chip = (T, s, v) => { v = Math.min(v, s.st); s.st -= v; s.b += v; s.tot += v; T.pot += v; return v; };
+  const after = (T, i, ok) => { for (let k = 1; k <= PK.SEATS; k++) { const j = (i + k + PK.SEATS) % PK.SEATS; if (T.seats[j] && ok(T.seats[j])) return j; } return -1; };
+  const pkDeal = (T, now, rnd) => {
+    const ok = s => s.st > 0 && !s.pend && !s.leave;
+    T.no++; T.ph = 'bet'; T.sr = 0; T.board = []; T.show = false; T.pot = 0; T.cur = T.bb; T.min = T.bb;
+    const d = T.deck = Array.from({ length: 52 }, (_, i) => i);
+    for (let i = 51; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; }
+    for (const s of T.seats) if (s) { Object.assign(s, { b: 0, tot: 0, c: [], f: true, a: false, last: '', won: 0 }); delete s.hn; if (ok(s)) { s.f = false; s.c = [d.pop(), d.pop()]; } }
+    T.btn = after(T, T.btn, inHand);
+    const sb = active(T).length === 2 ? T.btn : after(T, T.btn, inHand), bb = after(T, sb, inHand);
+    chip(T, T.seats[sb], T.bb / 2); T.seats[sb].last = 'sb';
+    chip(T, T.seats[bb], T.bb); T.seats[bb].last = 'bb';
+    pkGo(T, bb, now, []);
+  };
+  const pkGo = (T, i, now, ev) => {
+    const A = active(T);
+    if (A.length === 1) return pkEnd(T, now, ev);
+    const can = A.filter(s => s.st > 0);
+    if (can.length && !(can.length === 1 && can[0].b >= T.cur)) {
+      const j = after(T, i, s => inHand(s) && s.st > 0 && (!s.a || s.b < T.cur));
+      if (j >= 0) { T.turn = j; T.until = now + (T.seats[j].bot ? 1100 + (T.no * 37 + j * 211 + T.pot / 100 * 13) % 1500 : PK.TURN); return; }
+    }
+    T.turn = -1; T.cur = 0; T.min = T.bb;
+    for (const s of T.seats) if (s) { s.b = 0; s.a = false; if (!s.f) s.last = s.st ? '' : 'allin'; }
+    if (T.sr === 3) return pkEnd(T, now, ev);
+    if (can.length <= 1) { T.ph = 'run'; T.show = true; T.until = now + 1300; return; }
+    pkStreet(T);
+    pkGo(T, T.btn, now, ev);
+  };
+  const pkStreet = T => { T.sr++; for (let k = T.sr === 1 ? 3 : 1; k > 0; k--) T.board.push(T.deck.pop()); };
+  const pkEnd = (T, now, ev) => {
+    const A = active(T), all = T.seats.filter(s => s && s.tot > 0), tots = all.map(s => s.tot).sort((a, b) => b - a), first = all.find(s => s.tot === tots[0]);
+    if (tots.length > 1 && tots[0] > tots[1]) { const x = tots[0] - tots[1]; first.tot -= x; first.st += x; T.pot -= x; }
+    const rk = new Map();
+    if (A.length > 1) for (const s of A) { const r = PK.rank(s.c.concat(T.board)); rk.set(s, r); s.hn = PK.cat(r); }
+    let low = 0;
+    for (const l of [...new Set(A.map(s => s.tot))].sort((a, b) => a - b)) {
+      let sum = 0;
+      for (const s of all) sum += Math.max(0, Math.min(s.tot, l) - low);
+      low = l;
+      if (T.sr) sum -= Math.floor(sum * PK.RAKE);
+      const E = A.filter(s => s.tot >= l), best = Math.max(...E.map(s => rk.get(s) || 0)), W = E.filter(s => (rk.get(s) || 0) === best), each = Math.floor(sum / W.length);
+      W.forEach((s, k) => { s.won += each + (k ? 0 : sum - each * W.length); });
+    }
+    for (const s of A) { s.st += s.won; if (s.won) s.last = 'win'; }
+    T.show = A.length > 1; T.ph = 'done'; T.turn = -1; T.until = now + (T.show ? 6500 : 3500);
+    ev.push({ e: 'hand', r: all.filter(s => !s.bot).map(s => ({ uid: s.uid, name: s.name, bet: s.tot, pay: s.won, st: s.st + s.add })) });
+  };
+  PK.act = (T, i, a, amt, now, ev) => {
+    const s = T.seats[i];
+    if (T.ph !== 'bet' || T.turn !== i || !s) return false;
+    const need = T.cur - s.b;
+    if (a === 'fold') { s.f = true; s.last = 'fold'; }
+    else if (a === 'call') { if (need > 0) { chip(T, s, need); s.last = s.st ? 'call' : 'allin'; } else s.last = 'check'; s.a = true; }
+    else if (a === 'raise') {
+      const hi = s.b + s.st, lo = Math.min(hi, T.cur + T.min), to = Math.max(lo, Math.min(hi, Math.round(+amt) || 0));
+      if (s.a || to <= T.cur) return false;
+      const full = to - T.cur >= T.min, first = T.cur === 0;
+      chip(T, s, to - s.b);
+      if (full) { T.min = to - T.cur; for (const q of T.seats) if (q) q.a = false; }
+      T.cur = to; s.a = true; s.last = s.st ? first ? 'bet' : 'raise' : 'allin';
+    } else return false;
+    if (!s.bot) s.afk = 0;
+    pkGo(T, i, now, ev);
+    return true;
+  };
+  PK.leave = (T, i, now, ev) => {
+    const s = T.seats[i];
+    if (!s) return;
+    s.leave = true;
+    if (T.ph === 'idle' || T.ph === 'done' || !s.tot && s.f) { T.seats[i] = null; ev.push({ e: 'cash', uid: s.uid, st: s.st + s.add }); return; }
+    if (T.ph === 'bet' && inHand(s) && s.st > 0) { s.f = true; s.last = 'fold'; if (T.turn === i) pkGo(T, i, now, ev); else if (active(T).length === 1) pkEnd(T, now, ev); }
+  };
+  PK.equity = (c, board, opp, n, rnd) => {
+    const used = new Set([...c, ...board]), d = [];
+    for (let i = 0; i < 52; i++) if (!used.has(i)) d.push(i);
+    let w = 0;
+    for (let k = 0; k < n; k++) {
+      const take = 5 - board.length + opp * 2;
+      for (let i = 0; i < take; i++) { const j = i + Math.floor(rnd() * (d.length - i)), t = d[i]; d[i] = d[j]; d[j] = t; }
+      const B = board.concat(d.slice(0, 5 - board.length)), me = PK.rank(c.concat(B));
+      let ok = 1;
+      for (let o = 0; o < opp && ok; o++) { const p = 5 - board.length + o * 2, r = PK.rank([d[p], d[p + 1], ...B]); if (r > me) ok = 0; else if (r === me) ok = 0.5; }
+      w += ok;
+    }
+    return w / n;
+  };
+  PK.bot = (T, i, rnd, now, ev) => {
+    const s = T.seats[i], k = active(T).length - 1, need = Math.min(s.st, T.cur - s.b), pot = T.pot, fair = 1 / (k + 1);
+    const eq = PK.equity(s.c, T.board, k, 90, rnd), loose = (s.name.length * 7 + s.name.charCodeAt(0)) % 10 / 100, r = rnd();
+    const size = f => PK.act(T, i, 'raise', Math.round((T.cur + Math.max(T.min, (pot + need) * f)) / (T.bb / 2)) * (T.bb / 2), now, ev) || PK.act(T, i, 'call', 0, now, ev);
+    if (need <= 0) {
+      if (T.sr === 0 ? eq > fair * 1.5 && r < 0.75 : eq > fair * 1.45 && r < 0.75 || r < 0.06 + loose) return size(T.sr === 0 ? 0.9 : 0.4 + rnd() * 0.5);
+      return PK.act(T, i, 'call', 0, now, ev);
+    }
+    const odds = need / (pot + need), heat = Math.min(1, need / (pot || 1)), big = Math.min(1, need / (T.bb * 30));
+    const cost = odds + 0.02 + heat * 0.05 + big * 0.13 - loose * 0.7;
+    const strong = eq > Math.max(fair * 1.9, 0.5 + 0.12 * heat + 0.15 * big);
+    if (strong && r < 0.55) return size(0.6 + rnd() * 0.6);
+    if (T.sr === 0 && T.cur <= T.bb) { if (eq > fair * 1.45 && r < 0.6) return size(0.9); if (eq > fair * 0.95 - loose) return PK.act(T, i, 'call', 0, now, ev); return PK.act(T, i, 'fold', 0, now, ev); }
+    if (eq > cost) return PK.act(T, i, 'call', 0, now, ev);
+    if (T.sr && big < 0.4 && r < 0.03 + loose * 0.3) return size(0.8);
+    return PK.act(T, i, 'fold', 0, now, ev);
+  };
+  PK.tick = (T, now, rnd, ev) => {
+    if (T.until > now || T.ph === 'idle' && !PK.humans(T)) return false;
+    if (T.ph === 'bet') {
+      const s = T.seats[T.turn];
+      if (s.bot) PK.bot(T, T.turn, rnd, now, ev);
+      else { s.afk++; const k = s.afk; PK.act(T, T.turn, T.cur > s.b ? 'fold' : 'call', 0, now, ev); s.afk = k; }
+      return true;
+    }
+    if (T.ph === 'run') { if (T.sr === 3) pkEnd(T, now, ev); else { pkStreet(T); T.until = now + (T.sr === 3 ? 1700 : 1400); } return true; }
+    T.seats.forEach((s, i) => {
+      if (!s || s.pend) return;
+      s.st += s.add; s.add = 0;
+      if (!s.bot && (s.leave || s.afk >= 2 || s.st <= 0)) { T.seats[i] = null; ev.push({ e: 'cash', uid: s.uid, st: s.st, why: s.leave ? '' : s.st <= 0 ? 'broke' : 'afk' }); }
+      else if (s.bot && (s.st < T.bb * 25 || s.st > T.bb * 180)) s.st = T.bb * (50 + Math.floor(rnd() * 51));
+    });
+    const h = PK.humans(T), want = h ? Math.max(0, 4 - h) : 0;
+    const bots = T.seats.map((s, i) => s && s.bot ? i : -1).filter(i => i >= 0);
+    while (bots.length > want) T.seats[bots.splice(Math.floor(rnd() * bots.length), 1)[0]] = null;
+    for (let k = bots.length; k < want; k++) {
+      const free = T.seats.map((s, i) => s ? -1 : i).filter(i => i >= 0); if (!free.length) break;
+      const names = PK.NAMES.filter(n => !T.seats.some(s => s && s.name === n));
+      T.seats[free[Math.floor(rnd() * free.length)]] = pkSeat('', names[Math.floor(rnd() * names.length)], T.bb * (50 + Math.floor(rnd() * 51)), true);
+    }
+    if (T.seats.filter(s => s && s.st > 0 && !s.pend).length >= 2) pkDeal(T, now, rnd);
+    else { T.ph = 'idle'; T.board = []; T.pot = 0; T.turn = -1; T.until = now + 1000; for (const s of T.seats) if (s) { s.c = []; s.f = true; s.tot = 0; } }
+    return true;
+  };
+  PK.view = (T, uid) => {
+    const me = uid ? PK.find(T, uid) : -1;
+    return { id: T.id, bb: T.bb, ph: T.ph, sr: T.sr, until: T.until, no: T.no, btn: T.btn, turn: T.turn, cur: T.cur, min: T.min, board: T.board, pot: T.pot, show: T.show, me, seats: T.seats.map((s, i) => s && { name: s.name, bot: s.bot, st: s.st, add: s.add, b: s.b, tot: s.tot, a: s.a, f: s.f, last: s.last, won: s.won, hn: s.hn, leave: s.leave, c: i === me || T.show && !s.f ? s.c : s.f ? [] : s.c.map(() => -1) }) };
+  };
+  }
+
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })();

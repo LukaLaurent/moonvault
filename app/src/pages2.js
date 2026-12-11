@@ -97,6 +97,7 @@
     plinko: () => tbl([t('plinko.risk'), t('gd.center'), t('gd.edge')], [0, 1, 2].map(r => { const T = MM.PLINKO[16][r]; return [t('plinko.r' + r), MV.fmtX(T[8]), MV.fmtX(T[0])]; })),
     slots: () => tbl([t('gd.sym'), '3', '4', '5'], ['W', '7', 'D', 'B', 'C', 'H'].map(k => [`<span class="gd-sym">${MV.games.slots.sym[k]}</span>`, ...MM.SLOT.pay[k].map(v => MV.fmtX(v / 10))])),
     blackjack: () => tbl([t('gd.result'), t('lb.payout')], [[t('bj.bj'), '2.50×'], [t('bj.win'), '2.00×'], [t('bj.push'), '1.00×']]),
+    poker: () => tbl([t('pk.rank'), t('pk.ex')], [[9, '10 J Q K A ♠'], [8, '5 6 7 8 9 ♥'], [7, '9 9 9 9'], [6, 'K K K 4 4'], [5, '2 6 8 J A ♦'], [4, '5 6 7 8 9'], [3, '7 7 7'], [2, 'J J 3 3'], [1, 'A A'], [0, 'A']].map(([k, x]) => [t('pk.h' + k), x])),
     roulette: () => tbl([t('gd.bet'), t('lb.payout')], [[t('gd.straight'), '36×'], [t('gd.dozen'), '3×'], [t('gd.even'), '2×']]),
     upgrader: () => tbl([t('dice.mult'), t('dice.chance')], [1.5, 2, 5, 10, 100].map(x => [MV.fmtX(x), (99 / x).toFixed(x >= 100 ? 2 : 1) + '%']))
   };

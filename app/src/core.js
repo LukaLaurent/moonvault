@@ -1,9 +1,9 @@
-const MV = window.MV = { VERSION: '2.27.0', games: {}, gameOrder: [], NEW_GAMES: ['pusher', 'sweet', 'alley', 'reef', 'bbattle', 'express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
+const MV = window.MV = { VERSION: '2.28.0', games: {}, gameOrder: [], NEW_GAMES: ['poker', 'pusher', 'sweet', 'alley', 'reef', 'bbattle', 'express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 MV.pick = a => a[Math.floor(MV.rnd() * a.length)];
-MV.LIVE = ['crash', 'roulette', 'blackjack'];
+MV.LIVE = ['crash', 'roulette', 'blackjack', 'poker'];
 MV.isMp = id => !!(MV.games[id] && (MV.games[id].cat || MV.LIVE.includes(id)));
 MV.mpRank = id => MV.games[id].cat === 'duel' ? 1 : 0;
 MV.isClub = id => !!(MV.games[id] && MV.games[id].club);
