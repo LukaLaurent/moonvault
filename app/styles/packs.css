@@ -1,5 +1,5 @@
 .wallet .wbtn.bkb { background: linear-gradient(135deg, #ff6fcf, #8c6bff); color: #fff; border-left: 1px solid rgba(0, 0, 0, .15); }
-@media (max-width: 1280px) { .wallet .wbtn.bkb { display: none !important; } }
+@media (max-width: 1600px) { .wallet .wbtn.bkb { display: none !important; } }
 .bk-ban { background: radial-gradient(circle at 0% 50%, rgba(140, 107, 255, .35), transparent 55%), radial-gradient(circle at 100% 0%, rgba(255, 111, 207, .22), transparent 55%), var(--panel); }
 .bk-ban-a { display: flex; flex: none; padding: 4px 14px 4px 8px; }
 .bk-ban-a .bk-svg { width: 46px; margin-right: -14px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
