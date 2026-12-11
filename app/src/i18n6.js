@@ -5,33 +5,33 @@ Object.assign(MV.L.en, {
   "gs.roulette.2": "Place bets|Numbers, lines and corners between numbers, dozens, columns, colors and more.",
   "wr.title": "Waiting rooms", "wr.sub": "Real players looking for a rival", "wr.now": "Just created", "wr.since": "Waiting for {n} min", "wr.view": "View", "wr.table": "Table {n}", "wr.seats": "{n} of 5 seats taken",
   "wr.none": "No real player is waiting right now. Create a duel and it will show up here for everyone.",
-  "nav.atlas": "Star Atlas",
-  "at.title": "Star Atlas", "at.sub": "Open capsules to collect {n} real objects of the sky: planets, moons, stars, constellations, nebulae, galaxies and the missions that went to see them.",
-  "at.prog": "Collected", "at.sets": "{a} of {b} sets complete", "at.shards": "Star shards", "at.shD": "Duplicates turn into shards. Spend them to create any missing card.",
-  "at.caps": "Capsules", "at.col": "Your collection", "at.tap": "Tap a card to see it",
-  "at.cap.comet": "Comet Capsule", "at.capd.comet": "Cheap and quick. Mostly common finds.",
-  "at.cap.star": "Star Capsule", "at.capd.star": "A real chance at epic and legendary cards.",
-  "at.cap.nova": "Nova Capsule", "at.capd.nova": "Rare or better every time. The best odds for mythic cards.",
-  "at.open1": "Open",
-  "at.r.c": "Common", "at.r.u": "Uncommon", "at.r.r": "Rare", "at.r.e": "Epic", "at.r.l": "Legendary", "at.r.m": "Mythic",
-  "at.s.planet": "Planets", "at.s.dwarf": "Dwarf planets", "at.s.moon": "Moons", "at.s.star": "Stars", "at.s.const": "Constellations", "at.s.nebula": "Nebulae", "at.s.cluster": "Star clusters", "at.s.galaxy": "Galaxies and black holes", "at.s.small": "Comets and asteroids", "at.s.mission": "Space missions",
-  "at.show.all": "All", "at.show.own": "Owned", "at.show.miss": "Missing",
-  "at.noneOwn": "No card from this set yet. Open a capsule to start.", "at.noneMiss": "This set is complete. Well done!",
-  "at.f.diam": "Diameter", "at.f.found": "Discovered", "at.f.orbits": "Orbits", "at.f.const": "Constellation", "at.f.iau": "IAU code", "at.f.desig": "Designation", "at.f.launch": "Launched", "at.f.type": "Type",
-  "at.solar": "Solar System",
-  "at.ty.em": "Emission nebula", "at.ty.snr": "Supernova remnant", "at.ty.pn": "Planetary nebula", "at.ty.dark": "Dark nebula", "at.ty.open": "Open cluster", "at.ty.glob": "Globular cluster",
-  "at.ty.barred": "Barred spiral galaxy", "at.ty.spiral": "Spiral galaxy", "at.ty.irr": "Irregular galaxy", "at.ty.len": "Lenticular galaxy", "at.ty.ell": "Elliptical galaxy", "at.ty.ring": "Ring galaxy", "at.ty.merge": "Merging galaxies", "at.ty.bh": "Black hole",
-  "at.close": "Close", "at.owned": "You own {n}", "at.dupV": "Each duplicate gives {n} shards", "at.missing": "You don't have this card yet.",
-  "at.craft": "Create for {n}", "at.have": "You have {n} shards",
-  "at.new": "New", "at.sum": "{a} new, {b} shards from duplicates", "at.done": "Close", "at.again": "Open {n} more",
-  "at.ban": "Star Atlas", "at.banD": "Collect 337 real wonders of the sky with capsules.", "at.banB": "Open capsules",
-  "lb4.atlas": "Atlas", "lb5.subAt": "Ranked by cards collected in the Star Atlas.",
-  "ach.atlas1": "First Light", "achd.atlas1": "Collect your first Star Atlas card.",
-  "ach.atlas50": "Stargazer", "achd.atlas50": "Collect 50 different Atlas cards.",
-  "ach.atlas150": "Astronomer", "achd.atlas150": "Collect 150 different Atlas cards.",
-  "ach.atlasSet": "Full Set", "achd.atlasSet": "Complete any set of the Star Atlas.",
-  "ach.atlasMyth": "Mythic Find", "achd.atlasMyth": "Get a mythic card.",
-  "ach.atlasAll": "Master of the Sky", "achd.atlasAll": "Complete the whole Star Atlas."
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 });
 Object.assign(MV.L.fr, {
   "dl.botAsk": "Votre duel attend un vrai joueur. Vous pouvez appeler un bot à tout moment pendant l'attente.", "dl.callBot": "Jouer contre un bot", "dl.waitReal": "En attente d'un vrai joueur. Vos pièces sont rendues si personne ne vient d'ici {t}.",
@@ -40,31 +40,31 @@ Object.assign(MV.L.fr, {
   "gs.roulette.2": "Placez vos mises|Numéros, lignes et coins entre les numéros, douzaines, colonnes, couleurs et plus.",
   "wr.title": "Salles d'attente", "wr.sub": "De vrais joueurs cherchent un rival", "wr.now": "Vient d'être créé", "wr.since": "Attend depuis {n} min", "wr.view": "Voir", "wr.table": "Table {n}", "wr.seats": "{n} places prises sur 5",
   "wr.none": "Aucun vrai joueur en attente pour l'instant. Créez un duel et il apparaîtra ici pour tout le monde.",
-  "nav.atlas": "Atlas céleste",
-  "at.title": "Atlas céleste", "at.sub": "Ouvrez des capsules pour collectionner {n} vrais objets du ciel : planètes, lunes, étoiles, constellations, nébuleuses, galaxies et les missions parties les voir.",
-  "at.prog": "Collectées", "at.sets": "{a} séries complètes sur {b}", "at.shards": "Éclats d'étoile", "at.shD": "Les doublons deviennent des éclats. Dépensez-les pour créer n'importe quelle carte manquante.",
-  "at.caps": "Capsules", "at.col": "Votre collection", "at.tap": "Touchez une carte pour la voir",
-  "at.cap.comet": "Capsule Comète", "at.capd.comet": "Pas chère et rapide. Surtout des cartes communes.",
-  "at.cap.star": "Capsule Étoile", "at.capd.star": "Une vraie chance d'avoir des cartes épiques et légendaires.",
-  "at.cap.nova": "Capsule Nova", "at.capd.nova": "Rare ou mieux à chaque fois. Les meilleures chances de cartes mythiques.",
-  "at.open1": "Ouvrir",
-  "at.r.c": "Commune", "at.r.u": "Peu commune", "at.r.r": "Rare", "at.r.e": "Épique", "at.r.l": "Légendaire", "at.r.m": "Mythique",
-  "at.s.planet": "Planètes", "at.s.dwarf": "Planètes naines", "at.s.moon": "Lunes", "at.s.star": "Étoiles", "at.s.const": "Constellations", "at.s.nebula": "Nébuleuses", "at.s.cluster": "Amas d'étoiles", "at.s.galaxy": "Galaxies et trous noirs", "at.s.small": "Comètes et astéroïdes", "at.s.mission": "Missions spatiales",
-  "at.show.all": "Toutes", "at.show.own": "Obtenues", "at.show.miss": "Manquantes",
-  "at.noneOwn": "Aucune carte de cette série pour l'instant. Ouvrez une capsule pour commencer.", "at.noneMiss": "Cette série est complète. Bravo !",
-  "at.f.diam": "Diamètre", "at.f.found": "Découverte", "at.f.orbits": "Orbite", "at.f.const": "Constellation", "at.f.iau": "Code UAI", "at.f.desig": "Désignation", "at.f.launch": "Lancement", "at.f.type": "Type",
-  "at.solar": "Système solaire",
-  "at.ty.em": "Nébuleuse en émission", "at.ty.snr": "Rémanent de supernova", "at.ty.pn": "Nébuleuse planétaire", "at.ty.dark": "Nébuleuse obscure", "at.ty.open": "Amas ouvert", "at.ty.glob": "Amas globulaire",
-  "at.ty.barred": "Galaxie spirale barrée", "at.ty.spiral": "Galaxie spirale", "at.ty.irr": "Galaxie irrégulière", "at.ty.len": "Galaxie lenticulaire", "at.ty.ell": "Galaxie elliptique", "at.ty.ring": "Galaxie annulaire", "at.ty.merge": "Galaxies en fusion", "at.ty.bh": "Trou noir",
-  "at.close": "Fermer", "at.owned": "Vous en avez {n}", "at.dupV": "Chaque doublon donne {n} éclats", "at.missing": "Vous n'avez pas encore cette carte.",
-  "at.craft": "Créer pour {n}", "at.have": "Vous avez {n} éclats",
-  "at.new": "Nouvelle", "at.sum": "{a} nouvelles, {b} éclats grâce aux doublons", "at.done": "Fermer", "at.again": "En ouvrir {n} de plus",
-  "at.ban": "Atlas céleste", "at.banD": "Collectionnez 337 merveilles du ciel avec des capsules.", "at.banB": "Ouvrir des capsules",
-  "lb4.atlas": "Atlas", "lb5.subAt": "Classement par cartes collectionnées dans l'Atlas céleste.",
-  "ach.atlas1": "Première lumière", "achd.atlas1": "Obtenez votre première carte de l'Atlas céleste.",
-  "ach.atlas50": "Contemplateur d'étoiles", "achd.atlas50": "Collectionnez 50 cartes différentes de l'Atlas.",
-  "ach.atlas150": "Astronome", "achd.atlas150": "Collectionnez 150 cartes différentes de l'Atlas.",
-  "ach.atlasSet": "Série complète", "achd.atlasSet": "Complétez une série de l'Atlas céleste.",
-  "ach.atlasMyth": "Trouvaille mythique", "achd.atlasMyth": "Obtenez une carte mythique.",
-  "ach.atlasAll": "Maître du ciel", "achd.atlasAll": "Complétez tout l'Atlas céleste."
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 });

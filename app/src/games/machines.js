@@ -49,9 +49,9 @@ MV.Machines = (() => {
       pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', '*']
     },
     miner: {
-      kind: 'reel', logo: 'Crystal <b>Mine</b>', filler: '....w.i..g.T', scat: ['*'], need: { '*': 3 }, hl: '#ffd45a', col: ['#c9761f', '#4a2410'], cols: ['#ffd45a', '#59e0ff', '#fff'], icon: { fs: '*' },
-      frame: ['rgba(30,20,22,.86)', 'rgba(24,10,50,.88)'], rim: ['#e0b070', '#5a3818', '#e0b070'], dust: '#ffe0a0', max: '5,000×', bg: 'radial-gradient(circle at 50% 30%, #ffe0a0, transparent 60%), linear-gradient(160deg, #b0702a, #2a1438)', card: ['c1', 'd', 'b4'],
-      rows: T => T.val.map((v, i) => ['b' + i, [T.hp[i], num(v)]]), head: ['', ''], extra: ['w', 'i', 'g', 'd', 'T', 'c0', '*']
+      kind: 'reel', logo: 'Crystal <b>Mine</b>', filler: '..w.i.w.g.T.', scat: ['*'], need: { '*': 3 }, hl: '#ffd45a', col: ['#c9761f', '#4a2410'], cols: ['#ffd45a', '#59e0ff', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(30,20,22,.86)', 'rgba(24,10,50,.88)'], rim: ['#e0b070', '#5a3818', '#e0b070'], dust: '#ffe0a0', max: '10,000×', bg: 'radial-gradient(circle at 50% 30%, #ffe0a0, transparent 60%), linear-gradient(160deg, #b0702a, #2a1438)', card: ['c1', 'd', 'b4'],
+      rows: T => T.val.map((v, i) => [T.art[i], [T.hp[i], num(v * T.k[0])]]), head: ['', ''], extra: ['w', 'i', 'g', 'd', 'T', 'R', 'j', 'c0', '*']
     }
   });
   Object.assign(DEF, {
@@ -116,6 +116,23 @@ MV.Machines = (() => {
       kind: 'reel', logo: 'Kraken <b>Deep</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#7af0ff', col: ['#0a8aa0', '#04202a'], cols: ['#7af0ff', '#ff9ac8', '#fff'], icon: { fs: '*' },
       frame: ['rgba(2,20,30,.84)', 'rgba(20,2,24,.88)'], rim: ['#c0fff8', '#2a6a8a', '#c0fff8'], dust: '#c8f4ff', rise: true, max: '25,000×', bg: 'radial-gradient(circle at 50% 30%, #a0f0ff, transparent 55%), linear-gradient(160deg, #0a6a8a, #04101a)', card: ['a', 'c', 'b'],
       pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', '*']
+    }
+  });
+  Object.assign(DEF, {
+    sweet: {
+      kind: 'drop', logo: 'Sweet <b>Paradise</b>', filler: 'abcdefghi', scat: ['*'], need: { '*': 4 }, hl: '#fff3a8', col: ['#ff6ab8', '#7a2ac0'], cols: ['#ff5aa0', '#ffe03a', '#3ac0ff', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(120,40,140,.5)', 'rgba(70,6,90,.72)'], rim: ['#ffffff', '#ff6ab8', '#ffffff'], dust: '#ffffff', rise: true, max: '25,000×', bg: 'radial-gradient(circle at 50% 30%, #fff0fa, transparent 60%), linear-gradient(160deg, #7ad0ff, #ff6ab8)', card: ['i', '*', 'f'],
+      pay: ['i', 'h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'], head: ['8+', '10+', '12+'], extra: ['o2', '*']
+    },
+    alley: {
+      kind: 'drop', logo: 'Alley <b>Cat</b>', filler: 'abcdefgh', scat: ['*'], need: { '*': 3 }, hl: '#fff3a8', col: ['#4a5ad0', '#1a1440'], cols: ['#ffd45a', '#ff5a9a', '#5ad8ff', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(14,14,44,.84)', 'rgba(26,10,56,.86)'], rim: ['#ffe9a0', '#5a5ad0', '#ffe9a0'], dust: '#fff3c0', max: '10,000×', bg: 'radial-gradient(circle at 50% 30%, #c0c8ff, transparent 60%), linear-gradient(160deg, #4a5ad0, #1a1440)', card: ['h', 'R', 'P'],
+      pay: ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'], pick: [0, 2, 4, 5, 6], head: ['5', '7', '9', '11', '13+'], extra: ['W', 'R', 'co2', 'X', 'P', '*']
+    },
+    reef: {
+      kind: 'reel', logo: 'Razor <b>Reef</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#8affe0', col: ['#1a9ad0', '#042a52'], cols: ['#8affe0', '#fff', '#5ad8ff'], icon: { fs: '*' },
+      frame: ['rgba(2,30,56,.82)', 'rgba(2,8,26,.88)'], rim: ['#d0fbff', '#1a7ab0', '#d0fbff'], dust: '#d0fbff', rise: true, max: '20,000×', bg: 'radial-gradient(circle at 50% 30%, #c0f8ff, transparent 60%), linear-gradient(160deg, #2ab0e0, #042a52)', card: ['a', 'M', 'b'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', 'M', 'co2', '*']
     }
   });
   const VOL = { dragon: 3, temple: 3, frost: 3, carnival: 3 };

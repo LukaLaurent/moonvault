@@ -30,7 +30,7 @@
       const a = c.animate([{ transform: 'translateY(0) rotateY(0deg) scale(1)' }, { transform: `translateY(-70px) rotateY(${end * 0.55}deg) scale(1.15)`, offset: 0.45 }, { transform: `translateY(0) rotateY(${end}deg) scale(1)` }], { duration: dur, easing: 'cubic-bezier(.3,.1,.25,1)', fill: 'forwards' });
       shd.animate([{ transform: 'scale(1)', opacity: .5 }, { transform: 'scale(.6)', opacity: .2, offset: .45 }, { transform: 'scale(1)', opacity: .5 }], { duration: dur, fill: 'forwards' });
       let tk = 0; const iv = setInterval(() => { if (++tk < turns * 2) MV.audio.play('tick'); }, dur / (turns * 2.2));
-      await a.finished.catch(() => { });
+      await Promise.race([a.finished.catch(() => { }), MV.sleep(dur + 150)]);
       clearInterval(iv); MV.audio.play('coin');
       sh.insertAdjacentHTML('beforeend', `<div class="cf-land">${sideName(r)}</div>`);
       await D.sleep(500);

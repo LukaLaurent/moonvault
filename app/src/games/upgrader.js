@@ -39,8 +39,8 @@ MV.register({
     const sync = () => {
       st.m = MV.clamp(Math.round(st.m * 100) / 100, 1.1, 1000);
       const ch = 99 / st.m, k = tier(st.m), a = bp ? bp.amt() : 0;
-      $('.uM', stage).value = st.m.toFixed(2);
-      $('.uC', stage).value = ch.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+      UI.put($('.uM', stage), st.m.toFixed(2));
+      UI.put($('.uC', stage), ch.toFixed(4).replace(/0+$/, '').replace(/\.$/, ''));
       $('.upCh', stage).textContent = (ch >= 10 ? ch.toFixed(1) : ch.toFixed(2)) + '%';
       $('.upFrom', stage).innerHTML = UI.money(a);
       $('.upTo', stage).innerHTML = UI.money(Math.floor(a * st.m));
@@ -53,8 +53,8 @@ MV.register({
       MV.persist();
     };
     stage.querySelectorAll('.up-p').forEach(b => b.addEventListener('click', () => { if (busy) return; st.m = +b.dataset.m; sync(); }));
-    $('.uM', stage).addEventListener('change', e => { st.m = parseFloat(e.target.value) || 2; sync(); });
-    $('.uC', stage).addEventListener('change', e => { const c = MV.clamp(parseFloat(e.target.value) || 49.5, 0.099, 90); st.m = 99 / c; sync(); });
+    UI.live($('.uM', stage), (v, typing) => { if (typing && !(v > 0)) return; st.m = v || 2; sync(); });
+    UI.live($('.uC', stage), (v, typing) => { if (typing && !(v > 0)) return; const c = MV.clamp(v || 49.5, 0.099, 90); st.m = 99 / c; sync(); });
     const spin = (target, dur) => new Promise(res => {
       const a0 = ang, t0 = performance.now();
       const step = n => {

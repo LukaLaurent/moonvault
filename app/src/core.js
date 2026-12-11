@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '2.24.1', games: {}, gameOrder: [], NEW_GAMES: ['bbattle', 'express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
+const MV = window.MV = { VERSION: '2.25.0', games: {}, gameOrder: [], NEW_GAMES: ['sweet', 'alley', 'reef', 'bbattle', 'express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -15,6 +15,7 @@ MV.reelList = () => MV.gameOrder.filter(MV.isReel);
 MV.isNew = id => (MV.NEW_GAMES || []).includes(id) && !((MV.ls && MV.ls.get('moonvault.seen')) || []).includes(id);
 MV.markSeen = id => { if (!MV.isNew(id)) return; const a = MV.ls.get('moonvault.seen') || []; a.push(id); MV.ls.put('moonvault.seen', a); };
 MV.sleep = ms => new Promise(r => setTimeout(r, ms));
+MV.awake = async () => { while (document.hidden && MV.save.opt.bg === false) await MV.sleep(400); };
 MV.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 MV.log = (level, msg) => { if (!/^(localhost|127.)/.test(location.hostname)) return; try { fetch('/api/log', { method: 'POST', body: JSON.stringify({ level, msg }) }); } catch (e) { } };
@@ -48,7 +49,7 @@ MV.tierOf = E.tierOf;
 MV.ACH = E.ACH;
 MV.SHARED = E.SHARED;
 
-MV.defOpt = () => ({ lang: (navigator.language || 'en').startsWith('fr') ? 'fr' : 'en', theme: 'system', sound: true, fast: false, vol: 0.6 });
+MV.defOpt = () => ({ lang: (navigator.language || 'en').startsWith('fr') ? 'fr' : 'en', theme: 'system', sound: true, fast: false, vol: 0.6, bg: true });
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const lsPut = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 MV.ls = { get: lsGet, put: lsPut };

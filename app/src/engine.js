@@ -1,9 +1,9 @@
 (function () {
-  const M = globalThis.MVMath, AT = globalThis.MVAtlas;
-  const E = { API: 15 };
+  const M = globalThis.MVMath;
+  const E = { API: 16 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'express'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'sweet', 'alley', 'reef', 'express'];
   E.REELS = M.REEL_IDS;
   E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'bbattle'];
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
@@ -18,19 +18,19 @@
     { id: 'obsidian', need: 200000000, rb: 0.09, bonus: 2000000, daily: 200000, col: '#b48cff' },
     { id: 'celestial', need: 1000000000, rb: 0.1, bonus: 8000000, daily: 300000, col: '#ff8fd8' }
   ];
-  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, express: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
+  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, sweet: 0.04, alley: 0.04, reef: 0.04, express: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
 
   E.fresh = now => ({
     v: 1, created: now, bal: 100000,
     st: { bets: 0, wins: 0, wager: 0, profit: 0, bestMult: 0, bigWin: 0, streak: 0, bestStreak: 0, low: false, peak: 100000, wDay: 0, claimed: 0 },
     g: {}, hist: [], curve: [100000], vip: 0, rb: 0, rbTot: 0, refill: 0, ach: {}, c: {}, n: 0, mp: 0, mpTot: 0,
-    gift: { day: '', streak: 0 }, fsN: 0, fsWon: 0, whN: 0, rfd: 1, live: {}, col: {}, sh: 0, capN: {}, cards: [], cdN: 0, bkAt: 0, bkN: 0, bkTop: 0
+    gift: { day: '', streak: 0 }, fsN: 0, fsWon: 0, whN: 0, rfd: 1, live: {}, cards: [], cdN: 0, bkAt: 0, bkN: 0, bkTop: 0
   });
   E.norm = (s, now) => {
     const f = E.fresh(now || Date.now()), old = s.rfd == null;
     for (const k in f) if (s[k] == null) s[k] = f[k];
-    delete s.up; delete s.tk; delete s.tkLast;
+    for (const k of ['up', 'tk', 'tkLast', 'col', 'sh', 'capN']) delete s[k];
     if (old) { s.rfd = 1; const sp = Math.max(0, Math.round((s.mpTot || 0) - (s.mp || 0))); if (sp > 0) { s.rfAmt = sp * 100000; s.bal += s.rfAmt; } }
     for (const k of ['st', 'gift']) for (const j in f[k]) if (s[k][j] == null) s[k][j] = f[k][j];
     return s;
@@ -178,38 +178,7 @@
     { id: 'comeback', ic: 'heart', r: 50000, go: s => [s.c.comeback || 0, 1] },
     { id: 'rich', ic: 'vault', r: 500000, go: s => [s.st.peak, 100000000] },
     { id: 'night', ic: 'moon', r: 20000, go: s => [s.c.night || 0, 1] },
-    { id: 'atlas1', ic: 'atlas', r: 10000, go: s => [E.colN(s), 1] },
-    { id: 'atlas50', ic: 'atlas', r: 100000, go: s => [E.colN(s), 50] },
-    { id: 'atlas150', ic: 'atlas', r: 500000, go: s => [E.colN(s), 150] },
-    { id: 'atlasSet', ic: 'atlas', r: 250000, go: s => [E.setsDone(s), 1] },
-    { id: 'atlasMyth', ic: 'atlas', r: 1000000, go: s => [AT.POOL.m.filter(id => s.col[id]).length ? 1 : 0, 1] },
-    { id: 'atlasAll', ic: 'atlas', r: 10000000, go: s => [E.colN(s), AT.ITEMS.length] }
   ];
-  E.colN = s => AT.ITEMS.reduce((a, i) => a + (s.col[i.id] ? 1 : 0), 0);
-  E.setsDone = s => AT.SETS.filter(set => AT.ITEMS.every(i => i.set !== set || s.col[i.id])).length;
-  E.cap = (x, k, n) => {
-    const C = AT.CAPS.find(c => c.id === k), s = x.s; n = [1, 5, 10].includes(+n) ? +n : 1;
-    if (!C) throw err('cap');
-    if (C.price * n > s.bal) throw err('funds');
-    s.bal -= C.price * n; s.capN[k] = (s.capN[k] || 0) + n;
-    const got = [];
-    for (let i = 0; i < n; i++) {
-      const id = AT.roll(k, x.rnd), it = AT.BY[id], dup = !!s.col[id];
-      s.col[id] = (s.col[id] || 0) + 1;
-      const sh = dup ? AT.DUP[it.r] : 0; s.sh += sh;
-      got.push({ id, dup, sh });
-    }
-    E.checkAch(x);
-    return { got };
-  };
-  E.craft = (x, id) => {
-    const it = AT.BY[id], s = x.s;
-    if (!it) throw err('pick');
-    if (s.col[id]) throw err('owned');
-    const c = AT.CRAFT[it.r]; if (s.sh < c) throw err('shards');
-    s.sh -= c; s.col[id] = 1; E.checkAch(x);
-    return { id };
-  };
   E.achProg = (s, a) => { const [c, m] = a.go(s); return { c: Math.min(c, m), m, done: c >= m }; };
   E.checkAch = x => {
     if (x.achBusy) return; x.achBusy = true;
@@ -537,8 +506,6 @@
       case 'pack': return E.pack(x, String(b.k || ''));
       case 'cdplay': return E.cardPlay(x, b.id);
       case 'cdsell': return E.cardSells(x, b.ids);
-      case 'cap': return E.cap(x, String(b.k || ''), b.n);
-      case 'craft': return E.craft(x, String(b.id || ''));
     }
     throw err('action');
   };

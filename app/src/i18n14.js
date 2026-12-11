@@ -1,0 +1,54 @@
+Object.assign(MV.L.en, {
+  "set.bg": "Keep playing in the background", "set.bgD": "Games and auto mode go on when you switch tabs.",
+  "mx.floor": "Floor",
+  "gd.miner": "Dig, blow up, open chests", "gi.miner": "Pickaxes, drills and dynamite fall on the rocks below. Dig all the way down to open chests, and grab the crystals on the way.",
+  "gs.miner.1": "Spin|Tools dig into the column below them. If it is already empty, they move to the nearest one.", "gs.miner.2": "Break|Every broken block pays. Pink crystals pay the amount written on them.", "gs.miner.3": "Open|Dig a whole column to open its chest and multiply the win.",
+  "gt.miner.1": "Chests add up: 2× and 5× make 7×.", "gt.miner.2": "Clear the five columns to reach the next floor, where blocks pay double, then triple.",
+  "mx.miner.note": "Broken blocks pay, crystals pay more and chests multiply. 3 lanterns start the free spins.", "mx.miner.fsD": "Broken blocks stay broken. Clear everything to reach the next floor. The chests multiply it all at the end.",
+  "mx.miner.how": "Tools dig the column below them. A block pays when it breaks, and chests multiply the whole win.", "mx.miner.x.T": "Dynamite, 3 hits on its column and 2 on each side.", "mx.miner.x.R": "Drill, digs a whole column at once.", "mx.miner.x.j": "Crystal, pays the amount shown when its block breaks.", "mx.miner.x.c0": "A chest opens when its column is cleared: 2× to 100×.",
+
+  "g.sweet": "Sweet Paradise", "gd.sweet": "Bombs up to 1,000×", "gi.sweet": "Fruits and candies pay anywhere and tumble. In the free spins, candy bombs multiply the win by up to 1,000×.",
+  "gs.sweet.1": "Spin|Get 8 or more of the same symbol, anywhere on the screen.", "gs.sweet.2": "Tumble|Winners pop and new symbols fall in, until nothing wins.", "gs.sweet.3": "Free spins|4 lollipops give 10 spins with candy bombs. Their multipliers add up.",
+  "gt.sweet.1": "Bombs only land during the free spins, and only count on a winning spin.", "gt.sweet.2": "3 lollipops during the free spins add 5 more spins.",
+  "mx.sweet.note": "8 or more identical symbols pay anywhere. 4 lollipops start the free spins.", "mx.sweet.fs": "Candy Rain", "mx.sweet.fsD": "Candy bombs from 2× to 1,000× add up and multiply the whole spin.",
+  "mx.sweet.how": "Symbols pay anywhere on the screen and winners are replaced.", "mx.sweet.x.bonus": "4, 5 or 6 pay 3×, 5× or 100× and start 10 free spins. 3 during the free spins add 5.", "mx.sweet.x.o2": "Candy bomb, 2× to 1,000×. Free spins only.",
+
+  "g.alley": "Alley Cat", "gd.alley": "Follow the rainbow", "gi.alley": "Wins leave golden squares behind. When a rainbow lands, they all turn into coins, clovers and pots of gold.",
+  "gs.alley.1": "Spin|Connect 5 or more identical symbols. Winners are replaced by new ones.", "gs.alley.2": "Paint|Every winning spot becomes a golden square.", "gs.alley.3": "Rainbow|A rainbow turns all the golden squares into prizes.",
+  "gt.alley.1": "Clovers multiply every coin, and a pot of gold collects them all.", "gt.alley.2": "In the free spins golden squares stay until the end, so each rainbow pays more than the last.",
+  "mx.alley.note": "Wins paint golden squares, rainbows reveal them. 3 moons start the free spins.", "mx.alley.fs": "Midnight Heist", "mx.alley.fsD": "Golden squares stay until the end, and rainbows come more often.",
+  "mx.alley.how": "5 or more identical symbols side by side pay and leave golden squares. A rainbow reveals the prizes under them.", "mx.alley.x.wild": "The paw replaces any symbol in a group.", "mx.alley.x.R": "Rainbow, reveals every golden square.", "mx.alley.x.co2": "Coins pay the amount shown, from 0.1× to 500×.", "mx.alley.x.X": "Clover, multiplies all the coins by 2× to 10×.", "mx.alley.x.P": "Pot of gold, pays the value of all the coins once more.", "mx.alley.x.bonus": "3, 4 or 5 moons start 8, 10 or 12 free spins. 3 during the free spins add 3.",
+
+  "g.reef": "Razor Reef", "gd.reef": "Nudging seaweed", "gi.reef": "Stacks of seaweed slide down one step at a time. Each step is a free respin that raises the multiplier.",
+  "gs.reef.1": "Spin|Match symbols on reels side by side, from the left, in 1,024 ways.", "gs.reef.2": "Nudge|Seaweed reveals one symbol, then slides down for a respin with 1 more on the multiplier.", "gs.reef.3": "Free spins|3 sea mines give 8 spins where the multiplier never resets.",
+  "gt.reef.1": "Seaweed can hide coins worth up to 500×, and the multiplier counts on them too.", "gt.reef.2": "The free spins always start with seaweed on reels 2 and 4.",
+  "mx.reef.note": "Seaweed nudges down and raises the multiplier. 3 sea mines start the free spins.", "mx.reef.fs": "Feeding Frenzy", "mx.reef.fsD": "Seaweed on reels 2 and 4 to start, and a multiplier up to 50× that never resets.",
+  "mx.reef.how": "Match symbols on reels side by side, from the left. The amount shown is paid for each way. Wins under 0.1× are not paid.", "mx.reef.x.wild": "The trident is wild on reels 2 to 5.", "mx.reef.x.M": "Seaweed, all turn into the same symbol or into coins, then slide down.", "mx.reef.x.co2": "Coins pay the amount shown.", "mx.reef.x.bonus": "3, 4 or 5 sea mines start 8, 10 or 12 free spins."
+});
+Object.assign(MV.L.fr, {
+  "set.bg": "Continuer en arrière-plan", "set.bgD": "Les jeux et le mode auto continuent quand vous changez d'onglet.",
+  "mx.floor": "Étage",
+  "gd.miner": "Creusez, dynamitez, ouvrez", "gi.miner": "Pioches, foreuses et dynamite tombent sur les roches. Creusez jusqu'au fond pour ouvrir les coffres et ramassez les cristaux au passage.",
+  "gs.miner.1": "Lancez|Les outils creusent la colonne en dessous. Si elle est déjà vide, ils passent à la plus proche.", "gs.miner.2": "Cassez|Chaque bloc cassé paie. Les cristaux roses paient le montant affiché.", "gs.miner.3": "Ouvrez|Creusez toute une colonne pour ouvrir son coffre et multiplier le gain.",
+  "gt.miner.1": "Les coffres s'additionnent : 2× et 5× font 7×.", "gt.miner.2": "Videz les cinq colonnes pour atteindre l'étage suivant, où les blocs paient le double, puis le triple.",
+  "mx.miner.note": "Les blocs cassés paient, les cristaux paient plus et les coffres multiplient. 3 lanternes lancent les tours gratuits.", "mx.miner.fsD": "Les blocs cassés le restent. Videz tout pour atteindre l'étage suivant. Les coffres multiplient le tout à la fin.",
+  "mx.miner.how": "Les outils creusent la colonne en dessous. Un bloc paie quand il casse, et les coffres multiplient tout le gain.", "mx.miner.x.T": "Dynamite, 3 coups sur sa colonne et 2 de chaque côté.", "mx.miner.x.R": "Foreuse, creuse une colonne entière d'un coup.", "mx.miner.x.j": "Cristal, paie le montant affiché quand son bloc casse.", "mx.miner.x.c0": "Un coffre s'ouvre quand sa colonne est vidée : 2× à 100×.",
+
+  "g.sweet": "Sweet Paradise", "gd.sweet": "Des bombes jusqu'à 1 000×", "gi.sweet": "Fruits et bonbons paient partout et retombent en cascade. En tours gratuits, des bombes multiplient le gain jusqu'à 1 000×.",
+  "gs.sweet.1": "Lancez|Obtenez 8 symboles identiques ou plus, n'importe où sur l'écran.", "gs.sweet.2": "Cascade|Les gagnants éclatent et d'autres tombent, tant qu'il y a un gain.", "gs.sweet.3": "Tours gratuits|4 sucettes donnent 10 tours avec des bombes. Leurs multiplicateurs s'additionnent.",
+  "gt.sweet.1": "Les bombes ne tombent qu'en tours gratuits et ne comptent que sur un tour gagnant.", "gt.sweet.2": "3 sucettes pendant les tours gratuits ajoutent 5 tours.",
+  "mx.sweet.note": "8 symboles identiques ou plus paient partout. 4 sucettes lancent les tours gratuits.", "mx.sweet.fs": "Pluie de bonbons", "mx.sweet.fsD": "Des bombes de 2× à 1 000× s'additionnent et multiplient tout le tour.",
+  "mx.sweet.how": "Les symboles paient partout sur l'écran et les gagnants sont remplacés.", "mx.sweet.x.bonus": "4, 5 ou 6 paient 3×, 5× ou 100× et lancent 10 tours gratuits. 3 pendant les tours gratuits en ajoutent 5.", "mx.sweet.x.o2": "Bombe, 2× à 1 000×. En tours gratuits seulement.",
+
+  "g.alley": "Alley Cat", "gd.alley": "Suivez l'arc-en-ciel", "gi.alley": "Les gains laissent des cases dorées. Quand un arc-en-ciel tombe, elles deviennent des pièces, des trèfles et des chaudrons d'or.",
+  "gs.alley.1": "Lancez|Reliez 5 symboles identiques ou plus. Les gagnants sont remplacés.", "gs.alley.2": "Dorez|Chaque case gagnante devient une case dorée.", "gs.alley.3": "Arc-en-ciel|Un arc-en-ciel change toutes les cases dorées en prix.",
+  "gt.alley.1": "Les trèfles multiplient toutes les pièces, et un chaudron les ramasse toutes.", "gt.alley.2": "En tours gratuits les cases dorées restent jusqu'à la fin : chaque arc-en-ciel paie plus que le précédent.",
+  "mx.alley.note": "Les gains dorent les cases, les arcs-en-ciel les révèlent. 3 lunes lancent les tours gratuits.", "mx.alley.fs": "Casse de minuit", "mx.alley.fsD": "Les cases dorées restent jusqu'à la fin et les arcs-en-ciel sont plus fréquents.",
+  "mx.alley.how": "5 symboles identiques ou plus côte à côte paient et laissent des cases dorées. Un arc-en-ciel révèle les prix.", "mx.alley.x.wild": "La patte remplace n'importe quel symbole d'un groupe.", "mx.alley.x.R": "Arc-en-ciel, révèle toutes les cases dorées.", "mx.alley.x.co2": "Les pièces paient le montant affiché, de 0,1× à 500×.", "mx.alley.x.X": "Trèfle, multiplie toutes les pièces de 2× à 10×.", "mx.alley.x.P": "Chaudron d'or, paie une fois de plus la valeur de toutes les pièces.", "mx.alley.x.bonus": "3, 4 ou 5 lunes lancent 8, 10 ou 12 tours gratuits. 3 pendant les tours gratuits en ajoutent 3.",
+
+  "g.reef": "Razor Reef", "gd.reef": "Les algues glissent", "gi.reef": "Des piles d'algues descendent case par case. Chaque pas offre une relance qui augmente le multiplicateur.",
+  "gs.reef.1": "Lancez|Alignez des symboles sur des rouleaux voisins depuis la gauche, de 1 024 façons.", "gs.reef.2": "Glissez|Les algues révèlent un symbole, puis descendent pour une relance avec 1 de plus au multiplicateur.", "gs.reef.3": "Tours gratuits|3 mines donnent 8 tours où le multiplicateur ne redescend jamais.",
+  "gt.reef.1": "Les algues peuvent cacher des pièces jusqu'à 500×, et le multiplicateur s'y applique aussi.", "gt.reef.2": "Les tours gratuits commencent toujours avec des algues sur les rouleaux 2 et 4.",
+  "mx.reef.note": "Les algues descendent et augmentent le multiplicateur. 3 mines lancent les tours gratuits.", "mx.reef.fs": "Frénésie", "mx.reef.fsD": "Des algues sur les rouleaux 2 et 4 au départ, et un multiplicateur jusqu'à 50× qui ne redescend jamais.",
+  "mx.reef.how": "Alignez des symboles sur des rouleaux voisins depuis la gauche. Le montant affiché est payé pour chaque façon. Les gains sous 0,1× ne sont pas payés.", "mx.reef.x.wild": "Le trident est joker sur les rouleaux 2 à 5.", "mx.reef.x.M": "Algues, toutes deviennent le même symbole ou des pièces, puis descendent.", "mx.reef.x.co2": "Les pièces paient le montant affiché.", "mx.reef.x.bonus": "3, 4 ou 5 mines lancent 8, 10 ou 12 tours gratuits."
+});

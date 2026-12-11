@@ -29,15 +29,15 @@ MV.register({
       fill.style.background = st.over ? `linear-gradient(90deg, var(--red) ${p}%, var(--mint) ${p}%)` : `linear-gradient(90deg, var(--mint) ${p}%, var(--red) ${p}%)`;
       $('.dTgt', stage).textContent = st.tgt.toFixed(2);
       $('.d-flip', stage).closest('.fld').querySelector('label span').textContent = st.over ? t('dice.rollOver') : t('dice.rollUnder');
-      if (skip !== 'm') $('.dMult', stage).value = mult().toFixed(4);
-      if (skip !== 'c') $('.dChance', stage).value = chance().toFixed(2);
+      if (skip !== 'm') UI.put($('.dMult', stage), mult().toFixed(4));
+      if (skip !== 'c') UI.put($('.dChance', stage), chance().toFixed(2));
       if (bp) bp.extra.querySelector('.pw').innerHTML = UI.money(Math.floor(bp.amt() * mult()) - bp.amt());
       MV.persist();
     };
     range.addEventListener('input', () => { st.tgt = MV.clamp(+range.value, 2, 98); sync(); MV.audio.play('tick'); });
     $('.d-flip', stage).addEventListener('click', () => { st.over = !st.over; st.tgt = 100 - st.tgt; sync(); MV.audio.play('click'); });
-    $('.dMult', stage).addEventListener('change', e => { const m = MV.clamp(parseFloat(e.target.value) || 2, 1.0102, 49.5); const c = 99 / m; st.tgt = st.over ? 100 - c : c; sync(); });
-    $('.dChance', stage).addEventListener('change', e => { const c = MV.clamp(parseFloat(e.target.value) || 50, 2, 98); st.tgt = st.over ? 100 - c : c; sync(); });
+    UI.live($('.dMult', stage), (v, typing) => { if (typing && !(v > 0)) return; const m = MV.clamp(v || 2, 1.0102, 49.5); const c = 99 / m; st.tgt = st.over ? 100 - c : c; sync(); });
+    UI.live($('.dChance', stage), (v, typing) => { if (typing && !(v > 0)) return; const c = MV.clamp(v || 50, 2, 98); st.tgt = st.over ? 100 - c : c; sync(); });
 
     bp = UI.betPanel(panel, {
       game: 'dice', auto: true, label: t('bp.bet'),

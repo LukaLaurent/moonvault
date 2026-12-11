@@ -84,8 +84,9 @@
     return `<div class="card at-ban bk-ban" data-go="boosters" tabindex="0"><div class="bk-ban-a">${pack('nebula')}${pack('moon')}${pack('galaxy')}</div><div class="at-ban-t"><b>${t('bk.ban')}</b><span class="mut">${t(n ? 'bk.banR' : 'bk.banD')}</span></div><button class="btn gold">${MV.icon('packs')}${t(n ? 'bk.top' : 'bk.open')}</button></div>`;
   };
 
-  let ov = null, busy = false;
-  const close = () => { if (ov) { ov.remove(); ov = null; } };
+  let ov = null, busy = false, late = null;
+  const flush = () => { if (late && !busy && !ov) { const f = late; late = null; f(); } };
+  const close = again => { if (ov) { ov.remove(); ov = null; } if (!again) flush(); };
   const fail = code => {
     if (code === 'full') { MV.audio.play('err'); UI.toast(t('bk.full'), t('bk.fullD', { n: E.BK.max }), 'info', 'packs', 4500); }
     else if (code !== 'wait') MV.B.fail(code);
@@ -97,11 +98,11 @@
     const p = E.PACKS.find(q => q.id === k);
     let r; try { r = await MV.B.pack(k); } finally { busy = false; }
     UI.renderSide(); UI.syncWh();
-    if (r.error) return fail(r.error);
-    if (UI.route === 'boosters') show(p, r.got);
+    if (r.error) { close(); return fail(r.error); }
+    if (UI.route === 'boosters') show(p, r.got); else late = null;
   };
   const show = (p, got) => {
-    close();
+    close(true);
     const top = rank(got[got.length - 1].r), left = new Set(got.map((_, i) => i));
     const me = ov = document.createElement('div');
     const alive = () => ov === me;
@@ -116,7 +117,7 @@
       $('.bk-foot', me).innerHTML = `<div class="bk-sum">${t('bk.got', { v: coin(MV.fmt(total)) })}</div><div class="bk-acts"><button class="btn big bk-done">${t('bk.keep')}</button><button class="btn gold big bk-more" ${can(p) ? '' : 'disabled'}>${MV.icon('packs')}${p.free ? t('bk.freeN', { n: P.free() }) : `${t('bk.again')} ${price(p)}`}</button></div>`;
       const more = $('.bk-more', me);
       $('.bk-done', me).onclick = () => { MV.audio.play('click'); close(); };
-      more.onclick = () => { MV.audio.play('click'); more.disabled = true; close(); open(p.id); };
+      more.onclick = () => { MV.audio.play('click'); more.disabled = true; open(p.id); };
     };
     const reveal = i => {
       if (!left.has(i)) return; left.delete(i);
@@ -181,6 +182,7 @@
       });
     };
     const draw = () => {
+      if (busy || ov) { late = draw; return; }
       const L = list().sort((p, q) => sort === 'n' ? q.id - p.id : sort === 'w' ? E.cardWorth(q) - E.cardWorth(p) : rank(q.r) - rank(p.r) || E.cardWorth(q) - E.cardWorth(p));
       mine.innerHTML = `<div class="bk-mh"><h2>${MV.icon('packs')}${t('bk.mine')} <span class="mut num">${L.length}/${E.BK.max}</span></h2>${L.length ? `<div class="bk-mc"><div class="seg sm">${['r', 'w', 'n'].map(k => `<button data-sort="${k}" class="${k === sort ? 'on' : ''}">${t('bk.s.' + k)}</button>`).join('')}</div><button class="btn bk-sa">${t('bk.sellAll')}</button></div>` : ''}</div>${L.length ? `<div class="bk-grid">${L.map(c => `<div class="bk-cell">${face(c)}<button class="btn gold" data-pl="${c.id}">${MV.icon('slots')}${t('bk.play')}</button><button class="btn bk-sl" data-sl="${c.id}">${t('bk.sell')} ${MV.fmtShort(E.cardSell(c))}</button></div>`).join('')}</div>` : `<div class="empty"><img src="assets/nova-icon.svg" alt="">${t('bk.none')}</div>`}`;
     };
@@ -202,7 +204,7 @@
     };
     shelf(); draw();
     const iv = setInterval(shelf, 1000), o1 = MV.on('cards', draw), o2 = MV.on('bal', shelf);
-    return { destroy() { clearInterval(iv); o1(); o2(); close(); } };
+    return { destroy() { clearInterval(iv); o1(); o2(); late = null; close(true); } };
   };
   let was = null;
   setInterval(() => { if (!MV.save) return; const n = P.free(); if (was !== null && n !== was) { UI.renderSide(); UI.syncWh(); } was = n; }, 15000);

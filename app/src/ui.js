@@ -131,7 +131,6 @@ UI.renderSide = () => {
     <div class="nav-sec"><div class="nav-h">${t('nav.club')}</div>
       ${club}
       ${a('vip', MV.icon('medal'), t('nav.vip'), pend ? `<span class="badge">${pend}</span>` : '', r === 'vip')}
-      ${a('atlas', MV.icon('atlas'), t('nav.atlas'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.Atlas ? MV.Atlas.count() : 0}/${MVAtlas.ITEMS.length}</span>`, r === 'atlas')}
       ${a('ach', MV.icon('trophy'), t('nav.ach'), `<span class="mut" style="margin-left:auto;font-size:12px">${got}/${MV.ACH.length}</span>`, r === 'ach')}
       ${a('boosters', MV.icon('packs'), t('bk.nav'), MV.Packs && MV.Packs.free() ? `<span class="badge">${MV.Packs.free()}</span>` : MV.Packs && MV.Packs.count() ? `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.Packs.count()}</span>` : '', r === 'boosters')}
       ${a('wheel', MV.icon('wheel'), t('wh.nav'), MV.Wheel && MV.Wheel.badge() ? '<span class="badge">!</span>' : '', r === 'wheel')}
@@ -240,6 +239,13 @@ UI.liveBets = (host, onlyGame) => {
 
 UI.parseAmt = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? Math.round(n * 100) : 0; };
 
+UI.put = (el, v) => { if (UI.typing !== el) el.value = v; };
+UI.live = (el, fn) => {
+  const num = () => parseFloat(el.value.replace(',', '.'));
+  el.addEventListener('input', () => { UI.typing = el; try { fn(num(), true); } finally { UI.typing = null; } });
+  el.addEventListener('change', () => fn(num(), false));
+};
+
 UI.betPanel = (panel, o) => {
   const s = MV.save;
   const last = (s.lastBet && s.lastBet[o.game]) || 100;
@@ -279,7 +285,8 @@ UI.betPanel = (panel, o) => {
     auto: () => autoOn,
     mode: () => mode
   };
-  inp.addEventListener('change', () => { api.setAmt(api.amt()); });
+  inp.addEventListener('input', () => api.changed());
+  inp.addEventListener('change', () => { inp.value = (api.amt() / 100).toFixed(2); });
   inp.addEventListener('focus', () => inp.select());
   panel.addEventListener('click', e => {
     const k = e.target.closest('[data-k]'); if (k) {
@@ -309,6 +316,7 @@ UI.betPanel = (panel, o) => {
       let fired = 0, fly = 0;
       const gap = sp === 1 ? 280 : 100, cap = sp === 1 ? 12 : 60;
       while (!stopReq && (n === 0 || fired < n)) {
+        await MV.awake();
         if (fly >= cap || !free()) { await MV.sleep(25); continue; }
         if (api.amt() > MV.bal() || api.amt() < 1) { MV.emit('nofunds'); break; }
         fired++; fly++;
@@ -327,6 +335,7 @@ UI.betPanel = (panel, o) => {
       return;
     }
     while (!stopReq && (n === 0 || done < n)) {
+      await MV.awake();
       if (api.amt() > MV.bal() || api.amt() < 1) { MV.emit('nofunds'); break; }
       const r = await o.onBet(api.amt());
       if (!r) break;
@@ -350,7 +359,7 @@ UI.betPanel = (panel, o) => {
   });
   api.stop = () => { stopReq = true; };
   const unhold = () => { clearInterval(hold); hold = 0; };
-  document.addEventListener('keydown', api.key = e => { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('#modal.on') && document.body.contains(btn)) { e.preventDefault(); if (e.repeat) return; if (!btn.disabled) btn.click(); if (o.multi && mode === 'man' && !hold) hold = setInterval(() => { if (!document.body.contains(btn)) return unhold(); if (!btn.disabled) btn.click(); }, 220); } });
+  document.addEventListener('keydown', api.key = e => { const f = document.activeElement; if (/^(Enter|Space)$/.test(e.code) && f.matches('.gwrap input.num')) { f.blur(); if (e.code === 'Enter') { e.preventDefault(); return; } } if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('#modal.on') && document.body.contains(btn)) { e.preventDefault(); if (e.repeat) return; if (!btn.disabled) btn.click(); if (o.multi && mode === 'man' && !hold) hold = setInterval(() => { if (!document.body.contains(btn)) return unhold(); if (!btn.disabled) btn.click(); }, 220); } });
   document.addEventListener('keyup', api.keyUp = e => { if (e.code === 'Space') unhold(); });
   addEventListener('blur', unhold);
   api.destroy = () => { stopReq = true; unhold(); document.removeEventListener('keydown', api.key); document.removeEventListener('keyup', api.keyUp); removeEventListener('blur', unhold); };

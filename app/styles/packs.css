@@ -1,3 +1,11 @@
+.at-ban { display: flex; align-items: center; gap: 18px; margin-top: 22px; cursor: pointer; overflow: hidden; background: radial-gradient(circle at 0% 50%, rgba(255, 111, 207, .25), transparent 55%), radial-gradient(circle at 100% 0%, rgba(58, 216, 255, .18), transparent 55%), var(--panel); transition: transform .15s; }
+.at-ban:hover { transform: translateY(-2px); }
+.at-ban-a { display: flex; flex: none; }
+.at-ban-a svg { width: 62px; height: 62px; margin-right: -14px; }
+.at-ban-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; margin-left: 12px; }
+.at-ban-t b { font-size: 18px; font-weight: 800; }
+.at-ban-n { font-weight: 800; color: var(--gold); white-space: nowrap; }
+@media (max-width: 700px) { .at-ban { flex-wrap: wrap; } .at-ban-a { flex: 1; } .at-ban-t { flex: 1 1 100%; margin-left: 0; order: 1; } .at-ban .btn { width: 100%; order: 2; } }
 .wallet .wbtn.bkb { background: linear-gradient(135deg, #ff6fcf, #8c6bff); color: #fff; border-left: 1px solid rgba(0, 0, 0, .15); }
 @media (max-width: 1600px) { .wallet .wbtn.bkb { display: none !important; } }
 .bk-ban { background: radial-gradient(circle at 0% 50%, rgba(140, 107, 255, .35), transparent 55%), radial-gradient(circle at 100% 0%, rgba(255, 111, 207, .22), transparent 55%), var(--panel); }

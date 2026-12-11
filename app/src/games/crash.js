@@ -54,7 +54,7 @@
       const bp = UI.betPanel(panel, { game: 'crash', auto: false, custom: () => click() });
       bp.extra.innerHTML = UI.field(t('crash.auto'), `<div class="amt keep"><input class="num cAuto" inputmode="decimal" value="${st.auto ? st.auto.toFixed(2) : ''}" placeholder="${t('crash.off')}"><span class="suf">×</span></div>`, t('crash.autoH')) + UI.field(t('bp.profit'), `<div class="amt ro pw"></div>`);
       const autoIn = $('.cAuto', panel);
-      autoIn.addEventListener('change', () => { const v = parseFloat(autoIn.value); st.auto = v >= 1.01 ? Math.round(v * 100) / 100 : 0; autoIn.value = st.auto ? st.auto.toFixed(2) : ''; if (E.me && !E.me.out) E.me.auto = st.auto; MV.persist(); });
+      UI.live(autoIn, v => { st.auto = v >= 1.01 ? Math.round(v * 100) / 100 : 0; UI.put(autoIn, st.auto ? st.auto.toFixed(2) : ''); if (E.me && !E.me.out) E.me.auto = st.auto; MV.persist(); });
       const joinNow = () => {
         const tok = MV.place('crash', bp.amt()); if (!tok) return;
         E.me = { tok, auto: st.auto, out: 0 }; MV.audio.play('bet');

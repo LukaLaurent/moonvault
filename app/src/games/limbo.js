@@ -16,14 +16,14 @@ MV.register({
     let bp;
     const sync = () => {
       st.tgt = MV.clamp(Math.round(st.tgt * 100) / 100, 1.01, 1000000);
-      $('.lTgt', stage).value = st.tgt.toFixed(2);
-      $('.lCh', stage).value = (99 / st.tgt).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+      UI.put($('.lTgt', stage), st.tgt.toFixed(2));
+      UI.put($('.lCh', stage), (99 / st.tgt).toFixed(6).replace(/0+$/, '').replace(/\.$/, ''));
       sub.textContent = t('limbo.need', { x: MV.fmtX(st.tgt) });
       if (bp) bp.extra.querySelector('.pw').innerHTML = UI.money(Math.floor(bp.amt() * st.tgt) - bp.amt());
       MV.persist();
     };
-    $('.lTgt', stage).addEventListener('change', e => { st.tgt = parseFloat(e.target.value) || 2; sync(); });
-    $('.lCh', stage).addEventListener('change', e => { const c = MV.clamp(parseFloat(e.target.value) || 49.5, 0.000099, 98.0198); st.tgt = 99 / c; sync(); });
+    UI.live($('.lTgt', stage), (v, typing) => { if (typing && !(v > 0)) return; st.tgt = v || 2; sync(); });
+    UI.live($('.lCh', stage), (v, typing) => { if (typing && !(v > 0)) return; const c = MV.clamp(v || 49.5, 0.000099, 98.0198); st.tgt = 99 / c; sync(); });
     bp = UI.betPanel(panel, {
       game: 'limbo', auto: true, onAmt: () => sync(),
       onBet: async amt => {

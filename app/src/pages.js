@@ -33,7 +33,6 @@ MV.Pages = {};
         <div class="qcard ${din ? '' : 'ready'}" data-open="rewards"><div class="qi" style="background:rgba(46,242,166,.15);color:var(--mint)">${MV.icon('gift')}</div><div><div class="ql">${t('q.daily')}</div><div class="qv num" id="qDaily">${din ? UI.dur(din) : t('q.ready')}</div></div></div>
       </div>
       ${MV.Packs.banner()}
-      <div class="card at-ban" data-go="atlas" tabindex="0"><div class="at-ban-a">${MV.Atlas.art(MVAtlas.BY.saturn)}${MV.Atlas.art(MVAtlas.BY.sgra)}${MV.Atlas.art(MVAtlas.BY.moon)}</div><div class="at-ban-t"><b>${t('at.ban')}</b><span class="mut">${t('at.banD')}</span></div><span class="num at-ban-n">${MV.Atlas.count()} / ${MVAtlas.ITEMS.length}</span><button class="btn gold">${MV.icon('capsule')}${t('at.banB')}</button></div>
       <div id="wr"></div>
       <div id="bw"></div>
       <div class="sec-h"><h2>${MV.icon('slots')}${t('nav.reels')}</h2><span class="more">${t('mx.lobby')}</span></div>
@@ -170,6 +169,7 @@ MV.Pages = {};
         <div class="setrow"><div class="sl"><b>${t('set.theme')}</b><span>${t('set.themeD')}</span></div>${seg('theme', ['light', 'system', 'dark'])}</div>
         <div class="setrow"><div class="sl"><b>${t('set.sound')}</b><span>${t('set.soundD')}</span></div><input type="range" class="vol" min="0" max="1" step="0.05" value="${o.vol}" aria-label="${t('set.vol')}"><button class="tog ${o.sound ? 'on' : ''}" data-tg="sound" aria-label="${t('set.sound')}"></button></div>
         <div class="setrow"><div class="sl"><b>${t('set.fast')}</b><span>${t('set.fastD')}</span></div><button class="tog ${o.fast ? 'on' : ''}" data-tg="fast" aria-label="${t('set.fast')}"></button></div>
+        <div class="setrow"><div class="sl"><b>${t('set.bg')}</b><span>${t('set.bgD')}</span></div><button class="tog ${o.bg !== false ? 'on' : ''}" data-tg="bg" aria-label="${t('set.bg')}"></button></div>
         <div class="setrow"><div class="sl"><b>${t('set.mode')}</b><span>${t(MV.mode === 'multi' ? 'set.modeOn' : 'set.modeSolo')}</span></div>${MV.mode === 'multi' ? `<button class="btn" data-ga="solo">${MV.icon('device')}${t('gate.toSolo')}</button>` : `<button class="gbtn sm" data-act="gsign">${MV.Gate.glogo}<span>${t('gate.onS')}</span></button>`}</div>
         ${MV.mode === 'multi' ? `<div class="setrow"><div class="sl"><b>${t('set.name')}</b><span>${t('set.nameD')}</span></div><button class="btn" data-ga="name">${MV.icon('edit')}${MV.Net.name ? UI.esc(MV.Net.name) : t('lb2.joinB')}</button></div>
         <div class="setrow"><div class="sl"><b>${t('acc.title')}</b><span>${UI.esc((MV.Net.user() || {}).name || '')}</span></div><button class="btn red" data-ga="out">${MV.icon('logout')}${t('acc.out')}</button></div>` : `<div class="setrow"><div class="sl"><b>${t('set.reset')}</b><span>${t('set.resetD')}</span></div><button class="btn red" data-reset>${MV.icon('refresh')}${t('set.resetB')}</button></div>`}
@@ -179,7 +179,7 @@ MV.Pages = {};
       const b = e.target.closest('[data-s]');
       if (b) { o[b.dataset.s] = b.dataset.v; MV.persist(); MV.applyTheme(); MV.audio.play('click'); UI.renderTop(); UI.renderFoot(); UI.render(); return; }
       const g = e.target.closest('[data-tg]');
-      if (g) { o[g.dataset.tg] = !o[g.dataset.tg]; g.classList.toggle('on', o[g.dataset.tg]); MV.persist(); MV.audio.play('click'); UI.renderTop(); return; }
+      if (g) { o[g.dataset.tg] = !g.classList.contains('on'); g.classList.toggle('on', o[g.dataset.tg]); MV.persist(); MV.audio.play('click'); UI.renderTop(); return; }
       if (e.target.closest('[data-reset]')) {
         const m = UI.modal(`<div class="mhead">${MV.icon('refresh')}<h3>${t('set.reset')}</h3><button class="ibtn" data-close>${MV.icon('close')}</button></div><div class="mbody"><div class="empty" style="padding:10px 0 20px"><img src="assets/nova-icon.svg" alt="">${t('set.resetQ')}</div><div style="display:flex;gap:10px"><button class="btn" data-close style="flex:1">${t('cancel')}</button><button class="btn red" id="doReset" style="flex:1">${t('set.resetB')}</button></div></div>`);
         $('#doReset', m).onclick = () => { MV.Store.wipe(); UI.closeModal(); MV.applyTheme(); UI.renderTop(); UI.renderFoot(); UI.go(''); UI.toast(t('set.resetDone'), '', 'info', 'refresh'); };

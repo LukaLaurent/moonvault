@@ -40,7 +40,6 @@
     UI.toast(t('nf.t'), MV.rewards.canRefill() ? t('nf.refill') : t('nf.d'), 'bad', 'coin', 3000);
   });
   MV.on('mp', () => UI.renderSide());
-  MV.on('atlas', () => UI.renderSide());
   MV.on('name', () => { UI.renderTop(); if (UI.route === 'settings' || UI.route === 'board') UI.render(); });
   MV.on('expired', () => MV.Gate.expired());
 

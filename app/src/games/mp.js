@@ -43,7 +43,7 @@
     const bp = UI.betPanel(panel, { game: 'crash', auto: false, custom: () => click() });
     bp.extra.innerHTML = UI.field(t('crash.auto'), `<div class="amt keep"><input class="num cAuto" inputmode="decimal" value="${st.auto ? st.auto.toFixed(2) : ''}" placeholder="${t('crash.off')}"><span class="suf">×</span></div>`, t('crash.autoH')) + UI.field(t('bp.profit'), `<div class="amt ro pw"></div>`) + `<div class="mut s-note">${t('mp2.crashN')}</div>`;
     const autoIn = $('.cAuto', panel);
-    autoIn.addEventListener('change', () => { const v = parseFloat(autoIn.value); st.auto = v >= 1.01 ? Math.round(v * 100) / 100 : 0; autoIn.value = st.auto ? st.auto.toFixed(2) : ''; MV.persist(); });
+    UI.live(autoIn, v => { st.auto = v >= 1.01 ? Math.round(v * 100) / 100 : 0; UI.put(autoIn, st.auto ? st.auto.toFixed(2) : ''); MV.persist(); });
     const R = { round: null, next: null, bets: [], mine: null, hist: [], queued: false, busy: false, cashing: false, crashed: null, endAt: 0, quiet: 0 };
     const my = () => R.mine && R.round && R.mine.r === R.round.id ? R.mine : null;
     const refresh = () => N.room('crash').then(j => { setRoom(j); ui(); });
