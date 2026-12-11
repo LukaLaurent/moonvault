@@ -1468,6 +1468,100 @@
   };
   M.REEL_IDS = Object.keys(R);
 
+  const PU = M.PU = { W: 560, L: 470, S0: 118, S1: 204, C: 96, TPS: 30, DELAY: 24, GAP: 8, QUIET: 288, R: { c: 27, g: 28, d: 25, h: 33, x: 30, t: 31, k: 28, m: 37 }, OPEN: 320, KEEP: 0.13, GATE: 46 };
+  PU.M = {
+    pier: { coins: [100, 500, 2000], jp: 0, pr: [['r', 3, 30], ['g', 5, 34], ['r', 8, 16], ['d', 15, 12], ['h', 30, 8]] },
+    mill: { coins: [200, 1000, 5000], jp: 0, pr: [['r', 3, 22], ['g', 5, 18], ['x', 2, 30], ['x', 3, 18], ['x', 5, 12]] },
+    office: { coins: [500, 2500, 10000], jp: 0, pr: [['r', 3, 24], ['g', 5, 16], ['t', 8, 30], ['t', 20, 18], ['t', 50, 12]] },
+    storm: { coins: [500, 2500, 10000], jp: 0, pr: [['r', 4, 20], ['g', 5, 10], ['k', 4, 44], ['r', 12, 14], ['r', 20, 12]] },
+    falls: { coins: [1000, 5000, 25000], jp: 0.45, pr: [['r', 3, 34], ['g', 5, 34], ['r', 8, 18], ['d', 15, 14]] },
+    royal: { coins: [5000, 25000, 100000], jp: 0.25, pr: [['r', 4, 16], ['g', 5, 18], ['k', 4, 18], ['x', 2, 14], ['x', 3, 8], ['t', 20, 12], ['d', 15, 8], ['h', 30, 6]] }
+  };
+  PU.JMIN = 40;
+  PU.cost = (k, v) => k === 'x' ? (v - 1) * 10 : v;
+  PU.shelf = t => { const p = (t % PU.C) / PU.C, u = p < 0.5 ? p * 2 : 2 - p * 2; return PU.S0 + (PU.S1 - PU.S0) * u * u * (3 - 2 * u); };
+  PU.gate = t => { const p = (t % 192) / 192, u = p < 0.5 ? p * 2 : 2 - p * 2; return 80 + (PU.W - 160) * u; };
+  PU.enc = z => [z.t, z.b.map(b => [Math.round(b.x * 4), Math.round(b.y * 4)].map(n => Math.max(0, Math.min(4095, n + 400)).toString(32).padStart(3, '0')).join('') + (b.l ? b.k.toUpperCase() : b.k) + (b.k === 'c' ? '' : b.v + ';')).join(''), z.q, Math.round(z.p * 100), Math.round(z.j * 100), z.n, z.m, z.ld, z.bk, z.w, z.id, z.N];
+  PU.dec = a => {
+    const z = { t: a[0], b: [], q: a[2].map(e => e.slice()), p: a[3] / 100, j: a[4] / 100, n: a[5], m: a[6].map(e => e.slice()), ld: a[7], bk: a[8], w: a[9], id: a[10], N: a[11] }, s = a[1];
+    for (let i = 0; i < s.length;) {
+      const K = s[i + 6], k = K.toLowerCase(), b = { x: (parseInt(s.slice(i, i + 3), 32) - 400) / 4, y: (parseInt(s.slice(i + 3, i + 6), 32) - 400) / 4, k, l: K === k ? 0 : 1, v: 1 };
+      i += 7;
+      if (k !== 'c') { const e = s.indexOf(';', i); b.v = +s.slice(i, e); i = e + 1; }
+      z.b.push(b);
+    }
+    return z;
+  };
+  PU.step = (z, ev) => {
+    const { W, L, R, OPEN } = PU, S = PU.shelf(z.t + 1), dS = S - PU.shelf(z.t), B = z.b, D = PU.M[z.id];
+    z.t++;
+    while (z.q.length && z.q[0][0] <= z.t) { const q = z.q.shift(); B.push({ x: q[1], y: q[2] ? S + R[q[3]] + 6 : 46, k: q[3], v: q[4], l: q[2] ? 0 : 1 }); ev.push({ t: z.t, e: 'in', k: q[3] }); }
+    for (const b of B) if (b.l) b.y += dS;
+    const n = B.length, I = B.map((b, i) => i).sort((i, j) => B[i].y - B[j].y || i - j);
+    for (let it = 0; it < 3; it++) {
+      for (let a = 0; a < n; a++) {
+        const p = B[I[a]], rp = R[p.k];
+        for (let c = a + 1; c < n; c++) {
+          const q = B[I[c]], dy = q.y - p.y;
+          if (dy > 72) break;
+          if (p.l !== q.l) continue;
+          const d = rp + R[q.k]; if (dy >= d || dy <= -d) continue;
+          const dx = q.x - p.x; if (dx >= d || dx <= -d) continue;
+          const s = dx * dx + dy * dy; if (s >= d * d) continue;
+          const r = Math.sqrt(s) || 0.01, h = (d - r) * 0.42, ux = s ? dx / r : 1, uy = dy / r;
+          p.x -= ux * h; p.y -= uy * h; q.x += ux * h; q.y += uy * h;
+        }
+      }
+      for (const b of B) {
+        const r = R[b.k];
+        if (b.l) { if (b.y < r) b.y = r; }
+        else if (b.y < S + r) b.y = S + r;
+        if (b.l || b.y < OPEN) { if (b.x < r) b.x = r; if (b.x > W - r) b.x = W - r; }
+      }
+    }
+    for (let i = 0; i < B.length; i++) {
+      const b = B[i];
+      if (b.l) { if (b.y > S + 2) { b.l = 0; ev.push({ t: z.t, e: 'land', b }); } continue; }
+      const front = b.y > L;
+      if (!front && b.x >= 0 && b.x <= W) continue;
+      B.splice(i--, 1);
+      const e = { t: z.t, e: front ? 'win' : 'side', b, v: 0 };
+      if (!front) {
+        const worth = PU.cost(b.k, b.v) * (1 - PU.KEEP);
+        z.p += worth * (1 - D.jp); z.j += worth * D.jp;
+      } else if (b.k === 'x') z.m.push([b.v, 10]);
+      else if (b.k === 'k') { if (++z.n >= 3) { z.n = 0; e.rain = 12; PU.rain(z, 12, 14); } }
+      else if (b.k === 't') e.tk = b.v;
+      else { e.v = b.v; if (b.k === 'c' && z.m.length) { e.m = z.m[0][0]; e.v *= e.m; if (--z.m[0][1] <= 0) z.m.shift(); } }
+      ev.push(e);
+    }
+  };
+  PU.rain = (z, n, wait) => { let at = Math.max(z.t + wait, z.q.length ? z.q[z.q.length - 1][0] + 4 : 0); for (let i = 0; i < n; i++) { z.q.push([at, 50 + (i * 197 + at * 31) % 460, 0, 'c', 1]); at += 5; } };
+  PU.run = (z, to, ev) => { while (z.t < to) PU.step(z, ev); };
+  PU.drop = (z, aim, rnd) => {
+    const x = Math.max(27, Math.min(PU.W - 27, aim + (rnd() + rnd() - 1) * 95)), o = { x: Math.round(x * 4) / 4, t: z.t }, D = PU.M[z.id];
+    z.b.push({ x: o.x, y: 40, k: 'c', v: 1, l: 1 }); z.ld = z.t; z.N++;
+    if (Math.abs(x - PU.gate(z.t)) < PU.GATE) {
+      o.hit = 1; let win = null;
+      if (D.jp && z.j >= PU.JMIN && rnd() < 0.2) { const v = Math.floor(z.j); z.j -= v; win = ['m', v]; }
+      else {
+        const L = D.pr.filter(p => PU.cost(p[0] === 'r' ? 'c' : p[0], p[1]) <= z.p);
+        if (L.length && rnd() < 0.5) {
+          const big = D.pr.filter(p => !L.includes(p)), save = big.length && z.p > 4 && rnd() < 0.55;
+          if (!save || L.length === D.pr.length) { let r = rnd() * L.reduce((a, p) => a + p[2], 0); win = L.find(p => (r -= p[2]) < 0) || L[0]; z.p -= PU.cost(win[0] === 'r' ? 'c' : win[0], win[1]); }
+        }
+      }
+      if (win) { o.win = [win[0], win[1]]; if (win[0] === 'r') PU.rain(z, win[1], 50); else { z.q.push([Math.max(z.t + 50, z.q.length ? z.q[z.q.length - 1][0] + 4 : 0), Math.round(130 + rnd() * 300), 1, win[0], win[1]]); } }
+    }
+    return o;
+  };
+  PU.PILE = ['2ao22cc2hk22cc2901oec23m24mc1mf260c2f41ckc2d31j2c0ms247c25f1u5c0tk23nc0i11vdc2ee1sec0v91t6c1sv246c0k01omc1b0228c0t31glc14822hc15u1s0c0m61hoc1oa1vac1uo1tac1hm218c0oi1tlc26d1i7c1lf1kac17u1lic22a1njc1181mfc1cm1rnc1rg1nbc0qh1mtc0qd0rbC1v41hkc1ah1fac1jb1qnc0pg1auc299199c0iu19bc0dt1lqc1em1l8c13q1fsc10519lc1dk19ac0m90m0C16s19cc2371c8c1p31ekc1h91f0c1v00l8C2f40mqC0fs0o4C24u0ofC0fs1fcc1t6198c10t0phC1bm0gnC1kt19ac0p20fsC0h30fsC1750m8C29a0jaC2f40fsC23h0fsC0v10j1C1ml0l3C1ic0fsC1fn0m3C14v0fsC1qt0fsC', '0e825gc0d31tqc2bh264c22o273c26j21hc1l324oc2fl20oc2bp1r7c28k1l6c10722sc16s243c1b11upc1rr24tc1eb24mc1oj1uvc0k41prc0es1lkc0pp24tc1hp1usc14d1tic1ef1ovc2031vmc17r1noc2fo1kuc0ul1q1c0j420qc1231k7c2511qvc1sr1poc0tb1fdc1l71p2c1hu1j5c0mj1fhc0pb1u5c0pe1llc0qc19bc11419ac2c01fbc1ph1jsc28c19bc21n1l2c1ud1f6c1m81dvc2581fac0fs0r8C1fj1coc1b91huc2f419bc1qs192c1h10nbC0jk19bc1380muC0fs1evc15h1edc0rd0kpC2f40pfC21k198c23l0qlC1ac0mbC0t80r9C0fs0hlC1u90mjC2f40g3C2910mjC21m0goC19r197c0kv0mqC1k60fsC0mc0fsC28c0fsC16n0glC1r00fsC1nj0lmC1010fsC1de0fsC'];
+  PU.start = (id, rnd, small) => {
+    const z = PU.dec([0, PU.PILE[rnd() < 0.5 ? 0 : 1], [], 0, 0, 0, [], -99, 1000, 0, id, 0]), k = { pier: ['d', 15], mill: ['x', 2], office: ['t', 8], storm: ['k', 4], falls: ['d', 15], royal: ['x', 2] }[id];
+    if (small) { const L = z.b.filter(b => !b.l && b.y > 240 && b.y < 400 && b.x > 120 && b.x < 440); for (const [q, v] of [['g', 5], k]) { const b = L.splice(Math.floor(rnd() * L.length), 1)[0]; if (b) { b.k = q; b.v = v; } } }
+    return z;
+  };
+
   globalThis.MVMath = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })();

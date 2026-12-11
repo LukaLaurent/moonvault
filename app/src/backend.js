@@ -94,6 +94,13 @@ MV.B = (() => {
     return held(j, 420000);
   };
   B.cardSell = async ids => { const j = await run('cdsell', { ids }); MV.emit('cards'); if (j.error) { if (j.error !== 'gone') B.fail(j.error); return 0; } instant(j); return j.r.v; };
+  B.push = async (body, amt) => {
+    if (amt) { amt = funds(amt); if (!amt) return { error: 'funds' }; B.pre += amt; MV.emit('bal'); }
+    let j; try { j = await run('push', body); } finally { if (amt) B.pre -= amt; }
+    if (j.error) { MV.emit('bal'); if (j.error !== 'slow') B.fail(j.error); return { error: j.error }; }
+    if (j.r.out && j.r.out.tk && j.r.out.tk.length) MV.emit('cards');
+    return held(j, 15000);
+  };
   B.start = async (game, amt, p) => {
     amt = funds(amt); if (!amt) return null;
     B.pre += amt; MV.emit('bal');

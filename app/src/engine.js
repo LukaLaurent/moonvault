@@ -3,7 +3,7 @@
   const E = { API: 16 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'sweet', 'alley', 'reef', 'express'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'hilo', 'keno', 'pusher', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'sweet', 'alley', 'reef', 'express'];
   E.REELS = M.REEL_IDS;
   E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'bbattle'];
   E.SHARED = ['crash', 'roulette', 'blackjack', 'jackpot', 'race', 'orbit', 'seven'];
@@ -18,7 +18,7 @@
     { id: 'obsidian', need: 200000000, rb: 0.09, bonus: 2000000, daily: 200000, col: '#b48cff' },
     { id: 'celestial', need: 1000000000, rb: 0.1, bonus: 8000000, daily: 300000, col: '#ff8fd8' }
   ];
-  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, sweet: 0.04, alley: 0.04, reef: 0.04, express: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
+  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, pusher: 0.05, upgrader: 0.01, blackjack: 0.005, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, sweet: 0.04, alley: 0.04, reef: 0.04, express: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
 
   E.fresh = now => ({
@@ -38,6 +38,7 @@
   E.pub = s => {
     const o = JSON.parse(JSON.stringify(s));
     for (const g in o.live || {}) delete o.live[g].sec;
+    delete o.push;
     return o;
   };
 
@@ -151,6 +152,9 @@
     { id: 'bkLeg', ic: 'packs', r: 50000, go: s => [s.bkTop >= 3 ? 1 : 0, 1] },
     { id: 'wheel24', ic: 'wheel', r: 25000, go: s => [s.whN || 0, 24] },
     { id: 'board', ic: 'trophy', r: 20000, go: s => [s.c.board || 0, 1] },
+    { id: 'push500', ic: 'pusher', r: 40000, go: s => [(s.g.pusher || {}).bets || 0, 500] },
+    { id: 'pushTk', ic: 'ticket', r: 30000, go: s => [s.c.pushTk || 0, 1] },
+    { id: 'pushMoon', ic: 'moon', r: 100000, go: s => [s.c.pushMoon || 0, 1] },
     { id: 'hilo10', ic: 'cards', r: 50000, go: s => [s.c.hiloRun || 0, 10] },
     { id: 'keno7', ic: 'keno', r: 60000, go: s => [s.c.kenoHits || 0, 7] },
     { id: 'towerTop', ic: 'tower', r: 80000, go: s => [s.c.towerTop || 0, 1] },
@@ -324,6 +328,47 @@
     const v = L.reduce((a, c) => a + E.cardSell(c), 0);
     x.s.cards = x.s.cards.filter(c => !want.has(c.id)); x.s.bal += v;
     return { v };
+  };
+
+  const PU = M.PU;
+  E.pushTicket = (x, worth) => {
+    const s = x.s, L = E.whList().filter(([g, b]) => worth / M.REELS[g].buys[b] >= 1), [g, b] = L[Math.floor(x.rnd() * L.length)] || E.whList()[0], c = { id: 0, g, b, a: Math.max(1, Math.round(worth / M.REELS[g].buys[b])), r: worth >= 200000 ? 'm' : worth >= 50000 ? 'l' : worth >= 15000 ? 'e' : worth >= 5000 ? 'r' : 'c' };
+    if (s.cards.length >= E.BK.max) { const v = E.cardSell(c); s.bal += v; return { c, v }; }
+    c.id = ++s.cdN; s.cards.push(c);
+    return { c };
+  };
+  E.push = (x, b) => {
+    const s = x.s, id = String(b.m || ''), D = Object.prototype.hasOwnProperty.call(PU.M, id) ? PU.M[id] : null, i = Math.floor(+b.i) || 0, coin = D && D.coins[i];
+    if (!coin) throw err('game');
+    const key = id + i, all = s.push = s.push || {}, drop = b.aim != null, z = all[key] ? PU.dec(all[key]) : PU.start(id, x.rnd, coin <= 2500);
+    if (b.op === 'in') { if (!all[key]) { z.w = x.now; all[key] = PU.enc(z); } return { s: all[key], coin }; }
+    if (drop && s.bal < coin) throw err('funds');
+    if (drop && z.b.length + z.q.length > 190) throw err('slow');
+    const want = clamp(Math.floor(+b.d) || 0, z.t, z.t + 900);
+    z.bk = Math.floor(Math.min(1000, z.bk + Math.max(0, x.now - z.w) * 0.036)); z.w = x.now;
+    const adv = Math.min(want - z.t, z.bk + 60); z.bk = Math.max(0, z.bk - adv);
+    const ev = [], tk = [];
+    PU.run(z, z.t + adv, ev);
+    if (drop && z.t - z.ld < PU.GAP) PU.run(z, z.ld + PU.GAP, ev);
+    let pay = 0, n = 0, moon = 0;
+    for (const e of ev) if (e.e === 'win') { n++; pay += Math.round((e.v || 0) * coin); if (e.tk) tk.push(E.pushTicket(x, e.tk * coin)); if (e.b.k === 'm') moon = 1; }
+    const out = { pay, n, tk }, flags = {};
+    if (tk.length) flags.pushTk = 1;
+    if (moon) flags.pushMoon = 1;
+    let row = null;
+    if (drop) {
+      const tok = E.place(x, 'pusher', coin);
+      out.o = PU.drop(z, num(b.aim, 27, PU.W - 27, 280), x.rnd);
+      row = E.settle(x, tok, pay, null, flags);
+    } else if (pay || n) {
+      s.bal += pay; s.st.profit += pay;
+      const g = s.g.pusher; if (g) g.profit += pay;
+      for (const k in flags) E.flag(x, k, flags[k]);
+      if (pay > coin) { row = { id: ++s.n, g: 'pusher', a: coin, m: Math.round(pay / coin * 100) / 100, p: pay - coin, t: x.now }; s.hist.unshift(row); if (s.hist.length > 60) s.hist.length = 60; x.rows.push(row); }
+      E.checkAch(x);
+    }
+    all[key] = out.s = PU.enc(z);
+    return { out, pay, row };
   };
 
   const num = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
@@ -505,6 +550,7 @@
       case 'whplay': return E.whPlay(x);
       case 'pack': return E.pack(x, String(b.k || ''));
       case 'cdplay': return E.cardPlay(x, b.id);
+      case 'push': return E.push(x, b);
       case 'cdsell': return E.cardSells(x, b.ids);
     }
     throw err('action');
