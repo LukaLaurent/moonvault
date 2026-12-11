@@ -1665,6 +1665,7 @@
       W.forEach((s, k) => { s.won += each + (k ? 0 : sum - each * W.length); });
     }
     for (const s of A) { s.st += s.won; if (s.won) s.last = 'win'; }
+    for (const s of T.seats) if (s) s.b = 0;
     T.show = A.length > 1; T.ph = 'done'; T.turn = -1; T.until = now + (T.show ? 6500 : 3500);
     ev.push({ e: 'hand', r: all.filter(s => !s.bot).map(s => ({ uid: s.uid, name: s.name, bet: s.tot, pay: s.won, st: s.st + s.add })) });
   };

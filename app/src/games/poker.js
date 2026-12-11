@@ -206,7 +206,7 @@
         }
         if (V.ph !== 'done') D.msg.className = 'pk-msg';
         if (V.ph === 'idle') { D.msg.innerHTML = `<b>${t('pk.wait')}</b>`; D.msg.className = 'pk-msg on'; }
-        D.hn.textContent = !m || !m.c.length || m.c[0] < 0 ? t('pk.next') : m.f ? t('pk.folded') : m.c.length && V.board.length ? t('pk.have', { h: t('pk.h' + PK.cat(PK.rank(m.c.concat(V.board)))) }) : m.c[0] % 13 === m.c[1] % 13 ? t('pk.have', { h: t('pk.h1') }) : myTurn() ? t('mp2.yourTurn') : t('mp2.waitTurn');
+        D.hn.textContent = !m || !m.c.length || m.c[0] < 0 || V.ph === 'done' && !V.show ? t('pk.next') : m.f ? t('pk.folded') : m.c.length && V.board.length ? t('pk.have', { h: t('pk.h' + PK.cat(PK.rank(m.c.concat(V.board)))) }) : m.c[0] % 13 === m.c[1] % 13 ? t('pk.have', { h: t('pk.h1') }) : myTurn() ? t('mp2.yourTurn') : t('mp2.waitTurn');
         D.st.innerHTML = m ? `<span class="mut">${t('pk.stack')}</span><b class="num">${MV.coinSvg()}${whole(m.st + m.add)}</b>` : '';
         const room = m ? V.bb * 100 - m.st - m.add : 0;
         D.top.hidden = !m || room < V.bb * 10;
