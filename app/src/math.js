@@ -1593,7 +1593,12 @@
     if (rnd() < 0.5) for (const b of z.b) b.x = PU.W - b.x;
     D.st.forEach(([k, v], i) => { PU.give(z, k, v, 120 + i * 140 + Math.round(rnd() * 20), 14); if (!small) z.p -= PU.cost(k, v) * 0.2; });
     z.nx = PU.pick(z, rnd);
-    const p = z.p, c = PU.calm(z, []);
+    const p = z.p;
+    let c = PU.calm(z, []);
+    const F = c.b.filter(b => b.k === 'c' || b.k === 's').sort((a, b) => b.y - a.y).slice(0, 26);
+    for (const b of F) { b.k = 'c'; b.v = 1; }
+    for (const v of [2, 2, 3, 3]) if (F.length) { const b = F.splice(Math.floor(rnd() * F.length), 1)[0]; b.k = 'g'; b.v = v; }
+    c = PU.calm(c, []);
     return Object.assign(c, { t: c.t % PU.C, p, j: 0, n: 0, m: [], ld: -99 });
   };
 
