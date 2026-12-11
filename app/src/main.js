@@ -58,7 +58,8 @@
   setInterval(() => UI.giftPopup(), 60000);
 
   if (mode === 'solo') { MV.checkAch(); setTimeout(() => UI.giftPopup(), 1500); }
-  const gate = () => { if (/^replay\//.test(UI.route)) { window.addEventListener('hashchange', () => { if (!/^replay\//.test(UI.route)) MV.Gate.show(false); }, { once: true }); return; } MV.Gate.show(false); };
+  const open = () => /^(replay\/|bonus-ranking)/.test(decodeURIComponent(location.hash.replace(/^#\/?/, '')));
+  const gate = () => { if (!open()) return MV.Gate.show(false); const f = () => { if (open()) return; window.removeEventListener('hashchange', f); MV.Gate.show(false); }; window.addEventListener('hashchange', f); };
   if (!mode) setTimeout(gate, 700);
   MV.Replay.boot(); MV.Bonus.boot();
   if (back === 'err') setTimeout(() => UI.toast(t('acc.fail'), t('acc.failD'), 'bad', 'cloud', 5000), 1200);
