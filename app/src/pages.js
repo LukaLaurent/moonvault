@@ -32,6 +32,7 @@ MV.Pages = {};
         <div class="qcard ${rb >= 100 ? 'ready' : ''}" data-open="rewards"><div class="qi" style="background:rgba(140,107,255,.18);color:var(--violet2)">${MV.icon('refresh')}</div><div><div class="ql">${t('q.rb')}</div><div class="qv num">${MV.fmt(rb)}</div></div></div>
         <div class="qcard ${din ? '' : 'ready'}" data-open="rewards"><div class="qi" style="background:rgba(46,242,166,.15);color:var(--mint)">${MV.icon('gift')}</div><div><div class="ql">${t('q.daily')}</div><div class="qv num" id="qDaily">${din ? UI.dur(din) : t('q.ready')}</div></div></div>
       </div>
+      ${MV.Packs.banner()}
       <div class="card at-ban" data-go="atlas" tabindex="0"><div class="at-ban-a">${MV.Atlas.art(MVAtlas.BY.saturn)}${MV.Atlas.art(MVAtlas.BY.sgra)}${MV.Atlas.art(MVAtlas.BY.moon)}</div><div class="at-ban-t"><b>${t('at.ban')}</b><span class="mut">${t('at.banD')}</span></div><span class="num at-ban-n">${MV.Atlas.count()} / ${MVAtlas.ITEMS.length}</span><button class="btn gold">${MV.icon('capsule')}${t('at.banB')}</button></div>
       <div id="wr"></div>
       <div id="bw"></div>

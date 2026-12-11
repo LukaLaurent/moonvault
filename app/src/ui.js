@@ -133,6 +133,7 @@ UI.renderSide = () => {
       ${a('vip', MV.icon('medal'), t('nav.vip'), pend ? `<span class="badge">${pend}</span>` : '', r === 'vip')}
       ${a('atlas', MV.icon('atlas'), t('nav.atlas'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.Atlas ? MV.Atlas.count() : 0}/${MVAtlas.ITEMS.length}</span>`, r === 'atlas')}
       ${a('ach', MV.icon('trophy'), t('nav.ach'), `<span class="mut" style="margin-left:auto;font-size:12px">${got}/${MV.ACH.length}</span>`, r === 'ach')}
+      ${a('boosters', MV.icon('packs'), t('bk.nav'), MV.Packs && MV.Packs.free() ? `<span class="badge">${MV.Packs.free()}</span>` : MV.Packs && MV.Packs.count() ? `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.Packs.count()}</span>` : '', r === 'boosters')}
       ${a('wheel', MV.icon('wheel'), t('wh.nav'), MV.Wheel && MV.Wheel.badge() ? '<span class="badge">!</span>' : '', r === 'wheel')}
       ${a('free', MV.icon('slots'), t('nav.free'), '', r === 'free')}
       ${a('points', MV.mpIcon(), t('nav.points'), `<span class="mut num" style="margin-left:auto;font-size:12px">${MV.fmtMp(s.mp)}</span>`, r === 'points')}
@@ -153,13 +154,13 @@ UI.renderTop = () => {
   const s = MV.save, v = UI.vipProg();
   $('#top').innerHTML = `
     <div class="top-l"><button class="ibtn" id="menuBtn" aria-label="Menu">${MV.icon('menu')}</button><button class="ibtn snd" data-act="sound" aria-label="${t('set.sound')}">${MV.icon(s.opt.sound ? 'sound' : 'mute')}</button><button class="ibtn fsbtn" data-act="fs" aria-label="${t('fs.on')}">${MV.icon('fs')}</button></div>
-    <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(MV.bal())}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button><button class="wbtn whb" id="whTop" data-go="wheel" style="${MV.Wheel && MV.Wheel.ready() ? '' : 'display:none'}" aria-label="${t('wh.nav')}">${MV.icon('wheel')}<span>${t('wh.nav')}</span></button></div>
+    <div class="wallet"><div class="bal">${MV.coinSvg()}<span class="num" id="balNum">${MV.fmt(MV.bal())}</span></div><button class="wbtn" data-open="rewards">${MV.icon('gift')}<span>${t('top.rewards')}</span><i class="badge" id="pendB" style="${MV.rewards.pending() ? '' : 'display:none'}">${MV.rewards.pending()}</i></button><button class="wbtn bkb" id="bkTop" data-go="boosters" style="${MV.Packs && MV.Packs.free() ? '' : 'display:none'}" aria-label="${t('bk.nav')}">${MV.icon('packs')}<span>${t('bk.top')}</span></button><button class="wbtn whb" id="whTop" data-go="wheel" style="${MV.Wheel && MV.Wheel.ready() ? '' : 'display:none'}" aria-label="${t('wh.nav')}">${MV.icon('wheel')}<span>${t('wh.nav')}</span></button></div>
     <div class="top-r"><span class="accw">${MV.Gate.chip()}</span><div class="vipchip" data-go="vip">${UI.ring(v.pct, UI.medal(v.i))}<div class="vt"><b>${t('tier.' + v.cur.id)}</b><span class="mut">${v.nx ? Math.floor(v.pct * 100) + '%' : 'MAX'}</span></div></div></div>`;
   UI.shownBal = MV.bal();
   if (MV.Fs) MV.Fs.sync();
 };
 
-UI.syncWh = () => { const w = $('#whTop'); if (w) w.style.display = MV.Wheel && MV.Wheel.ready() ? '' : 'none'; };
+UI.syncWh = () => { const w = $('#whTop'); if (w) w.style.display = MV.Wheel && MV.Wheel.ready() ? '' : 'none'; const b = $('#bkTop'); if (b) b.style.display = MV.Packs && MV.Packs.free() ? '' : 'none'; };
 
 UI.updateBal = () => {
   const el = $('#balNum'); if (!el) return;

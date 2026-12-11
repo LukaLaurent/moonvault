@@ -87,6 +87,13 @@ MV.B = (() => {
     if (j.error) { MV.emit('bal'); B.fail(j.error); return null; }
     return held(j, 420000);
   };
+  B.pack = async k => { const j = await run('pack', { k }); if (j.error) { MV.emit('bal'); MV.emit('cards'); return { error: j.error }; } instant(j); MV.emit('cards'); return j.r; };
+  B.card = async id => {
+    const j = await run('cdplay', { id });
+    if (j.error) { MV.emit('bal'); MV.emit('cards'); if (j.error !== 'gone') B.fail(j.error); return null; }
+    return held(j, 420000);
+  };
+  B.cardSell = async ids => { const j = await run('cdsell', { ids }); MV.emit('cards'); if (j.error) { if (j.error !== 'gone') B.fail(j.error); return 0; } instant(j); return j.r.v; };
   B.start = async (game, amt, p) => {
     amt = funds(amt); if (!amt) return null;
     B.pre += amt; MV.emit('bal');

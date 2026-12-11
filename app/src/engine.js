@@ -25,7 +25,7 @@
     v: 1, created: now, bal: 100000,
     st: { bets: 0, wins: 0, wager: 0, profit: 0, bestMult: 0, bigWin: 0, streak: 0, bestStreak: 0, low: false, peak: 100000, wDay: 0, claimed: 0 },
     g: {}, hist: [], curve: [100000], vip: 0, rb: 0, rbTot: 0, refill: 0, ach: {}, c: {}, n: 0, mp: 0, mpTot: 0,
-    gift: { day: '', streak: 0 }, fsN: 0, fsWon: 0, whN: 0, rfd: 1, live: {}, col: {}, sh: 0, capN: {}
+    gift: { day: '', streak: 0 }, fsN: 0, fsWon: 0, whN: 0, rfd: 1, live: {}, col: {}, sh: 0, capN: {}, cards: [], cdN: 0, bkAt: 0, bkN: 0, bkTop: 0
   });
   E.norm = (s, now) => {
     const f = E.fresh(now || Date.now()), old = s.rfd == null;
@@ -147,6 +147,8 @@
     { id: 'mp100', ic: 'star', r: 200000, go: s => [s.mpTot, 100] },
     { id: 'mp1k', ic: 'star', r: 2000000, go: s => [s.mpTot, 1000] },
     { id: 'freespin', ic: 'slots', r: 5000, go: s => [s.fsN || 0, 300] },
+    { id: 'bk25', ic: 'packs', r: 25000, go: s => [s.bkN || 0, 25] },
+    { id: 'bkLeg', ic: 'packs', r: 50000, go: s => [s.bkTop >= 3 ? 1 : 0, 1] },
     { id: 'wheel24', ic: 'wheel', r: 25000, go: s => [s.whN || 0, 24] },
     { id: 'board', ic: 'trophy', r: 20000, go: s => [s.c.board || 0, 1] },
     { id: 'hilo10', ic: 'cards', r: 50000, go: s => [s.c.hiloRun || 0, 10] },
@@ -295,6 +297,64 @@
     const w = x.s.wh; if (!w) throw err('gone');
     x.s.wh = null;
     return E.gift(x, w.g, w.b, w.a);
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const BB = { c: [0.2, 0.4, 0.6], r: [1, 1.5, 2], e: [3, 4, 5], l: [10, 15], m: [40, 50] };
+  const BW = { c: [0.1, 0.2], r: [1, 2], e: [8, 12], l: [40, 60], m: [200, 300] };
+  const TB = { base: { c: 62, r: 26, e: 9.5, l: 2.2, m: 0.3 }, plus: { r: 68, e: 25, l: 6, m: 1 }, epic: { e: 80, l: 17, m: 3 }, wild: { c: 75, r: 15, e: 7, l: 2.5, m: 0.5 } };
+  const POOL = { c: [0, 0.6], r: [0, 1], e: [0.15, 1], l: [0.35, 1], m: [0.35, 1] };
+  const avg = a => a.reduce((p, q) => p + q, 0) / a.length;
+  E.RAR = ['c', 'r', 'e', 'l', 'm'];
+  E.BK = { every: 3600e3, keep: 3, max: 60, sell: 0.7, back: 0.97 };
+  E.PACKS = [
+    { id: 'moon', u: 1, t: ['base', 'base', 'base'], free: true },
+    { id: 'comet', u: 1, t: ['base', 'base', 'plus'] },
+    { id: 'worm', u: 5, t: ['wild'], b: BW },
+    { id: 'nebula', u: 5, t: ['base', 'base', 'base', 'plus'] },
+    { id: 'galaxy', u: 30, t: ['base', 'base', 'base', 'plus', 'plus'] },
+    { id: 'nova', u: 150, t: ['base', 'base', 'plus', 'plus', 'epic'] }
+  ];
+  E.bkPool = k => { const L = E.whList().sort((p, q) => M.REELS[p[0]].buys[p[1]] - M.REELS[q[0]].buys[q[1]]), [a, b] = POOL[k]; return L.slice(Math.floor(L.length * a), Math.ceil(L.length * b)); };
+  E.PACKS.forEach(P => {
+    P.b = P.b || BB;
+    P.odds = P.t.map(n => { const W = TB[n], tot = Object.values(W).reduce((p, q) => p + q, 0); return Object.fromEntries(Object.entries(W).map(([k, v]) => [k, v / tot])); });
+    P.ev = P.odds.reduce((sum, o) => sum + Object.keys(o).reduce((v, k) => v + o[k] * avg(P.b[k]) * avg(E.bkPool(k).map(([g, b]) => M.REELS[g].buys[b])), 0), 0) * P.u * 100;
+    const raw = P.ev / E.BK.back, step = Math.pow(10, Math.floor(Math.log10(raw)) - 1) / 2;
+    P.price = P.free ? 0 : Math.round(Math.round(raw / step) * step);
+  });
+  E.bkFree = x => x.s.bkAt ? clamp(Math.floor((x.now - x.s.bkAt) / E.BK.every), 0, E.BK.keep) : 1;
+  E.bkIn = x => { const n = E.bkFree(x); return !x.s.bkAt || n >= E.BK.keep ? 0 : Math.max(0, x.s.bkAt + (n + 1) * E.BK.every - x.now); };
+  E.cardWorth = c => M.REELS[c.g] && M.REELS[c.g].buys[c.b] ? Math.round(c.a * M.REELS[c.g].buys[c.b]) : 0;
+  E.cardSell = c => Math.floor(E.cardWorth(c) * E.BK.sell);
+  E.pack = (x, id) => {
+    const s = x.s, P = E.PACKS.find(p => p.id === id);
+    if (!P) throw err('pick');
+    if (s.cards.length + P.t.length > E.BK.max) throw err('full');
+    if (P.free) {
+      if (E.bkFree(x) < 1) throw err('wait');
+      s.bkAt = s.bkAt ? Math.max(s.bkAt, x.now - E.BK.keep * E.BK.every) + E.BK.every : x.now;
+    } else { if (P.price > s.bal) throw err('funds'); s.bal -= P.price; }
+    const got = P.odds.map(o => {
+      let r = x.rnd(), k = Object.keys(o)[0];
+      for (const q in o) { r -= o[q]; if (r < 0) { k = q; break; } }
+      const L = E.bkPool(k), [g, b] = L[Math.floor(x.rnd() * L.length)], B = P.b[k];
+      return { id: 0, g, b, a: Math.round(B[Math.floor(x.rnd() * B.length)] * P.u * 100), r: k };
+    });
+    got.sort((p, q) => E.RAR.indexOf(p.r) - E.RAR.indexOf(q.r) || E.cardWorth(p) - E.cardWorth(q));
+    got.forEach(c => { c.id = ++s.cdN; s.cards.push(c); s.bkTop = Math.max(s.bkTop, E.RAR.indexOf(c.r)); });
+    s.bkN++;
+    E.checkAch(x);
+    return { got };
+  };
+  const takeCard = (x, id) => { const i = x.s.cards.findIndex(c => c.id === +id); if (i < 0) throw err('gone'); return x.s.cards.splice(i, 1)[0]; };
+  E.cardPlay = (x, id) => { const c = takeCard(x, id); return E.gift(x, c.g, c.b, c.a); };
+  E.cardSells = (x, ids) => {
+    const want = new Set((Array.isArray(ids) ? ids : []).slice(0, E.BK.max).map(Number)), L = x.s.cards.filter(c => want.has(c.id));
+    if (!L.length) throw err('gone');
+    const v = L.reduce((a, c) => a + E.cardSell(c), 0);
+    x.s.cards = x.s.cards.filter(c => !want.has(c.id)); x.s.bal += v;
+    return { v };
   };
 
   const num = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
@@ -474,6 +534,9 @@
       case 'free': return E.freeSpin(x);
       case 'wheel': return E.wheel(x);
       case 'whplay': return E.whPlay(x);
+      case 'pack': return E.pack(x, String(b.k || ''));
+      case 'cdplay': return E.cardPlay(x, b.id);
+      case 'cdsell': return E.cardSells(x, b.ids);
       case 'cap': return E.cap(x, String(b.k || ''), b.n);
       case 'craft': return E.craft(x, String(b.id || ''));
     }
