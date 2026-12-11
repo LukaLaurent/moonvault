@@ -1,5 +1,5 @@
 (() => {
-  const t = MV.t, UI = MV.UI, $ = UI.$, $$ = UI.$$, DIR = 'data/bonus/', SORTS = ['best', 'price', 'avg', 'luck'];
+  const t = MV.t, UI = MV.UI, $ = UI.$, $$ = UI.$$, DIR = 'assets/bonus/', SORTS = ['best', 'price', 'avg', 'luck'];
   Object.assign(MV.L.en, {
     'br.title': 'Bonus ranking', 'br.sub': '{n} of each bonus, at {b} coins per spin', 'br.best': 'Biggest win', 'br.price': 'Win vs price', 'br.avg': 'Average return', 'br.luck': 'Profit chance',
     'br.best.d': 'Ranked by the biggest win.', 'br.price.d': 'Ranked by the biggest win compared to the bonus price.', 'br.avg.d': 'Ranked by the share of the price paid back on average over these runs.', 'br.luck.d': 'Ranked by how often the bonus pays more than its price.',

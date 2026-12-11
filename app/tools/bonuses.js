@@ -2,7 +2,7 @@ const crypto = require('crypto'), fs = require('fs'), path = require('path');
 globalThis.window = globalThis;
 require('../src/math.js');
 const N = Number(process.argv[2]) || 5000, BASE = 1000, KEEP = 3;
-const out = path.join(__dirname, '..', 'data', 'bonus');
+const out = path.join(__dirname, '..', 'assets', 'bonus');
 const buf = Buffer.alloc(1 << 16);
 let at = buf.length;
 const rnd = () => { if (at >= buf.length) { crypto.randomFillSync(buf); at = 0; } const v = buf.readUInt32BE(at) / 4294967296; at += 4; return v; };
