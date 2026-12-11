@@ -8,7 +8,7 @@
   const pile = [[60, 60, 9], [38, 80, 10], [60, 80, 10], [82, 80, 10], [27, 93, 11], [50, 93, 11], [72, 93, 11], [95, 93, 11], [60, 106, 12], [34, 108, 12], [87, 112, 12]];
 
   MV.register({
-    id: 'pusher', icon: 'pusher', col: ['#ffcb52', '#e8542f'], edge: '5%', max: 'Jackpot',
+    id: 'pusher', icon: 'pusher', col: ['#ffcb52', '#e8542f'], edge: '10%', max: 'Jackpot',
     bg: 'radial-gradient(circle at 50% 10%, #ffe08a, transparent 55%), linear-gradient(160deg, #f08a2c, #a5224a)',
     art: () => `<svg viewBox="0 0 120 120"><path d="M20 16h80v34H20z" fill="#5c1030"/><path d="M20 16h80v8H20z" fill="#ffcb52"/><path d="M24 50h72l6 16H18z" fill="#ffe9b0"/><path d="M18 66h84v6H18z" fill="#c98a24"/><path d="M18 72h84l8 30H10z" fill="#7a1a4a"/>${pile.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y + 3}" rx="${r}" ry="${r * .68}" fill="#a0640a"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .68}" fill="#ffcf4a"/><ellipse cx="${x}" cy="${y}" rx="${r * .65}" ry="${r * .42}" fill="none" stroke="#b5740f" stroke-width="1.6"/>`).join('')}<circle cx="60" cy="37" r="8" fill="#ffcf4a" stroke="#fff" stroke-width="2"/></svg>`,
     mount({ panel, stage }) {
@@ -34,7 +34,7 @@
 
   const machine = ({ id, i, panel, stage, back, open }) => {
     const D = PU.M[id], th = A.TH[id], coin = D.coins[i];
-    let Z = null, G = null, live = true, acc = 0, prev = now(), raf = 0, aim = PU.W / 2, aimShown = aim, queue = [], owed = 0, lastWin = 0, lastAct = 0, dirty = false, snap = null, snapT = 0, auto = false, holdT = 0, net = 0, fails = 0, tp = null, hud = {}, winAt = -9999;
+    let Z = null, G = null, live = true, acc = 0, prev = now(), raf = 0, aim = PU.W / 2, aimShown = aim, queue = [], owed = 0, lastWin = 0, lastAct = 0, dirty = false, lastSave = 0, auto = false, holdT = 0, net = 0, fails = 0, tp = null, hud = {}, winAt = -9999;
     let combo = { v: 0, n: 0, t: 0, s: 0, big: 0 }, burst = [], lastAva = 0, fx = [], floats = 0;
     stage.classList.add('pu-on');
     stage.innerHTML = `<div class="pu-play" style="--pa:${th.a};--pb:${th.b};--pd:${th.d}"><canvas role="img" aria-label="${t('pu.m.' + id)}"></canvas><div class="pu-hud"><div class="pu-pod pu-next"><small>${t('pu.next')}</small><span class="pu-nx"></span><i><b></b></i></div><div class="pu-pod pu-extra"><small></small><span></span></div></div><div class="pu-call" aria-live="polite"></div><div class="pu-won num" aria-live="polite"></div><div class="pu-float"></div><div class="pu-load"><span>${t('pu.load')}</span></div></div>`;
@@ -76,7 +76,7 @@
         if (l) { l.innerHTML = `<span>${t('pu.fail')}</span><button class="btn pri">${t('pu.retry')}</button>`; $('button', l).onclick = () => { l.innerHTML = `<span>${t('pu.load')}</span>`; load(); }; }
         return;
       }
-      Z = PU.dec(j.s); queue = []; acc = 0; owed = 0; lastAct = Z.t; snap = null; dirty = false;
+      Z = PU.dec(j.s); queue = []; acc = 0; owed = 0; lastAct = Z.t; dirty = false;
       Z.b.forEach(b => { b.rest = 1; });
       if (j.pay > 0) UI.toast(t('pu.away'), '+' + MV.fmt(j.pay), 'good', 'pusher', 4500);
       if (l) l.remove();
@@ -95,7 +95,7 @@
       e.show = { k: 'c', v: 1, x: e.aim, x0: e.aim, p: 0, p0: 0 };
       queue.push(e); net -= coin; netSync();
       MV.audio.play('chip');
-      snap = null; dirty = true;
+      dirty = true;
       send(e, coin);
       return true;
     };
@@ -103,12 +103,11 @@
     const tend = () => {
       if (queue.length) return;
       if (owed && Z.t - lastWin > 18) { owed = 0; flush(); }
-      else if (dirty && !Z.q.length && Z.t - lastAct >= PU.QUIET) { dirty = false; flush(); }
-      else if (!dirty && !owed && !snap) { snap = JSON.stringify(PU.enc(Z)); snapT = Z.t; }
-      else if (snap && Z.t - snapT >= PU.C * 2) { const old = Z.b; Z = PU.dec(JSON.parse(snap)); look(old); }
+      else if (dirty && (Z.sl || Z.t - lastSave >= 600)) { dirty = !Z.sl; flush(); }
     };
     const look = old => Z.b.forEach((b, n) => { const o = old[n]; if (!o || o.k !== b.k) return; b.ya = o.ya; b.tx = o.tx; b.tz = o.tz; b.ox = o.ox == null ? b.x : o.ox; b.oy = o.oy == null ? b.y : o.oy; b.oz = o.oz == null ? b.z : o.oz; b.rest = o.rest; });
     const apply = e => {
+      lastSave = Z.t;
       const o = e.j.out, old = Z.b;
       Z = PU.dec(o.s); look(old); owed = 0;
       e.j.done();
@@ -118,7 +117,7 @@
         UI.toast(t('pu.tk'), q.v ? t('pu.tkS', { v: MV.fmt(q.v) }) : t('pu.tkD', { b: t(`mx.${c.g}.${c.b}`), g: t('g.' + c.g) }), 'good', 'ticket', 5500);
       }
       if (e.aim == null) return;
-      dirty = true; snap = null; lastAct = Z.t;
+      dirty = true; lastAct = Z.t;
       const b = Z.b[Z.b.length - 1];
       if (b) b.ya = e.yaw;
       if (o.o.k === 'g' && !o.o.pz) { shout(`${A.img('g', id, o.o.v)}×${o.o.v}`, 'sm'); MV.audio.play('gem'); }

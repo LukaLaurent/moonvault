@@ -18,7 +18,7 @@
     { id: 'obsidian', need: 200000000, rb: 0.09, bonus: 2000000, daily: 200000, col: '#b48cff' },
     { id: 'celestial', need: 1000000000, rb: 0.1, bonus: 8000000, daily: 300000, col: '#ff8fd8' }
   ];
-  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, pusher: 0.05, upgrader: 0.01, blackjack: 0.005, poker: 0.01, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, sweet: 0.04, alley: 0.04, reef: 0.04, express: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
+  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, pusher: 0.1, upgrader: 0.01, blackjack: 0.005, poker: 0.01, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, sweet: 0.04, alley: 0.04, reef: 0.04, express: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
 
   E.fresh = now => ({
@@ -344,13 +344,15 @@
     let z = all[key] ? PU.dec(all[key]) : PU.start(id, x.rnd, coin <= 2500);
     const ev = [], tk = [];
     if (from && all[key]) z = PU.calm(z, ev);
-    if (from && !ev.length) { if (!all[key]) { z.w = x.now; all[key] = PU.enc(z); } return { s: all[key], coin }; }
+    const won = ev.some(q => q.e === 'win');
+    if (from && !won) { z.w = x.now; all[key] = PU.enc(z); return { s: all[key], coin }; }
     if (drop && s.bal < coin) throw err('funds');
     if (drop && z.b.length + z.q.length > 330) throw err('slow');
     const want = clamp(Math.floor(+b.d) || 0, z.t, z.t + 900);
     z.bk = Math.floor(Math.min(1000, z.bk + Math.max(0, x.now - z.w) * 0.036)); z.w = x.now;
     const adv = Math.min(want - z.t, z.bk + 60); z.bk = Math.max(0, z.bk - adv);
-    if (!from) PU.run(z, z.t + adv, ev);
+    const to = Math.max(z.t, Math.min(z.t + 1e6, Math.floor(+b.d) || 0));
+    if (!from) { PU.run(z, z.t + adv, ev); if (z.sl && z.t < to) PU.still(z, to); }
     if (drop && z.t - z.ld < PU.GAP) PU.run(z, z.ld + PU.GAP, ev);
     let pay = 0, n = 0, moon = 0;
     for (const e of ev) if (e.e === 'win') { n++; pay += Math.round((e.v || 0) * coin); if (e.tk) tk.push(E.pushTicket(x, e.tk * coin)); if (e.b.k === 'm') moon = 1; }
