@@ -30,7 +30,7 @@
   E.norm = (s, now) => {
     const f = E.fresh(now || Date.now()), old = s.rfd == null;
     for (const k in f) if (s[k] == null) s[k] = f[k];
-    for (const k of ['up', 'tk', 'tkLast', 'col', 'sh', 'capN']) delete s[k];
+    for (const k of ['up', 'tk', 'tkLast', 'col', 'sh', 'capN', 'push']) delete s[k];
     if (old) { s.rfd = 1; const sp = Math.max(0, Math.round((s.mpTot || 0) - (s.mp || 0))); if (sp > 0) { s.rfAmt = sp * 100000; s.bal += s.rfAmt; } }
     for (const k of ['st', 'gift']) for (const j in f[k]) if (s[k][j] == null) s[k][j] = f[k][j];
     return s;
@@ -38,7 +38,7 @@
   E.pub = s => {
     const o = JSON.parse(JSON.stringify(s));
     for (const g in o.live || {}) delete o.live[g].sec;
-    delete o.push;
+    delete o.pile;
     return o;
   };
 
@@ -340,10 +340,10 @@
   E.push = (x, b) => {
     const s = x.s, id = String(b.m || ''), D = Object.prototype.hasOwnProperty.call(PU.M, id) ? PU.M[id] : null, i = Math.floor(+b.i) || 0, coin = D && D.coins[i];
     if (!coin) throw err('game');
-    const key = id + i, all = s.push = s.push || {}, drop = b.aim != null, z = all[key] ? PU.dec(all[key]) : PU.start(id, x.rnd, coin <= 2500);
+    const key = id + i, all = s.pile = s.pile || {}, drop = b.aim != null, z = all[key] ? PU.dec(all[key]) : PU.start(id, x.rnd, coin <= 2500);
     if (b.op === 'in') { if (!all[key]) { z.w = x.now; all[key] = PU.enc(z); } return { s: all[key], coin }; }
     if (drop && s.bal < coin) throw err('funds');
-    if (drop && z.b.length + z.q.length > 190) throw err('slow');
+    if (drop && z.b.length + z.q.length > 330) throw err('slow');
     const want = clamp(Math.floor(+b.d) || 0, z.t, z.t + 900);
     z.bk = Math.floor(Math.min(1000, z.bk + Math.max(0, x.now - z.w) * 0.036)); z.w = x.now;
     const adv = Math.min(want - z.t, z.bk + 60); z.bk = Math.max(0, z.bk - adv);
@@ -358,7 +358,7 @@
     let row = null;
     if (drop) {
       const tok = E.place(x, 'pusher', coin);
-      out.o = PU.drop(z, num(b.aim, 27, PU.W - 27, 280), x.rnd);
+      out.o = PU.drop(z, num(b.aim, 24, PU.W - 24, 260), x.rnd);
       row = E.settle(x, tok, pay, null, flags);
     } else if (pay || n) {
       s.bal += pay; s.st.profit += pay;
