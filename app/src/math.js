@@ -1590,6 +1590,21 @@
     for (let k = 0; k < 2200 && !z.sl; k++) PU.step(z, ev);
     return z;
   };
+  PU.daily = (z, rnd) => {
+    const D = PU.M[z.id], keep = { p: z.p, j: z.j, n: z.n, m: z.m, nx: z.nx, ld: z.ld, la: z.la };
+    z.sl = 0;
+    D.st.forEach(([k, v], i) => PU.give(z, k, v, 120 + i * 140 + Math.round(rnd() * 20), 14));
+    let c = PU.calm(z, []);
+    const F = c.b.filter(b => b.k === 's').sort((a, b) => b.y - a.y).slice(0, PU.DAY[0]);
+    for (const b of F.splice(0, PU.DAY[1])) { b.k = 'c'; b.v = 1; }
+    for (const v of PU.DAY[2]) if (F.length) { const b = F.splice(Math.floor(rnd() * F.length), 1)[0]; b.k = 'g'; b.v = v; }
+    c.sl = 0;
+    c.ld = c.t;
+    c = PU.calm(c, []);
+    keep.p -= (D.st.reduce((t, [k, v]) => t + PU.cost(k, v), 0) + PU.DAY[1] * 0.5 + PU.DAY[2].reduce((t, v) => t + v - 0.5, 0)) * PU.DAY[3];
+    return Object.assign(c, keep, { sl: 1 });
+  };
+  PU.DAY = [30, 0, [2, 3], 1.6, 150];
   PU.start = (id, rnd, small) => {
     const z = PU.dec([0, PU.PILE[rnd() < 0.5 ? 0 : 1], [], 0, 0, 0, [], -99, 1000, 0, id, 0, null]), D = PU.M[id];
     if (rnd() < 0.5) for (const b of z.b) b.x = PU.W - b.x;

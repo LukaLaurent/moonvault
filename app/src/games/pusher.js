@@ -79,6 +79,7 @@
       Z = PU.dec(j.s); queue = []; acc = 0; owed = 0; lastAct = Z.t; dirty = false;
       Z.b.forEach(b => { b.rest = 1; });
       if (j.pay > 0) UI.toast(t('pu.away'), '+' + MV.fmt(j.pay), 'good', 'pusher', 4500);
+      if (j.fresh) UI.toast(t('pu.day'), '', 'good', 'pusher', 4500);
       if (l) l.remove();
     };
     const send = async (e, amt) => {
