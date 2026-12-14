@@ -79,7 +79,6 @@
       Z = PU.dec(j.s); queue = []; acc = 0; owed = 0; lastAct = Z.t; dirty = false;
       Z.b.forEach(b => { b.rest = 1; });
       if (j.pay > 0) UI.toast(t('pu.away'), '+' + MV.fmt(j.pay), 'good', 'pusher', 4500);
-      if (j.fresh) UI.toast(t('pu.day'), '', 'good', 'pusher', 4500);
       if (l) l.remove();
     };
     const send = async (e, amt) => {
@@ -123,6 +122,7 @@
       if (b) b.ya = e.yaw;
       if (o.o.k === 'g' && !o.o.pz) { shout(`${A.img('g', id, o.o.v)}×${o.o.v}`, 'sm'); MV.audio.play('gem'); }
       if (o.o.pz) { shout(`${A.img(o.o.pz[0], id, o.o.pz[1])}${t('pu.new')}`, 'sm'); MV.audio.play('lvl'); }
+      if (o.o.rf) { shout(t('pu.back')); MV.audio.play('lvl'); UI.fx.at(play, 50, 6); }
     };
     const pop = (wx, wy, wz, txt, cls) => {
       if (floats > 14) return;

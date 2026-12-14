@@ -1569,12 +1569,13 @@
     const x = Math.round(110 + rnd() * 300);
     if (z.j >= PU.JMIN) { const v = Math.floor(z.j); z.j -= v; PU.give(z, 'm', v, x, 8); o.pz = ['m', v]; }
     else if (z.p >= PU.cost(z.nx[0], z.nx[1])) { z.p -= PU.cost(z.nx[0], z.nx[1]); PU.give(z, z.nx[0], z.nx[1], x, 8); o.pz = z.nx; z.nx = PU.pick(z, rnd); }
+    if (!o.pz && z.N - (z.rn || 0) >= PU.REF[2] && PU.bare(z)) { PU.refill(z, rnd); z.rn = z.N; o.rf = 1; }
     return o;
   };
   const b32 = (n, l) => Math.max(0, Math.min(Math.pow(32, l) - 1, Math.round(n))).toString(32).padStart(l, '0');
-  PU.enc = z => [z.t, z.b.map(b => b32(b.x * 8 + 4000, 3) + b32(b.y * 8 + 4000, 3) + b32(b.z * 3 + 200, 2) + b32(-b.w, 1) + b.k + (b.k === 'c' ? '' : b.v + ';')).join(''), z.q, Math.round(z.p * 100), Math.round(z.j * 100), z.n, z.m, z.ld, z.bk, z.w, z.id, z.N, z.nx, z.la || 0, z.sl ? z.b.map(b => b.on ? 1 : 0).join('') : 0];
+  PU.enc = z => [z.t, z.b.map(b => b32(b.x * 8 + 4000, 3) + b32(b.y * 8 + 4000, 3) + b32(b.z * 3 + 200, 2) + b32(-b.w, 1) + b.k + (b.k === 'c' ? '' : b.v + ';')).join(''), z.q, Math.round(z.p * 100), Math.round(z.j * 100), z.n, z.m, z.ld, z.bk, z.w, z.id, z.N, z.nx, z.la || 0, z.sl ? z.b.map(b => b.on ? 1 : 0).join('') : 0, z.rn || 0];
   PU.dec = a => {
-    const z = { t: a[0], b: [], q: a[2].map(e => e.slice()), p: a[3] / 100, j: a[4] / 100, n: a[5], m: a[6].map(e => e.slice()), ld: a[7], bk: a[8], w: a[9], id: a[10], N: a[11], nx: a[12], la: a[13] || 0, sl: a[14] ? 1 : 0 }, s = a[1];
+    const z = { t: a[0], b: [], q: a[2].map(e => e.slice()), p: a[3] / 100, j: a[4] / 100, n: a[5], m: a[6].map(e => e.slice()), ld: a[7], bk: a[8], w: a[9], id: a[10], N: a[11], nx: a[12], la: a[13] || 0, sl: a[14] ? 1 : 0, rn: a[15] || 0 }, s = a[1];
     for (let i = 0; i < s.length;) {
       const g = (o, l) => parseInt(s.slice(i + o, i + o + l), 32), b = { x: (g(0, 3) - 4000) / 8, y: (g(3, 3) - 4000) / 8, z: (g(6, 2) - 200) / 3, w: -g(8, 1), k: s[i + 9], v: 1, px: 0, py: 0 };
       i += 10;
@@ -1590,21 +1591,13 @@
     for (let k = 0; k < 2200 && !z.sl; k++) PU.step(z, ev);
     return z;
   };
-  PU.daily = (z, rnd) => {
-    const D = PU.M[z.id], keep = { p: z.p, j: z.j, n: z.n, m: z.m, nx: z.nx, ld: z.ld, la: z.la };
-    z.sl = 0;
-    D.st.forEach(([k, v], i) => PU.give(z, k, v, 120 + i * 140 + Math.round(rnd() * 20), 14));
-    let c = PU.calm(z, []);
-    const F = c.b.filter(b => b.k === 's').sort((a, b) => b.y - a.y).slice(0, PU.DAY[0]);
-    for (const b of F.splice(0, PU.DAY[1])) { b.k = 'c'; b.v = 1; }
-    for (const v of PU.DAY[2]) if (F.length) { const b = F.splice(Math.floor(rnd() * F.length), 1)[0]; b.k = 'g'; b.v = v; }
-    c.sl = 0;
-    c.ld = c.t;
-    c = PU.calm(c, []);
-    keep.p -= (D.st.reduce((t, [k, v]) => t + PU.cost(k, v), 0) + PU.DAY[1] * 0.5 + PU.DAY[2].reduce((t, v) => t + v - 0.5, 0)) * PU.DAY[3];
-    return Object.assign(c, keep, { sl: 1 });
+  PU.REF = [[], 3, 150];
+  PU.bare = z => !z.b.some(b => !'csg'.includes(b.k)) && !z.q.some(q => !'csg'.includes(q[4]));
+  PU.refill = (z, rnd) => {
+    const D = PU.M[z.id], L = D.st.concat(PU.REF[0].map(v => ['g', v]));
+    L.forEach(([k, v], i) => PU.give(z, k, v, 80 + Math.round((i + 0.5) * 360 / L.length + (rnd() - 0.5) * 20), 10 + i * 4));
+    z.p -= L.reduce((t, [k, v]) => t + (k === 'g' ? v - 0.5 : PU.cost(k, v)), 0) * PU.REF[1];
   };
-  PU.DAY = [30, 0, [2, 3], 1.6, 150];
   PU.start = (id, rnd, small) => {
     const z = PU.dec([0, PU.PILE[rnd() < 0.5 ? 0 : 1], [], 0, 0, 0, [], -99, 1000, 0, id, 0, null]), D = PU.M[id];
     if (rnd() < 0.5) for (const b of z.b) b.x = PU.W - b.x;

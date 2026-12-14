@@ -30,7 +30,7 @@
   E.norm = (s, now) => {
     const f = E.fresh(now || Date.now()), old = s.rfd == null;
     for (const k in f) if (s[k] == null) s[k] = f[k];
-    for (const k of ['up', 'tk', 'tkLast', 'col', 'sh', 'capN', 'push']) delete s[k];
+    for (const k of ['up', 'tk', 'tkLast', 'col', 'sh', 'capN', 'push', 'puDay']) delete s[k];
     if (old) { s.rfd = 1; const sp = Math.max(0, Math.round((s.mpTot || 0) - (s.mp || 0))); if (sp > 0) { s.rfAmt = sp * 100000; s.bal += s.rfAmt; } }
     for (const k of ['st', 'gift']) for (const j in f[k]) if (s[k][j] == null) s[k][j] = f[k][j];
     return s;
@@ -341,16 +341,12 @@
     const s = x.s, id = String(b.m || ''), D = Object.prototype.hasOwnProperty.call(PU.M, id) ? PU.M[id] : null, i = Math.floor(+b.i) || 0, coin = D && D.coins[i];
     if (!coin) throw err('game');
     const key = id + i, all = s.pile = s.pile || {}, drop = b.aim != null && b.op !== 'in', from = b.op === 'in';
-    const day = E.day(x), days = s.puDay = s.puDay || {}, old = !!all[key];
+    const old = !!all[key];
     let z = old ? PU.dec(all[key]) : PU.start(id, x.rnd, coin <= 2500);
     const ev = [], tk = [];
     if (from && old) z = PU.calm(z, ev);
-    let fresh = 0;
-    const last = days[key] || [];
-    if (from && old && last[0] !== day && z.N - (last[1] || 0) >= PU.DAY[4] && !z.q.length) { z = PU.daily(z, x.rnd); fresh = 1; }
-    if (from && (fresh || !old)) days[key] = [day, z.N];
     const won = ev.some(q => q.e === 'win');
-    if (from && !won) { z.w = x.now; all[key] = PU.enc(z); return { s: all[key], coin, fresh }; }
+    if (from && !won) { z.w = x.now; all[key] = PU.enc(z); return { s: all[key], coin }; }
     if (drop && s.bal < coin) throw err('funds');
     if (drop && z.b.length + z.q.length > 330) throw err('slow');
     const want = clamp(Math.floor(+b.d) || 0, z.t, z.t + 900);
@@ -377,7 +373,7 @@
       E.checkAch(x);
     }
     all[key] = out.s = PU.enc(z);
-    return from ? { out, pay, row, s: out.s, coin, fresh } : { out, pay, row };
+    return from ? { out, pay, row, s: out.s, coin } : { out, pay, row };
   };
 
   const num = (v, a, b, d) => { v = +v; if (!isFinite(v)) v = d; return Math.max(a, Math.min(b, v)); };
