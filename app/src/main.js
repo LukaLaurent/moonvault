@@ -45,6 +45,7 @@
 
   MV.applyTheme();
   UI.renderTop(); UI.renderFoot();
+  if (MV.Evt) MV.Evt.theme();
   window.addEventListener('hashchange', UI.render);
   UI.render();
   for (let i = 0; i < 14; i++) { const b = MV.botBet(); b.t = Date.now() - (14 - i) * 1800; UI.feed.unshift(b); }

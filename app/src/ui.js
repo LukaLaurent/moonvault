@@ -124,7 +124,7 @@ UI.renderSide = () => {
   const rb = MV.rewards.rb();
   $('#side').innerHTML = `
     <div class="brand" data-go="">${MV.logoSvg()}<div class="brand-name">Moon<b>Vault</b></div><span class="mode-pill ${MV.mode === 'multi' ? 'on' : ''}" title="${t(MV.mode === 'multi' ? 'mode.on' : 'mode.solo')}" aria-label="${t(MV.mode === 'multi' ? 'mode.on' : 'mode.solo')}">${MV.icon(MV.mode === 'multi' ? 'globe' : 'device')}</span></div>
-    <div class="nav-sec">${a('', MV.icon('home'), t('nav.lobby'), '', r === '')}</div>
+    <div class="nav-sec">${a('', MV.icon('home'), t('nav.lobby'), '', r === '')}${MV.Evt && MV.Evt.open() ? a('event', MV.icon('snow'), t('ev.nav'), MV.Evt.ready() ? `<span class="badge">${MV.Evt.ready()}</span>` : '', r === 'event') : ''}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.originals')}</div>${games}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.reels')}</div>${reels}</div>
     <div class="nav-sec"><div class="nav-h">${t('nav.duels')}</div>${duels}</div>

@@ -1,0 +1,93 @@
+.ev-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 15; }
+body.winter #top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 12px; pointer-events: none; background: radial-gradient(circle at 10px 6px, #ff4d6d 3.5px, transparent 4.5px) 0 0 / 80px 12px repeat-x, radial-gradient(circle at 30px 6px, #ffcb52 3.5px, transparent 4.5px) 0 0 / 80px 12px repeat-x, radial-gradient(circle at 50px 6px, #2ef2a6 3.5px, transparent 4.5px) 0 0 / 80px 12px repeat-x, radial-gradient(circle at 70px 6px, #3ad8ff 3.5px, transparent 4.5px) 0 0 / 80px 12px repeat-x; animation: evLights 2.4s steps(2) infinite; }
+@keyframes evLights { 50% { filter: brightness(.55) saturate(.7); } }
+body.winter .hero { background: radial-gradient(circle at 85% 30%, rgba(200, 240, 255, .35), transparent 45%), radial-gradient(circle at 70% 90%, rgba(255, 77, 109, .28), transparent 45%), linear-gradient(120deg, #13306a, #2a4fb5 55%, #1a2a6a); }
+@media (prefers-reduced-motion: reduce) { body.winter #top::after { animation: none; } }
+
+.ev-ban { position: relative; overflow: hidden; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 20px 24px; margin-bottom: 18px; border-radius: var(--r3); cursor: pointer; color: #fff; background: radial-gradient(circle at 15% 20%, rgba(255, 255, 255, .25), transparent 40%), radial-gradient(circle at 90% 80%, rgba(255, 77, 109, .35), transparent 45%), linear-gradient(120deg, #0d3a7a, #2a6ad0 55%, #7a1a3a); box-shadow: var(--shadow); transition: transform .15s; }
+.ev-ban:hover { transform: translateY(-2px); }
+.ev-ban::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(2px 2px at 12% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 40% 70%, #fff, transparent), radial-gradient(2px 2px at 64% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 82% 58%, #fff, transparent), radial-gradient(2px 2px at 30% 88%, #fff, transparent); opacity: .8; }
+.ev-ban-t { position: relative; z-index: 1; flex: 1 1 260px; min-width: 0; }
+.ev-ban-t h2 { margin: 6px 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+.ev-ban-t p { margin: 0; opacity: .88; }
+.ev-ban-r { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ev-ban-r .ev-pts { font-size: 22px; }
+.ev-ban-bar { display: flex; align-items: center; gap: 8px; width: 170px; }
+.ev-ban .btn .badge { margin-left: 4px; }
+.ev-ban .mut { color: rgba(255, 255, 255, .8); }
+.ev-k { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .16); }
+.ev-k .ic { width: 16px; height: 16px; }
+.ev-pts { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: #9ee6ff; white-space: nowrap; }
+.ev-pts .ic { width: 1.1em; height: 1.1em; }
+[data-theme="light"] .ev-page .ev-pts { color: #0a7ab0; }
+.ev-c { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
+.ev-bar { flex: 1; min-width: 60px; height: 8px; border-radius: 4px; background: rgba(140, 150, 220, .22); overflow: hidden; }
+.ev-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #7ad8ff, #ffffff); }
+.ev-prog { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.ev-ban .ev-prog { color: rgba(255, 255, 255, .85); }
+
+.ev-page { display: grid; gap: 18px; max-width: 1100px; }
+.ev-head { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 28px 30px; border-radius: 24px; color: #fff; background: radial-gradient(circle at 20% 10%, rgba(255, 255, 255, .28), transparent 40%), radial-gradient(circle at 85% 85%, rgba(255, 77, 109, .4), transparent 45%), linear-gradient(120deg, #0d3a7a, #2a6ad0 55%, #7a1a3a); box-shadow: var(--shadow); }
+.ev-head h1 { margin: 8px 0 6px; font-size: 32px; font-weight: 800; letter-spacing: -.4px; }
+.ev-head p { margin: 0; opacity: .9; max-width: 520px; }
+.ev-head-t { min-width: 0; flex: 1 1 280px; }
+.ev-score { display: grid; justify-items: end; gap: 4px; background: rgba(0, 0, 0, .22); padding: 14px 18px; border-radius: var(--r2); }
+.ev-score small { opacity: .85; }
+.ev-score .ev-pts { font-size: 30px; color: #fff; }
+.ev-score .mut { color: rgba(255, 255, 255, .85); font-size: 13px; }
+.ev-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.ev-h h3 { margin: 0; font-size: 18px; }
+.ev-h .mut { font-size: 13px; }
+.ev-tiers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.ev-tier { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 6px 12px; border-radius: var(--r2); background: var(--panel2); border: 1px solid var(--line); text-align: center; min-width: 0; }
+.ev-tier.can { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 203, 82, .3); }
+.ev-tier.got { opacity: .55; }
+.ev-tn { font-size: 12px; font-weight: 800; color: var(--muted); }
+.ev-tr { display: grid; gap: 4px; justify-items: center; font-size: 13px; }
+.ev-card { display: grid; justify-items: center; gap: 2px; }
+.ev-card img, .ev-card svg { width: 34px; height: 34px; }
+.ev-card small { font-size: 11px; color: var(--muted); }
+.ev-ok { position: absolute; top: 6px; right: 6px; color: var(--mint); }
+.ev-ok .ic { width: 16px; height: 16px; }
+.ev-today { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+.ev-theme h3, .ev-door h3 { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 20px; }
+.ev-theme p, .ev-door p { margin: 0 0 14px; color: var(--muted); }
+.ev-theme.th-eve, .ev-theme.th-ny { background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 80%, #ffcb52), var(--panel)); }
+.ev-feat { gap: 10px; }
+.ev-feat .gdot { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.ev-feat .gdot .ic { width: 16px; height: 16px; }
+.ev-door.ready { border-color: var(--gold); }
+.ev-door .btn { width: 100%; }
+.ev-m { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.ev-m:first-of-type { border-top: 0; }
+.ev-mi { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--panel2); color: var(--cyan); }
+.ev-m.done .ev-mi { background: color-mix(in srgb, var(--mint) 20%, transparent); color: var(--mint); }
+.ev-m.all .ev-mi { color: var(--gold); }
+.ev-mt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; min-width: 0; }
+.ev-mt b { grid-column: 1 / -1; font-weight: 650; }
+.ev-m.done .ev-mt b { color: var(--muted); }
+.ev-mr { display: grid; justify-items: end; gap: 4px; font-size: 13px; }
+.ev-cal { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.ev-day { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: var(--r2); background: var(--panel2); border: 1px solid var(--line); text-align: center; min-width: 0; }
+.ev-day small { font-weight: 800; }
+.ev-day span { font-size: 11px; color: var(--muted); line-height: 1.25; }
+.ev-day.now { border-color: var(--cyan); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 30%, transparent); }
+.ev-day.open .ic { color: var(--mint); }
+.ev-day.miss { opacity: .5; }
+.ev-note { margin: 0; font-size: 13px; }
+
+@media (max-width: 1180px) { .ev-tiers, .ev-cal { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .ev-today { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .ev-head { padding: 22px 18px; }
+  .ev-head h1 { font-size: 26px; }
+  .ev-score { justify-items: start; width: 100%; }
+  .ev-ban { padding: 18px; }
+  .ev-ban-r { width: 100%; }
+  .ev-ban-bar { flex: 1; width: auto; }
+  .ev-ban .btn { width: 100%; }
+  .ev-m { grid-template-columns: 32px minmax(0, 1fr); }
+  .ev-mi { width: 32px; height: 32px; }
+  .ev-mr { grid-column: 2; display: flex; justify-items: start; gap: 12px; }
+  .ev-tiers, .ev-cal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

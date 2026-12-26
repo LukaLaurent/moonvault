@@ -133,6 +133,16 @@ MV.Machines = (() => {
       kind: 'reel', logo: 'Razor <b>Reef</b>', filler: 'abcdAKQJ', scat: ['*'], need: { '*': 3 }, hl: '#8affe0', col: ['#1a9ad0', '#042a52'], cols: ['#8affe0', '#fff', '#5ad8ff'], icon: { fs: '*' },
       frame: ['rgba(2,30,56,.82)', 'rgba(2,8,26,.88)'], rim: ['#d0fbff', '#1a7ab0', '#d0fbff'], dust: '#d0fbff', rise: true, max: '20,000×', bg: 'radial-gradient(circle at 50% 30%, #c0f8ff, transparent 60%), linear-gradient(160deg, #2ab0e0, #042a52)', card: ['a', 'M', 'b'],
       pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', 'M', 'co2', '*']
+    },
+    sleigh: {
+      kind: 'reel', logo: 'North Pole <b>Gifts</b>', filler: 'abcdAKQJ', scat: ['*', 'O'], multi: ['O'], need: { '*': 3, O: 6 }, hl: '#e8f8ff', col: ['#2a7ad0', '#0a1a40'], cols: ['#ffffff', '#ff3a4a', '#ffd45a'], icon: { hold: 'O', fs: '*' },
+      frame: ['rgba(8,26,60,.82)', 'rgba(40,6,14,.86)'], rim: ['#ffffff', '#c0102a', '#ffffff'], dust: '#ffffff', rise: true, max: '2,500×', bg: 'radial-gradient(circle at 50% 30%, #e8f6ff, transparent 60%), linear-gradient(160deg, #3a8ae0, #0a1a40)', card: ['a', 'O', 'c'],
+      pay: ['a', 'b', 'c', 'd', 'A', 'K', 'Q', 'J'], head: ['3', '4', '5'], extra: ['W', 'O', 'mini', 'minor', 'major', 'coll', 'dbl', '*']
+    },
+    fireworks: {
+      kind: 'drop', mult: true, logo: 'Midnight <b>Fireworks</b>', filler: 'abcdefghi', scat: ['*'], need: { '*': 4 }, hl: '#ffe36b', col: ['#7a3ad0', '#0a0628'], cols: ['#ffe36b', '#ff5a9a', '#3ac0ff', '#fff'], icon: { fs: '*' },
+      frame: ['rgba(10,6,40,.82)', 'rgba(30,4,46,.86)'], rim: ['#fff3c0', '#c9820f', '#fff3c0'], dust: '#ffe9a0', max: '25,000×', bg: 'radial-gradient(circle at 50% 30%, #ffd8a0, transparent 55%), linear-gradient(160deg, #4a2ab0, #06041a)', card: ['i', 'o4', 'g'],
+      pay: ['i', 'h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'], head: ['8+', '10+', '12+'], extra: ['o2', '*']
     }
   });
   const VOL = { dragon: 3, temple: 3, frost: 3, carnival: 3 };

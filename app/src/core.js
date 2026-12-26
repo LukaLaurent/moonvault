@@ -1,4 +1,4 @@
-const MV = window.MV = { VERSION: '2.29.5', games: {}, gameOrder: [], NEW_GAMES: ['poker', 'pusher', 'sweet', 'alley', 'reef', 'bbattle', 'express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
+const MV = window.MV = { VERSION: '2.29.5', games: {}, gameOrder: [], NEW_GAMES: ['sleigh', 'fireworks', 'poker', 'pusher', 'sweet', 'alley', 'reef', 'bbattle', 'express', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'vamp', 'hell', 'hole', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'snake', 'trails', 'draw', 'boxes', 'memory', 'comet', 'four'] };
 const MM = window.MVMath;
 
 MV.rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -76,7 +76,7 @@ MV.persist = () => { clearTimeout(saveT); saveT = setTimeout(() => MV.Store.writ
 MV.held = () => (MV.B ? MV.B.pre + MV.B.hold : 0);
 MV.bal = () => Math.max(0, MV.save.bal - MV.held());
 MV.x = () => E.ctx(MV.save, { mode: MV.mode === 'multi' ? 'multi' : 'solo', rnd: MV.rnd });
-MV.fire = ev => (ev || []).forEach(e => { if (e.t === 'ach') MV.emit('ach', E.ACH.find(a => a.id === e.id)); else if (e.t === 'vip') MV.emit('vip', e.i); });
+MV.fire = ev => (ev || []).forEach(e => { if (e.t === 'ach') MV.emit('ach', E.ACH.find(a => a.id === e.id)); else if (e.t === 'vip') MV.emit('vip', e.i); else if (e.t === 'evm') MV.emit('evm', e); });
 MV.local = f => { const x = MV.x(); let r; try { r = f(x); } catch (e) { if (!e.code) throw e; if (e.code === 'funds') { MV.emit('nofunds'); MV.audio.play('err'); } return null; } MV.emit('bal'); MV.fire(x.ev); MV.persist(); return r; };
 
 MV.place = (game, amt) => MV.local(x => E.place(x, game, amt));

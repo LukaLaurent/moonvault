@@ -1466,6 +1466,8 @@
       return finish(o);
     }
   };
+  R.sleigh = Object.assign({}, R.panda, { cap: 2500, vol: 2 });
+  R.fireworks = Object.assign({}, R.sweet, { cap: 25000, vol: 4 });
   M.REEL_IDS = Object.keys(R);
 
   const PU = M.PU = { W: 520, L: 470, S0: 120, S1: 206, HS: 27, C: 96, TPS: 30, DELAY: 12, GAP: 6, QUIET: 250, SHARE: 0.18, MIX: [['g', 10, 0.002], ['g', 5, 0.008], ['g', 3, 0.02], ['g', 2, 0.06], ['s', 0.5, 0.86]], POP: 4, R: { s: 24, c: 24, g: 26, x: 27, t: 30, k: 21, d: 21, h: 28, m: 32 }, H: { s: 9, c: 9, g: 11, x: 12, t: 6, k: 40, d: 34, h: 34, m: 46 } };

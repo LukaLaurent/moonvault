@@ -1,9 +1,9 @@
 (function () {
   const M = globalThis.MVMath;
-  const E = { API: 17 };
+  const E = { API: 18 };
   const err = code => { const e = new Error(code); e.code = code; return e; };
   E.err = err;
-  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'poker', 'hilo', 'keno', 'pusher', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'sweet', 'alley', 'reef', 'express'];
+  E.GAMES = ['dice', 'limbo', 'crash', 'mines', 'plinko', 'slots', 'blackjack', 'roulette', 'poker', 'hilo', 'keno', 'pusher', 'tower', 'cases', 'coinflip', 'diceduel', 'battle', 'rps', 'snake', 'jackpot', 'race', 'upgrader', 'orbit', 'minesduel', 'duel21', 'seven', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'titan', 'candy', 'book', 'outlaw', 'dragon', 'temple', 'lagoon', 'carnival', 'frost', 'miner', 'vamp', 'hell', 'hole', 'cherry', 'koi', 'magic', 'pirate', 'panda', 'neon', 'viking', 'kraken', 'sweet', 'alley', 'reef', 'express', 'sleigh', 'fireworks'];
   E.REELS = M.REEL_IDS;
   E.DUELS = ['coinflip', 'diceduel', 'battle', 'rps', 'snake', 'minesduel', 'duel21', 'four', 'comet', 'trails', 'boxes', 'memory', 'draw', 'bbattle'];
   E.SHARED = ['crash', 'roulette', 'blackjack', 'poker', 'jackpot', 'race', 'orbit', 'seven'];
@@ -18,7 +18,7 @@
     { id: 'obsidian', need: 200000000, rb: 0.09, bonus: 2000000, daily: 200000, col: '#b48cff' },
     { id: 'celestial', need: 1000000000, rb: 0.1, bonus: 8000000, daily: 300000, col: '#ff8fd8' }
   ];
-  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, pusher: 0.1, upgrader: 0.01, blackjack: 0.005, poker: 0.01, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, sweet: 0.04, alley: 0.04, reef: 0.04, express: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
+  E.EDGE = { dice: 0.01, limbo: 0.01, crash: 0.01, mines: 0.01, plinko: 0.01, hilo: 0.01, keno: 0.01, tower: 0.01, pusher: 0.1, upgrader: 0.01, blackjack: 0.005, poker: 0.01, slots: 0.04, titan: 0.04, candy: 0.04, book: 0.04, outlaw: 0.04, dragon: 0.04, temple: 0.04, lagoon: 0.04, carnival: 0.04, frost: 0.04, miner: 0.04, vamp: 0.04, hell: 0.04, hole: 0.04, cherry: 0.04, koi: 0.04, magic: 0.04, pirate: 0.04, panda: 0.04, neon: 0.04, viking: 0.04, kraken: 0.04, sweet: 0.04, alley: 0.04, reef: 0.04, express: 0.04, sleigh: 0.04, fireworks: 0.04, cases: 0.05, battle: 0.05, bbattle: 0.04, roulette: 0.027, orbit: 0.027, jackpot: 0.03, seven: 0.03, race: 0.04 };
   E.tierOf = w => { let i = 0; E.TIERS.forEach((t, k) => { if (w >= t.need) i = k; }); return i; };
 
   E.fresh = now => ({
@@ -106,6 +106,7 @@
     s.hist.unshift(row); if (s.hist.length > 60) s.hist.length = 60;
     s.curve.push(s.bal); if (s.curve.length > 400) s.curve.splice(0, s.curve.length - 400);
     if (flags) for (const k in flags) E.flag(x, k, flags[k]);
+    E.evTrack(x, tok, payout, mult, flags);
     x.rows.push(row);
     E.checkAch(x);
     return row;
@@ -543,6 +544,106 @@
     return E.settle(x, tok, +it.pay, it.bet > 0 ? +it.m : 0, it.flags || null);
   });
 
+  E.ORIG = ['dice', 'limbo', 'mines', 'plinko', 'hilo', 'keno', 'tower', 'cases', 'upgrader'];
+  E.EVT = {
+    id: 'w26', from: '2026-12-26', to: '2027-01-04', last: '2027-01-11', feat: ['sleigh', 'fireworks'],
+    th: { '2026-12-26': 'slot', '2026-12-27': 'pusher', '2026-12-28': 'orig', '2026-12-29': 'slot', '2026-12-30': 'pusher', '2026-12-31': 'eve', '2027-01-01': 'ny', '2027-01-02': 'orig', '2027-01-03': 'slot', '2027-01-04': 'pusher' },
+    base: { slot: 120, orig: 60, pusher: 120, any: 150 }, spin: 80, pts: 30, all: 30, coins: 25000,
+    door: { pts: 20, coins: 30000, eve: 100000, ny: 202700, card: 150000 },
+    pool: [{ k: 'mult', g: 'slot', m: 20 }, { k: 'bets', g: 'pusher', n: 100 }, { k: 'wins', g: 'orig', n: 25 }, { k: 'bonus', n: 2 }, { k: 'mult', g: 'any', m: 50 }, { k: 'wins', g: 'slot', n: 40 }, { k: 'games', n: 4 }, { k: 'mult', g: 'orig', m: 10 }],
+    season: [{ id: 'doors', n: 5, p: 80 }, { id: 'daily', n: 12, p: 120 }, { id: 'sleigh', n: 300, p: 80 }, { id: 'fireworks', n: 300, p: 80 }, { id: 'big', n: 1, p: 100 }, { id: 'push', n: 500, p: 80 }, { id: 'bonus', n: 10, p: 100 }, { id: 'games', n: 12, p: 80 }],
+    sc: 50000,
+    tiers: [{ n: 40, c: 50000 }, { n: 100, w: 30000 }, { n: 180, c: 100000 }, { n: 270, w: 80000 }, { n: 370, c: 200000 }, { n: 480, w: 200000 }, { n: 600, c: 300000 }, { n: 730, w: 500000 }, { n: 880, c: 500000 }, { n: 1050, c: 1000000, w: 1500000 }]
+  };
+  E.evDay = x => E.day({ now: x.now, tz: E.tzOf(x.now, 'Europe/Paris') });
+  E.evOn = x => { const d = E.evDay(x); return d >= E.EVT.from && d <= E.EVT.to; };
+  E.evOpen = x => { const d = E.evDay(x); return d >= E.EVT.from && d <= E.EVT.last; };
+  E.evIdx = day => Math.round((Date.parse(day + 'T12:00:00Z') - Date.parse(E.EVT.from + 'T12:00:00Z')) / 864e5);
+  E.evTheme = day => E.EVT.th[day] || 'slot';
+  E.evFeat = day => { const t = E.evTheme(day); return t === 'eve' || t === 'ny' ? 'fireworks' : E.EVT.feat[E.evIdx(day) % 2]; };
+  E.evX = day => { const t = E.evTheme(day); return t === 'eve' || t === 'ny' ? 2 : 1; };
+  E.evIn = (g, game) => g === 'any' || (g === 'slot' ? !!M.REELS[game] : g === 'orig' ? E.ORIG.includes(game) : g === game);
+  E.evDaily = day => {
+    const t = E.evTheme(day), g = t === 'eve' || t === 'ny' ? 'any' : t, i = E.evIdx(day);
+    const P = E.EVT.pool.filter(q => q.k !== 'bets' || q.g !== g);
+    return [{ k: 'bets', g, n: E.EVT.base[g] }, { k: 'spin', id: E.evFeat(day), n: E.EVT.spin }, P[(i * 3 + 1) % P.length]];
+  };
+  E.evS = x => {
+    const s = x.s, day = E.evDay(x);
+    if (!s.evt || s.evt.id !== E.EVT.id) s.evt = { id: E.EVT.id, pts: 0, tier: 0, doors: [], sp: {}, sc: [], gs: [], dn: 0, d: null };
+    const v = s.evt;
+    if (!v.d || v.d.day !== day) v.d = { day, p: [0, 0, 0], c: [0, 0, 0], all: 0, gm: [] };
+    return v;
+  };
+  const evPay = (x, v, pts, coins, e) => { v.pts += pts; x.s.bal += coins; x.ev.push(Object.assign({ t: 'evm', pts, c: coins }, e)); };
+  const evSeason = (x, v, id, n) => {
+    const S = E.EVT.season.find(q => q.id === id), b = v.sp[id] || 0;
+    if (!S || b >= S.n) return;
+    v.sp[id] = Math.min(S.n, n);
+    if (v.sp[id] >= S.n && !v.sc.includes(id)) { v.sc.push(id); evPay(x, v, S.p, E.EVT.sc, { k: 's', id }); }
+  };
+  E.evTrack = (x, tok, payout, mult, flags) => {
+    if (!(tok.amt >= 100) || !E.evOn(x)) return;
+    const v = E.evS(x), d = v.d, g = tok.g, win = payout > tok.amt, bonus = !!(flags && flags.reelBonus), X = E.evX(d.day);
+    if (!d.gm.includes(g)) d.gm.push(g);
+    if (!v.gs.includes(g)) v.gs.push(g);
+    E.evDaily(d.day).forEach((q, i) => {
+      const need = q.n || 1;
+      if (d.c[i]) return;
+      if (q.k === 'games') d.p[i] = Math.min(need, d.gm.length);
+      else if ((q.k === 'bets' && E.evIn(q.g, g)) || (q.k === 'spin' && g === q.id) || (q.k === 'wins' && win && E.evIn(q.g, g)) || (q.k === 'mult' && E.evIn(q.g, g) && mult >= q.m) || (q.k === 'bonus' && bonus)) d.p[i] = Math.min(need, d.p[i] + 1);
+      if (d.p[i] >= need) {
+        d.c[i] = 1; v.dn++;
+        evPay(x, v, E.EVT.pts * X, E.EVT.coins, { k: 'd', i });
+        evSeason(x, v, 'daily', v.dn);
+        if (!d.all && d.c.every(Boolean)) { d.all = 1; evPay(x, v, E.EVT.all * X, 0, { k: 'all' }); }
+      }
+    });
+    if (g === 'sleigh' || g === 'fireworks') evSeason(x, v, g, (v.sp[g] || 0) + 1);
+    if (M.REELS[g] && mult >= 100) evSeason(x, v, 'big', 1);
+    if (g === 'pusher') evSeason(x, v, 'push', (v.sp.push || 0) + 1);
+    if (bonus) evSeason(x, v, 'bonus', (v.sp.bonus || 0) + 1);
+    evSeason(x, v, 'games', v.gs.length);
+  };
+  const evCard = (x, w, n) => {
+    const s = x.s, [g, b] = n % 2 ? ['sleigh', 'hold'] : ['fireworks', 'fs'], T = M.REELS[g];
+    const c = { id: 0, g, b, a: Math.max(1, Math.round(w / T.buys[b])), r: w >= 1000000 ? 'm' : w >= 200000 ? 'l' : w >= 80000 ? 'e' : w >= 30000 ? 'r' : 'c' };
+    if (s.cards.length >= E.BK.max) { const v = Math.floor(E.cardWorth(c) * E.BK.sell); s.bal += v; return { sold: v, g, b }; }
+    c.id = ++s.cdN; s.cards.push(c); s.bkTop = Math.max(s.bkTop, E.RAR.indexOf(c.r));
+    return c;
+  };
+  E.evAct = (x, b) => {
+    if (!E.evOpen(x)) throw err('over');
+    const v = E.evS(x), day = v.d.day, D = E.EVT.door;
+    if (b.k === 'door') {
+      if (!E.evOn(x)) throw err('over');
+      if (v.doors.includes(day)) throw err('done');
+      v.doors.push(day);
+      const t = E.evTheme(day), coins = t === 'eve' ? D.eve : t === 'ny' ? D.ny : D.coins, out = { coins, pts: D.pts * E.evX(day) };
+      v.pts += out.pts; x.s.bal += coins;
+      if (t === 'eve' || t === 'ny') out.card = evCard(x, D.card, t === 'eve' ? 0 : 1);
+      evSeason(x, v, 'doors', v.doors.length);
+      return out;
+    }
+    if (b.k === 'tier') {
+      const got = [];
+      while (v.tier < E.EVT.tiers.length && v.pts >= E.EVT.tiers[v.tier].n) {
+        const T = E.EVT.tiers[v.tier], o = { i: v.tier, coins: T.c || 0 };
+        x.s.bal += o.coins;
+        if (T.w) o.card = evCard(x, T.w, v.tier >> 1);
+        v.tier++; got.push(o);
+      }
+      if (!got.length) throw err('wait');
+      return { got };
+    }
+    throw err('pick');
+  };
+  E.evReady = x => {
+    if (!x.s.evt || !E.evOpen(x)) return 0;
+    const v = E.evS(x), T = E.EVT.tiers[v.tier];
+    return (E.evOn(x) && !v.doors.includes(v.d.day) ? 1 : 0) + (T && v.pts >= T.n ? 1 : 0);
+  };
+
   E.api = (x, action, b) => {
     switch (action) {
       case 'load': case 'sync': return {};
@@ -558,6 +659,7 @@
       case 'cdplay': return E.cardPlay(x, b.id);
       case 'push': return E.push(x, b);
       case 'cdsell': return E.cardSells(x, b.ids);
+      case 'evt': return E.evAct(x, b);
     }
     throw err('action');
   };

@@ -3,7 +3,7 @@ MV.B = (() => {
   let chain = Promise.resolve();
   const q = f => { const p = chain.then(f, f); chain = p.catch(() => { }); return p; };
   const multi = () => MV.mode === 'multi';
-  const bonus = ev => (ev || []).reduce((a, e) => a + (e.t === 'ach' ? e.r : e.t === 'vip' ? E.TIERS[e.i].bonus : 0), 0);
+  const bonus = ev => (ev || []).reduce((a, e) => a + (e.t === 'ach' ? e.r : e.t === 'vip' ? E.TIERS[e.i].bonus : e.t === 'evm' ? e.c || 0 : 0), 0);
 
   B.merge = srv => {
     if (!srv) return;
@@ -87,6 +87,7 @@ MV.B = (() => {
     if (j.error) { MV.emit('bal'); B.fail(j.error); return null; }
     return held(j, 420000);
   };
+  B.evt = async k => { const j = await run('evt', { k }); if (j.error) { MV.emit('bal'); B.fail(j.error); return null; } instant(j); MV.emit('cards'); return j.r; };
   B.pack = async k => { const j = await run('pack', { k }); if (j.error) { MV.emit('bal'); MV.emit('cards'); return { error: j.error }; } instant(j); MV.emit('cards'); return j.r; };
   B.card = async id => {
     const j = await run('cdplay', { id });

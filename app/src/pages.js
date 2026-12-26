@@ -20,6 +20,7 @@ MV.Pages = {};
     };
     const din = R.dailyIn(), rb = R.rb();
     box.innerHTML = `
+      ${MV.Evt ? MV.Evt.banner() : ''}
       <section class="hero">
         <div class="hero-t"><span class="hero-k">${MV.icon('moon')}${t('hero.k')}</span><h1>${t('hero.t1', { n: MV.soloList().length + MV.reelList().length })} <span>${t('hero.t2')}</span></h1><p>${t('hero.p')}</p>
           <div class="hbtns"><button class="btn gold" data-go="g/${MV.pick(['crash', 'plinko', 'titan', 'candy'])}">${MV.icon('rocket')}${t('hero.play')}</button><button class="btn" data-open="rewards">${MV.icon('gift')}${t('hero.rewards')}</button></div></div>
@@ -169,6 +170,7 @@ MV.Pages = {};
         <div class="setrow"><div class="sl"><b>${t('set.theme')}</b><span>${t('set.themeD')}</span></div>${seg('theme', ['light', 'system', 'dark'])}</div>
         <div class="setrow"><div class="sl"><b>${t('set.sound')}</b><span>${t('set.soundD')}</span></div><input type="range" class="vol" min="0" max="1" step="0.05" value="${o.vol}" aria-label="${t('set.vol')}"><button class="tog ${o.sound ? 'on' : ''}" data-tg="sound" aria-label="${t('set.sound')}"></button></div>
         <div class="setrow"><div class="sl"><b>${t('set.fast')}</b><span>${t('set.fastD')}</span></div><button class="tog ${o.fast ? 'on' : ''}" data-tg="fast" aria-label="${t('set.fast')}"></button></div>
+        ${MV.Evt && MV.Evt.open() ? `<div class="setrow"><div class="sl"><b>${t('ev.set')}</b><span>${t('ev.setD')}</span></div><button class="tog ${o.snow !== false ? 'on' : ''}" data-tg="snow" aria-label="${t('ev.set')}"></button></div>` : ''}
         <div class="setrow"><div class="sl"><b>${t('set.bg')}</b><span>${t('set.bgD')}</span></div><button class="tog ${o.bg !== false ? 'on' : ''}" data-tg="bg" aria-label="${t('set.bg')}"></button></div>
         <div class="setrow"><div class="sl"><b>${t('set.mode')}</b><span>${t(MV.mode === 'multi' ? 'set.modeOn' : 'set.modeSolo')}</span></div>${MV.mode === 'multi' ? `<button class="btn" data-ga="solo">${MV.icon('device')}${t('gate.toSolo')}</button>` : `<button class="gbtn sm" data-act="gsign">${MV.Gate.glogo}<span>${t('gate.onS')}</span></button>`}</div>
         ${MV.mode === 'multi' ? `<div class="setrow"><div class="sl"><b>${t('set.name')}</b><span>${t('set.nameD')}</span></div><button class="btn" data-ga="name">${MV.icon('edit')}${MV.Net.name ? UI.esc(MV.Net.name) : t('lb2.joinB')}</button></div>
@@ -179,7 +181,7 @@ MV.Pages = {};
       const b = e.target.closest('[data-s]');
       if (b) { o[b.dataset.s] = b.dataset.v; MV.persist(); MV.applyTheme(); MV.audio.play('click'); UI.renderTop(); UI.renderFoot(); UI.render(); return; }
       const g = e.target.closest('[data-tg]');
-      if (g) { o[g.dataset.tg] = !g.classList.contains('on'); g.classList.toggle('on', o[g.dataset.tg]); MV.persist(); MV.audio.play('click'); UI.renderTop(); return; }
+      if (g) { o[g.dataset.tg] = !g.classList.contains('on'); g.classList.toggle('on', o[g.dataset.tg]); MV.persist(); MV.audio.play('click'); UI.renderTop(); if (MV.Evt) MV.Evt.theme(); return; }
       if (e.target.closest('[data-reset]')) {
         const m = UI.modal(`<div class="mhead">${MV.icon('refresh')}<h3>${t('set.reset')}</h3><button class="ibtn" data-close>${MV.icon('close')}</button></div><div class="mbody"><div class="empty" style="padding:10px 0 20px"><img src="assets/nova-icon.svg" alt="">${t('set.resetQ')}</div><div style="display:flex;gap:10px"><button class="btn" data-close style="flex:1">${t('cancel')}</button><button class="btn red" id="doReset" style="flex:1">${t('set.resetB')}</button></div></div>`);
         $('#doReset', m).onclick = () => { MV.Store.wipe(); UI.closeModal(); MV.applyTheme(); UI.renderTop(); UI.renderFoot(); UI.go(''); UI.toast(t('set.resetDone'), '', 'info', 'refresh'); };
